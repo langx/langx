@@ -5,6 +5,7 @@ import {
   DEFAULT_APP_CONFIG,
   ERROR_CODES,
   REPORTS_TO_FREEZE_XP,
+  ADMIN_TOKEN_GIFT_MAX,
   SUSPENSION_FOREVER,
   type AppConfig,
   type AppConfigResponse,
@@ -1725,10 +1726,113 @@ describe('the operator panel', () => {
       ).toBe(0)
     })
 
+    it('gives weeks as well as months, and says weeks in the letter', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const member = await newUser()
+
+      const before = Date.now()
+      const response = await post(admin, `/admin/users/${member.userId}/gift`, { weeks: 2 })
+      expect(response.statusCode).toBe(200)
+      const body = response.json<{ created: boolean; gift: { status: string; endsAt: string } }>()
+      expect(body).toMatchObject({ created: true, gift: { status: 'granted' } })
+      const days = (Date.parse(body.gift.endsAt) - before) / (24 * 60 * 60 * 1000)
+      expect(days).toBeGreaterThan(13.9)
+      expect(days).toBeLessThan(14.1)
+
+      const row = await handle.db
+        .collection<{ _id: string }>(COLLECTIONS.proGifts)
+        .findOne({ userId: member.userId })
+      expect(row).toMatchObject({ months: 0, weeks: 2, source: 'admin' })
+      expect(row?._id).toMatch(/:2w$/)
+
+      const message = await handle.db
+        .collection<Message>(COLLECTIONS.messages)
+        .findOne({ clientId: `proGift:${row?._id}` })
+      // The test accounts read Turkish; the weeks sentence, not the months one.
+      expect(message?.body).toContain('2 hafta LangX Pro')
+
+      // A month the same day is another gift, not the same one again.
+      const month = await post(admin, `/admin/users/${member.userId}/gift`, { months: 1 })
+      expect(month.json<{ created: boolean }>().created).toBe(true)
+
+      const odd = await post(admin, `/admin/users/${member.userId}/gift`, { weeks: 3 })
+      expect(odd.statusCode).toBe(400)
+    })
+
     it('is the operator’s alone', async () => {
       const member = await newUser()
       const other = await newUser()
       const refused = await post(member, `/admin/users/${other.userId}/gift`, { months: 1 })
+      expect(refused.statusCode).toBe(403)
+    })
+  })
+
+  describe('giving tokens', () => {
+    it('credits the wallet, tells them from @langx and records the note', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const member = await newUser()
+
+      const response = await post(admin, `/admin/users/${member.userId}/tokens`, {
+        amount: 1234,
+        note: 'Reported the translate outage',
+      })
+      expect(response.statusCode).toBe(200)
+      expect(response.json()).toEqual({ awarded: true, amount: 1234 })
+
+      const rows = await handle.db
+        .collection(COLLECTIONS.tokenLedger)
+        .find({ userId: member.userId, kind: 'adminGift' })
+        .toArray()
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatchObject({ amount: 1234 })
+
+      const message = await handle.db
+        .collection<Message>(COLLECTIONS.messages)
+        .findOne({ clientId: `adminGift:${rows[0]?.refId}` })
+      expect(message?.body).toContain('1234 jeton')
+
+      const action = await handle.db
+        .collection(COLLECTIONS.adminActions)
+        .findOne({ action: 'user.giftTokens', subjectUserId: member.userId })
+      expect(action).toMatchObject({
+        adminId: admin.userId,
+        payload: { amount: 1234, note: 'Reported the translate outage' },
+      })
+
+      // A second press is a second gift: thanking somebody twice is allowed.
+      await post(admin, `/admin/users/${member.userId}/tokens`, { amount: 10 })
+      expect(
+        await handle.db
+          .collection(COLLECTIONS.tokenLedger)
+          .countDocuments({ userId: member.userId, kind: 'adminGift' }),
+      ).toBe(2)
+    })
+
+    it('refuses nothing, a typo of a number and an official account', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const member = await newUser()
+      const official = await profiles().findOne({ handle: 'langx' })
+
+      for (const amount of [0, -5, ADMIN_TOKEN_GIFT_MAX + 1]) {
+        const refused = await post(admin, `/admin/users/${member.userId}/tokens`, { amount })
+        expect(refused.statusCode).toBe(400)
+      }
+      const toOfficial = await post(admin, `/admin/users/${official!._id}/tokens`, { amount: 5 })
+      expect(toOfficial.statusCode).toBe(400)
+      expect(
+        await handle.db
+          .collection(COLLECTIONS.tokenLedger)
+          .countDocuments({ kind: 'adminGift', userId: { $in: [member.userId, official!._id] } }),
+      ).toBe(0)
+    })
+
+    it('is the operator’s alone', async () => {
+      const member = await newUser()
+      const other = await newUser()
+      const refused = await post(member, `/admin/users/${other.userId}/tokens`, { amount: 5 })
       expect(refused.statusCode).toBe(403)
     })
   })

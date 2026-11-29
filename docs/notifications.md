@@ -191,6 +191,15 @@ suspension from the same screen sends the suspended person the appeal path's
 "suspension updated" mail with the lift wording — the only mail a moderator
 decision can cause after the fact — and nothing to the moderator.
 
+**Tokens from an operator** is the same receipt with no report or decision
+behind it, pressed from the panel's user screen (`tokens/adminGift.ts`): kind
+`adminGift`, a freshly minted id as `refId` — every press is its own gift, so
+the confirmation that names the amount is the only guard — and
+`adminGift:<id>` as the message's `clientId`. Push and @langx message, no
+email; the operator's note goes to the audit log and nowhere else. A gift of
+Pro from the same screen can now be one or two weeks as well as months; its
+letter opens with `proGift.introAdminWeeks`.
+
 ### Security — the same class, and never gated
 
 `modules/security/notify.ts`. Both channels fire, and neither is a fallback

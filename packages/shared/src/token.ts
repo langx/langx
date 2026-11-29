@@ -120,6 +120,15 @@ export const TOKEN_KINDS = [
    */
   'moderatorReward',
   /**
+   * Tokens an operator gives somebody from the panel's user screen — a thank
+   * you for a support thread, a make-good after an outage. No report or
+   * decision stands behind it, so `refId` is the gift's own id and nothing
+   * but the operator's confirmation stops a second one; that is the point of
+   * the button. Ranks in every period, for the reason `bounty` does: the
+   * leaderboard and the wallet must agree on what somebody received.
+   */
+  'adminGift',
+  /**
    * The only kind with a negative `amount`. Spends are recorded in the ledger
    * for audit but deliberately do **not** touch `tokenAggregates`: the
    * leaderboard ranks token *earned*, so buying a frame must never drop someone

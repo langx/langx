@@ -14,6 +14,7 @@ import {
   adminGiftCodeCreateSchema,
   adminGiftCodeUpdateSchema,
   adminGiftProSchema,
+  adminTokenGiftSchema,
   adminSocialPostActionSchema,
   adminSocialPostsQuerySchema,
   type AdminSocialPostsDto,
@@ -87,6 +88,7 @@ import {
 import { setPostHidden } from '../modules/feed/feed'
 import { applyReviewDecision, type ReviewRefusal } from '../modules/moderation/decide'
 import { rewardReporter } from '../modules/moderation/reward'
+import { giveTokens } from '../modules/tokens/adminGift'
 import {
   approveModAction,
   grantModerator,
@@ -990,7 +992,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   )
 
   /**
-   * Gives somebody months of Pro, as a RevenueCat promotional grant with an
+   * Gives somebody months or weeks of Pro, as a RevenueCat promotional grant with an
    * end date.
    *
    * The row is written first and keyed by person, day and length, so a
@@ -1027,13 +1029,16 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       const now = new Date()
-      const { months, note } = request.body
+      const { note } = request.body
+      const months = 'months' in request.body ? request.body.months : 0
+      const weeks = 'weeks' in request.body ? request.body.weeks : 0
       const { gift, created } = await queueProGift(
         db,
         {
-          _id: proGiftKey.admin(profile._id, now, months),
+          _id: proGiftKey.admin(profile._id, now, weeks ? { weeks } : { months }),
           userId: profile._id,
           months,
+          ...(weeks ? { weeks } : {}),
           source: 'admin',
           grantedBy: request.userId,
           ...(note ? { note } : {}),
@@ -1065,12 +1070,49 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         refId: gift._id,
         payload: {
           months,
+          ...(weeks ? { weeks } : {}),
           ...(note ? { note } : {}),
           status: granted.status,
           ...(granted.endsAt ? { endsAt: granted.endsAt.toISOString() } : {}),
         },
       })
       return reply.send({ created: true, gift: granted })
+    },
+  )
+
+  /**
+   * Gives somebody tokens, as many as the operator types — the report
+   * reward's button without the report. Every press is a new gift (see
+   * `giveTokens`), so the panel's confirmation is what carries the amount.
+   */
+  app.post(
+    '/admin/users/:userId/tokens',
+    {
+      preHandler: requireAdmin,
+      schema: { params: z.object({ userId: z.string() }), body: adminTokenGiftSchema },
+      config: { rateLimit: limit(30, '1 hour') },
+    },
+    async (request, reply) => {
+      const db = app.mongo.db
+      const profile = await getProfile(db, request.params.userId)
+      if (!profile || profile.deletedAt)
+        throw new ApiError(ERROR_CODES.NOT_FOUND, 'No such account')
+      if (profile.official) {
+        throw new ApiError(ERROR_CODES.VALIDATION_FAILED, 'An official account is not given tokens')
+      }
+
+      const { amount, note } = request.body
+      const result = await giveTokens(app, { userId: profile._id, amount })
+      if (result.awarded) {
+        await recordAdminAction(db, request.log, {
+          adminId: request.userId,
+          action: 'user.giftTokens',
+          subjectUserId: profile._id,
+          refId: result.giftId,
+          payload: { amount: result.amount, ...(note ? { note } : {}) },
+        })
+      }
+      return reply.send({ awarded: result.awarded, amount: result.amount })
     },
   )
 

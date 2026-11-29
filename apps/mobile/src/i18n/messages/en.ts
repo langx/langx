@@ -3505,6 +3505,7 @@ export const en = {
     bounty: 'Bug bounty',
     reportReward: 'Report reward',
     moderatorReward: 'Moderator reward',
+    adminGift: 'Gift from LangX',
     echo: 'Echo session',
   },
 

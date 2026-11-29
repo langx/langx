@@ -464,7 +464,7 @@ describe('give a week, get a week', () => {
       const referrer = await person()
       const running = new Date(now.getTime() + 30 * DAY)
       await db.collection<ProGift>(COLLECTIONS.proGifts).insertOne({
-        _id: proGiftKey.admin(referrer._id, now, 1),
+        _id: proGiftKey.admin(referrer._id, now, { months: 1 }),
         userId: referrer._id,
         months: 1,
         source: 'admin',

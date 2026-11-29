@@ -4188,6 +4188,7 @@ export const ar: Localized<EnMessages> = {
     bounty: 'مكافأة اكتشاف خلل',
     reportReward: 'مكافأة بلاغ',
     moderatorReward: 'مكافأة إشراف',
+    adminGift: 'هدية من LangX',
     echo: 'جلسة صدى',
   },
 

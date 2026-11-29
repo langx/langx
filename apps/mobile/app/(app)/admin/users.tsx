@@ -2,11 +2,12 @@ import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import {
+  ADMIN_TOKEN_GIFT_MAX,
   PRO_GIFT_MONTHS,
+  PRO_GIFT_WEEKS,
   REPORT_REASONS,
   SUSPENSION_MAX_DAYS,
   addMonthsUtc,
-  type ProGiftMonths,
 } from '@langx/shared'
 import {
   useAdminDecision,
@@ -105,8 +106,16 @@ function Found({ data }: { data: AdminUserDto }) {
   const moderator = useAdminSetModerator()
   const [message, setMessage] = useState('')
   const [days, setDays] = useState('7')
-  const [giftMonths, setGiftMonths] = useState<ProGiftMonths>(1)
+  /*
+   * The length as the segmented control holds it: `2w` is two weeks, a bare
+   * number is months. One value rather than two, so the control has one
+   * selection across both units.
+   */
+  const [giftLength, setGiftLength] = useState('1')
   const [giftNote, setGiftNote] = useState('')
+  const [tokenAmount, setTokenAmount] = useState('')
+  const [tokenNote, setTokenNote] = useState('')
+  const tokens = Math.min(ADMIN_TOKEN_GIFT_MAX, Math.max(0, Number.parseInt(tokenAmount, 10) || 0))
 
   const user = data.user
   const who = `@${user.handle}`
@@ -122,11 +131,22 @@ function Found({ data }: { data: AdminUserDto }) {
     .map((gift) => new Date(gift.endsAt as string))
     .filter((end) => end > now)
     .reduce((latest, end) => (end > latest ? end : latest), now)
-  const giftEnds = addMonthsUtc(stackedOn, giftMonths).toISOString().slice(0, 10)
+  const giftWeeks = giftLength.endsWith('w') ? Number.parseInt(giftLength, 10) : 0
+  const giftMonths = giftWeeks ? 0 : Number(giftLength)
+  const giftEnds = (
+    giftWeeks
+      ? new Date(stackedOn.getTime() + giftWeeks * 7 * 24 * 60 * 60 * 1000)
+      : addMonthsUtc(stackedOn, giftMonths)
+  )
+    .toISOString()
+    .slice(0, 10)
+  const giftSpan = giftWeeks
+    ? ADMIN.users.gift.weeks(giftWeeks)
+    : ADMIN.users.gift.months(giftMonths)
 
   async function givePro() {
     const ok = await confirmAlert({
-      title: ADMIN.users.gift.confirm(who, ADMIN.users.gift.months(giftMonths)),
+      title: ADMIN.users.gift.confirm(who, giftSpan),
       message: user.plan.subscribed
         ? `${ADMIN.users.gift.preview(giftEnds)}\n\n${ADMIN.users.gift.subscribed}`
         : ADMIN.users.gift.preview(giftEnds),
@@ -137,7 +157,10 @@ function Found({ data }: { data: AdminUserDto }) {
       const result = (await action.mutateAsync({
         userId: user.userId,
         action: 'gift',
-        body: { months: giftMonths, ...(giftNote.trim() ? { note: giftNote.trim() } : {}) },
+        body: {
+          ...(giftWeeks ? { weeks: giftWeeks } : { months: giftMonths }),
+          ...(giftNote.trim() ? { note: giftNote.trim() } : {}),
+        },
       })) as { created: boolean; gift: { status: string } }
       showToast(
         !result.created
@@ -147,6 +170,32 @@ function Found({ data }: { data: AdminUserDto }) {
             : ADMIN.users.gift.pending,
       )
       setGiftNote('')
+    } catch {
+      showToast(ADMIN.common.failed)
+    }
+  }
+
+  async function giveTokens() {
+    if (tokens < 1) return
+    // The amount is in the dialog as well as on the button, as the report
+    // reward's is: a confirmation that only says "give?" hides the number.
+    const ok = await confirmAlert({
+      title: ADMIN.users.tokens.confirm(tokens, who),
+      confirmLabel: ADMIN.users.tokens.give(tokens),
+      destructive: true,
+    })
+    if (!ok) return
+    try {
+      const result = (await action.mutateAsync({
+        userId: user.userId,
+        action: 'tokens',
+        body: { amount: tokens, ...(tokenNote.trim() ? { note: tokenNote.trim() } : {}) },
+      })) as { awarded: boolean; amount: number }
+      showToast(result.awarded ? ADMIN.users.tokens.given(result.amount) : ADMIN.common.failed)
+      if (result.awarded) {
+        setTokenAmount('')
+        setTokenNote('')
+      }
     } catch {
       showToast(ADMIN.common.failed)
     }
@@ -448,12 +497,18 @@ function Found({ data }: { data: AdminUserDto }) {
         <>
           <AdminCaptionV3>{ADMIN.users.gift.hint}</AdminCaptionV3>
           <SegmentedControl
-            options={PRO_GIFT_MONTHS.map((months) => ({
-              value: String(months),
-              label: ADMIN.users.gift.months(months),
-            }))}
-            selected={[String(giftMonths)]}
-            onToggle={(value) => setGiftMonths(Number(value) as ProGiftMonths)}
+            options={[
+              ...PRO_GIFT_WEEKS.map((weeks) => ({
+                value: `${weeks}w`,
+                label: ADMIN.users.gift.weeks(weeks),
+              })),
+              ...PRO_GIFT_MONTHS.map((months) => ({
+                value: String(months),
+                label: ADMIN.users.gift.months(months),
+              })),
+            ]}
+            selected={[giftLength]}
+            onToggle={setGiftLength}
             accessibilityLabel={ADMIN.users.gift.title}
           />
           <AdminFieldV3 label={ADMIN.users.gift.note} value={giftNote} onChangeText={setGiftNote} />
@@ -465,6 +520,29 @@ function Found({ data }: { data: AdminUserDto }) {
           <Button label={ADMIN.users.gift.give} icon="gift" onPress={givePro} />
         </>
       )}
+    </>
+  )
+
+  /* ── tokens as a gift ── */
+  const tokenGift = user.official ? null : (
+    <>
+      <AdminHeadingV3 title={ADMIN.users.tokens.title} />
+      <AdminCaptionV3>{ADMIN.users.tokens.hint}</AdminCaptionV3>
+      <AdminFieldV3
+        label={ADMIN.users.tokens.amount}
+        value={tokenAmount}
+        onChangeText={setTokenAmount}
+        keyboardType="number-pad"
+      />
+      <AdminFieldV3 label={ADMIN.users.tokens.note} value={tokenNote} onChangeText={setTokenNote} />
+      <Button
+        label={ADMIN.users.tokens.give(tokens)}
+        icon="gift"
+        variant="secondary"
+        disabled={tokens < 1}
+        loading={action.isPending}
+        onPress={() => void giveTokens()}
+      />
     </>
   )
 
@@ -522,6 +600,7 @@ function Found({ data }: { data: AdminUserDto }) {
           {messageBlock}
           {moderation}
           {gift}
+          {tokenGift}
         </View>
       </View>
     )
@@ -535,6 +614,7 @@ function Found({ data }: { data: AdminUserDto }) {
       {linked}
       {money}
       {gift}
+      {tokenGift}
       {giftsAndHistory}
     </View>
   )

@@ -63,6 +63,12 @@ export const en = {
       other: '{count} tokens for moderating LangX 🛡️',
     },
     moderatorRewardBody: 'An operator reviewed one of your decisions. Thank you.',
+    /** Tokens an operator gave from the panel — `tokens/adminGift.ts`. */
+    adminGiftTitle: {
+      one: '{count} token from LangX 🎁',
+      other: '{count} tokens from LangX 🎁',
+    },
+    adminGiftBody: 'A small thank-you from the LangX team.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Add a photo',
@@ -716,6 +722,10 @@ export const en = {
       one: '🎁 {count} month of LangX Pro, on us. Thanks for being here!',
       other: '🎁 {count} months of LangX Pro, on us. Thanks for being here!',
     },
+    introAdminWeeks: {
+      one: '🎁 {count} week of LangX Pro, on us. Thanks for being here!',
+      other: '🎁 {count} weeks of LangX Pro, on us. Thanks for being here!',
+    },
     introReferral: {
       one: '🎉 {friends} friends you invited are talking on LangX. {count} month of Pro is yours!',
       other:
@@ -881,6 +891,12 @@ export const en = {
       one: 'Thank you for moderating. An operator reviewed one of your decisions and added {count} token to your wallet.',
       other:
         'Thank you for moderating. An operator reviewed one of your decisions and added {count} tokens to your wallet.',
+    },
+    /** Beside an operator's token gift. Says who it is from and nothing about why. */
+    adminGift: {
+      one: 'A small thank-you from the LangX team: we added {count} token to your wallet. Happy practising! 🎁',
+      other:
+        'A small thank-you from the LangX team: we added {count} tokens to your wallet. Happy practising! 🎁',
     },
     /**
      * The other end of the suspension mail, which named the date. A timed

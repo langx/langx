@@ -46,6 +46,7 @@ const KIND_LOOK: Record<TokenKind, { icon: Glyph | 'flame'; hue: PartnerHue | nu
   bounty: { icon: 'tool', hue: null },
   reportReward: { icon: 'shield', hue: null },
   moderatorReward: { icon: 'shield', hue: null },
+  adminGift: { icon: 'gift', hue: 'tangerine' },
   adjustment: { icon: 'sliders', hue: null },
   spend: { icon: 'shopping-bag', hue: null },
 }

@@ -3136,6 +3136,7 @@ export const ptBR: Localized<EnMessages> = {
     bounty: 'Recompensa por erro',
     reportReward: 'Recompensa por denúncia',
     moderatorReward: 'Recompensa de moderação',
+    adminGift: 'Presente do LangX',
     echo: 'Sessão do Echo',
   },
 

@@ -42,6 +42,11 @@ export const es: Localized<ServerMessages> = {
       other: '{count} tokens por moderar LangX 🛡️',
     },
     moderatorRewardBody: 'Un operador revisó una de tus decisiones. Gracias.',
+    adminGiftTitle: {
+      one: '{count} token de LangX 🎁',
+      other: '{count} tokens de LangX 🎁',
+    },
+    adminGiftBody: 'Un pequeño agradecimiento del equipo de LangX.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Añade una foto',
@@ -601,6 +606,10 @@ export const es: Localized<ServerMessages> = {
       one: '🎁 {count} mes de LangX Pro, de regalo. ¡Gracias por estar aquí!',
       other: '🎁 {count} meses de LangX Pro, de regalo. ¡Gracias por estar aquí!',
     },
+    introAdminWeeks: {
+      one: '🎁 {count} semana de LangX Pro, de regalo. ¡Gracias por estar aquí!',
+      other: '🎁 {count} semanas de LangX Pro, de regalo. ¡Gracias por estar aquí!',
+    },
     introReferral: {
       one: '🎉 {friends} amigos que invitaste ya hablan en LangX. ¡{count} mes de Pro es tuyo!',
       other:
@@ -695,6 +704,11 @@ export const es: Localized<ServerMessages> = {
       one: 'Gracias por moderar. Un operador revisó una de tus decisiones y añadió {count} token a tu cartera.',
       other:
         'Gracias por moderar. Un operador revisó una de tus decisiones y añadió {count} tokens a tu cartera.',
+    },
+    adminGift: {
+      one: 'Un pequeño agradecimiento del equipo de LangX: añadimos {count} token a tu cartera. ¡Feliz práctica! 🎁',
+      other:
+        'Un pequeño agradecimiento del equipo de LangX: añadimos {count} tokens a tu cartera. ¡Feliz práctica! 🎁',
     },
     suspensionEnded:
       'Tu suspensión ha terminado y tu cuenta vuelve a estar abierta. 👋 Tu perfil vuelve a verse en Descubrir y en la búsqueda, y tus chats están donde los dejaste.\n\nPor favor, ayuda a que LangX siga siendo un buen lugar para aprender: otra denuncia confirmada podría cerrar la cuenta para siempre. Si crees que algo ha salido mal, Ajustes → Información → Comentarios llega a una persona.',

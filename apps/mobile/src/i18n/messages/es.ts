@@ -3148,6 +3148,7 @@ export const es: Localized<EnMessages> = {
     bounty: 'Recompensa por error',
     reportReward: 'Recompensa por denuncia',
     moderatorReward: 'Recompensa de moderación',
+    adminGift: 'Regalo de LangX',
     echo: 'Sesión de Echo',
   },
 
