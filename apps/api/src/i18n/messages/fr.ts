@@ -46,6 +46,11 @@ export const fr: Localized<ServerMessages> = {
       other: '{count} jetons pour avoir modéré LangX 🛡️',
     },
     moderatorRewardBody: 'Un opérateur a examiné l’une de tes décisions. Merci.',
+    adminGiftTitle: {
+      one: '{count} jeton de la part de LangX 🎁',
+      other: '{count} jetons de la part de LangX 🎁',
+    },
+    adminGiftBody: 'Un petit merci de l’équipe LangX.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Ajoute une photo',
@@ -611,6 +616,10 @@ export const fr: Localized<ServerMessages> = {
       one: '🎁 {count} mois de LangX Pro, offert. Merci d’être là !',
       other: '🎁 {count} mois de LangX Pro, offerts. Merci d’être là !',
     },
+    introAdminWeeks: {
+      one: '🎁 {count} semaine de LangX Pro, offerte. Merci d’être là !',
+      other: '🎁 {count} semaines de LangX Pro, offertes. Merci d’être là !',
+    },
     introReferral: {
       one: '🎉 {friends} amis que tu as invités discutent sur LangX. {count} mois de Pro pour toi !',
       other:
@@ -705,6 +714,11 @@ export const fr: Localized<ServerMessages> = {
       one: 'Merci de modérer LangX. Un opérateur a examiné l’une de tes décisions et ajouté {count} jeton à ton portefeuille.',
       other:
         'Merci de modérer LangX. Un opérateur a examiné l’une de tes décisions et ajouté {count} jetons à ton portefeuille.',
+    },
+    adminGift: {
+      one: 'Un petit merci de l’équipe LangX : nous avons ajouté {count} jeton à ton portefeuille. Bonne pratique ! 🎁',
+      other:
+        'Un petit merci de l’équipe LangX : nous avons ajouté {count} jetons à ton portefeuille. Bonne pratique ! 🎁',
     },
     suspensionEnded:
       'Ta suspension est terminée et ton compte est de nouveau ouvert. 👋 Ton profil est de retour dans Découvrir et dans la recherche, et tes conversations sont là où tu les as laissées.\n\nAide-nous à garder LangX comme un bon endroit pour apprendre : un autre signalement confirmé pourrait fermer le compte pour de bon. Si tu penses que quelque chose a mal tourné, Réglages → À propos → Commentaires arrive chez une vraie personne.',

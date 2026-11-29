@@ -139,7 +139,7 @@ describe('gifts of Pro', () => {
   async function adminGift(userId: string, months: number, now = new Date()) {
     return queueProGift(
       db,
-      { _id: proGiftKey.admin(userId, now, months), userId, months, source: 'admin' },
+      { _id: proGiftKey.admin(userId, now, { months }), userId, months, source: 'admin' },
       now,
     )
   }

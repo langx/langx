@@ -23,6 +23,14 @@ export const PRO_GIFT_MONTHS = [1, 3, 6, 12] as const
 export type ProGiftMonths = (typeof PRO_GIFT_MONTHS)[number]
 
 /**
+ * The shorter gifts, in weeks: a thank-you for a bug report is worth a week,
+ * not a month. Written on the row as `months: 0` plus `weeks`, the shape the
+ * streak's first rung already has.
+ */
+export const PRO_GIFT_WEEKS = [1, 2] as const
+export type ProGiftWeeks = (typeof PRO_GIFT_WEEKS)[number]
+
+/**
  * `welcome` is the Pro Week (`proWeek.ts`): one week to every new account
  * whose app can show it, and a second for a seven-day streak inside it. It is
  * the one source with no letter — the app's own first moment is the news.
@@ -81,10 +89,16 @@ export const PRO_GIFT_RULES = {
 export type ProGiftReminderKey = (typeof PRO_GIFT_RULES.reminders)[number]['key']
 
 /** An operator's gift. The note is for the audit trail and is never shown to the recipient. */
-export const adminGiftProSchema = z.object({
-  months: z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]),
-  note: z.string().trim().max(500).optional(),
-})
+export const adminGiftProSchema = z.union([
+  z.object({
+    months: z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]),
+    note: z.string().trim().max(500).optional(),
+  }),
+  z.object({
+    weeks: z.union([z.literal(1), z.literal(2)]),
+    note: z.string().trim().max(500).optional(),
+  }),
+])
 export type AdminGiftProInput = z.infer<typeof adminGiftProSchema>
 
 /**

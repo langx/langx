@@ -49,6 +49,21 @@ export const bountyAwardSchema = z.object({
 export type BountyAwardInput = z.infer<typeof bountyAwardSchema>
 
 /**
+ * The most one operator gift may carry. Not a policy — the amount is the
+ * operator's call — but a typo guard: an extra zero or two is caught here
+ * rather than in somebody's wallet, where an `adjustment` would be the only
+ * way back.
+ */
+export const ADMIN_TOKEN_GIFT_MAX = 100_000
+
+/** Tokens from the panel's user screen. The note is for the audit log only. */
+export const adminTokenGiftSchema = z.object({
+  amount: z.coerce.number().int().min(1).max(ADMIN_TOKEN_GIFT_MAX),
+  note: z.string().trim().max(500).optional(),
+})
+export type AdminTokenGiftInput = z.infer<typeof adminTokenGiftSchema>
+
+/**
  * Long enough to be acted on. "It crashes" is not a report anyone can work
  * from, and the reply asking for the rest costs more than the field refusing
  * it while the person is still looking at it.

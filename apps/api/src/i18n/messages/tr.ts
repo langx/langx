@@ -36,6 +36,11 @@ export const tr: Localized<ServerMessages> = {
       other: 'Moderasyonun için {count} jeton 🛡️',
     },
     moderatorRewardBody: 'Bir yönetici kararlarından birini inceledi. Teşekkürler.',
+    adminGiftTitle: {
+      one: "LangX'ten {count} jeton 🎁",
+      other: "LangX'ten {count} jeton 🎁",
+    },
+    adminGiftBody: 'LangX ekibinden küçük bir teşekkür.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Bir fotoğraf ekle',
@@ -581,6 +586,10 @@ export const tr: Localized<ServerMessages> = {
       one: '🎁 Sana {count} ay LangX Pro hediye! LangX’te olduğun için teşekkürler.',
       other: '🎁 Sana {count} ay LangX Pro hediye! LangX’te olduğun için teşekkürler.',
     },
+    introAdminWeeks: {
+      one: '🎁 Sana {count} hafta LangX Pro hediye! LangX’te olduğun için teşekkürler.',
+      other: '🎁 Sana {count} hafta LangX Pro hediye! LangX’te olduğun için teşekkürler.',
+    },
     introReferral: {
       one: '🎉 Davet ettiğin {friends} arkadaşın LangX’te konuşmaya başladı. {count} ay Pro senin!',
       other:
@@ -675,6 +684,11 @@ export const tr: Localized<ServerMessages> = {
       one: 'Moderatörlüğün için teşekkürler. Bir yönetici kararlarından birini inceledi ve cüzdanına {count} jeton ekledi.',
       other:
         'Moderatörlüğün için teşekkürler. Bir yönetici kararlarından birini inceledi ve cüzdanına {count} jeton ekledi.',
+    },
+    adminGift: {
+      one: 'LangX ekibinden küçük bir teşekkür: cüzdanına {count} jeton ekledik. İyi pratikler! 🎁',
+      other:
+        'LangX ekibinden küçük bir teşekkür: cüzdanına {count} jeton ekledik. İyi pratikler! 🎁',
     },
     suspensionEnded:
       'Askıya alma süren doldu ve hesabın yeniden açık. 👋 Profilin yeniden Keşfet’te ve aramada görünüyor, sohbetlerin de bıraktığın yerde duruyor.\n\nLütfen LangX’i öğrenmek için iyi bir yer olarak tutmaya yardım et — doğrulanan bir bildirim daha hesabın kalıcı olarak kapanmasına yol açabilir. Bir şeylerin yanlış gittiğini düşünüyorsan Ayarlar → Hakkında → Geri bildirim bir insana ulaşır.',

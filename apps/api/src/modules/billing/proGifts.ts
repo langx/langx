@@ -117,9 +117,14 @@ export interface ProGift {
 
 /** Every door's key, in one place, so two of them can never collide. */
 export const proGiftKey = {
-  /** One gift of a given size per person per UTC day — a double click is the same gift. */
-  admin: (userId: string, at: Date, months: number): string =>
-    `admin:${userId}:${at.toISOString().slice(0, 10)}:${months}`,
+  /**
+   * One gift of a given size per person per UTC day — a double click is the
+   * same gift. A gift in weeks ends its key in `w`, so a week and a month on
+   * the same day are two gifts, and the month keys written before weeks
+   * existed keep their shape.
+   */
+  admin: (userId: string, at: Date, length: { months: number } | { weeks: number }): string =>
+    `admin:${userId}:${at.toISOString().slice(0, 10)}:${'weeks' in length ? `${length.weeks}w` : length.months}`,
   streak: (days: number, userId: string): string => `streak:${days}:${userId}`,
   referral: (userId: string, year: number, slot: number): string =>
     `referral:${userId}:${year}:${slot}`,
@@ -620,7 +625,9 @@ async function notifyProGift(
 function introFor(gift: ProGift, t: ReturnType<typeof translator>, count: number): string {
   switch (gift.source) {
     case 'admin':
-      return t('proGift.introAdmin', { count })
+      return gift.weeks && !gift.months
+        ? t('proGift.introAdminWeeks', { count: gift.weeks })
+        : t('proGift.introAdmin', { count })
     case 'referral':
       // A "give a week" week names one friend and counts weeks; the
       // three-for-a-month gift names three friends and counts months.

@@ -3204,6 +3204,7 @@ export const de: Localized<EnMessages> = {
     bounty: 'Fehlerprämie',
     reportReward: 'Meldeprämie',
     moderatorReward: 'Moderationsprämie',
+    adminGift: 'Geschenk von LangX',
     echo: 'Echo-Einheit',
   },
 

@@ -3809,6 +3809,7 @@ export const ru: Localized<EnMessages> = {
     bounty: 'Награда за ошибку',
     reportReward: 'Награда за жалобу',
     moderatorReward: 'Награда модератору',
+    adminGift: 'Подарок от LangX',
     echo: 'Занятие в Эхе',
   },
 

@@ -42,6 +42,11 @@ export const ptBR: Localized<ServerMessages> = {
       other: '{count} tokens por moderar o LangX 🛡️',
     },
     moderatorRewardBody: 'Um operador analisou uma das suas decisões. Obrigado.',
+    adminGiftTitle: {
+      one: '{count} token do LangX 🎁',
+      other: '{count} tokens do LangX 🎁',
+    },
+    adminGiftBody: 'Um pequeno agradecimento da equipe do LangX.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Coloque uma foto',
@@ -596,6 +601,10 @@ export const ptBR: Localized<ServerMessages> = {
       one: '🎁 {count} mês de LangX Pro, por nossa conta. Obrigado por estar aqui!',
       other: '🎁 {count} meses de LangX Pro, por nossa conta. Obrigado por estar aqui!',
     },
+    introAdminWeeks: {
+      one: '🎁 {count} semana de LangX Pro, por nossa conta. Obrigado por estar aqui!',
+      other: '🎁 {count} semanas de LangX Pro, por nossa conta. Obrigado por estar aqui!',
+    },
     introReferral: {
       one: '🎉 {friends} amigos que você convidou já estão conversando no LangX. {count} mês de Pro é seu!',
       other:
@@ -689,6 +698,11 @@ export const ptBR: Localized<ServerMessages> = {
       one: 'Obrigado por moderar. Um operador analisou uma das suas decisões e adicionou {count} token à sua carteira.',
       other:
         'Obrigado por moderar. Um operador analisou uma das suas decisões e adicionou {count} tokens à sua carteira.',
+    },
+    adminGift: {
+      one: 'Um pequeno agradecimento da equipe do LangX: adicionamos {count} token à sua carteira. Bons estudos! 🎁',
+      other:
+        'Um pequeno agradecimento da equipe do LangX: adicionamos {count} tokens à sua carteira. Bons estudos! 🎁',
     },
     suspensionEnded:
       'Sua suspensão terminou e sua conta está aberta de novo. 👋 Seu perfil voltou a aparecer em Descobrir e na busca, e suas conversas estão onde você as deixou.\n\nPor favor, ajude a manter o LangX um bom lugar para aprender: outra denúncia confirmada pode fechar a conta de vez. Se você acha que algo deu errado, Configurações → Sobre → Feedback chega a uma pessoa.',

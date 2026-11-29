@@ -385,6 +385,7 @@ export const ADMIN = {
       title: 'Give Pro',
       hint: 'A RevenueCat grant with an end date. They get a message from @langx, a push and a mail in their language.',
       months: (n: number) => `${n} month${n === 1 ? '' : 's'}`,
+      weeks: (n: number) => `${n} week${n === 1 ? '' : 's'}`,
       note: 'Why (for the log — they never see it)',
       preview: (date: string) =>
         `Pro until ${date}, counted from the end of any gift they already have.`,
@@ -401,6 +402,15 @@ export const ADMIN = {
       /** The streak's first rung is a week rather than months. */
       weeksShort: (n: number) => `${n} wk`,
       until: (date: string) => `until ${date}`,
+    },
+    tokens: {
+      title: 'Give tokens',
+      hint: 'Straight into their wallet. They get a message from @langx and a push; every press is a new gift.',
+      amount: 'Tokens',
+      note: 'Why (for the log — they never see it)',
+      give: (n: number) => `Give ${n} tokens`,
+      confirm: (n: number, who: string) => `Give ${n} tokens to ${who}?`,
+      given: (n: number) => `${n} tokens given.`,
     },
   },
 

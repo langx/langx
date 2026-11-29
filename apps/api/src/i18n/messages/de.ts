@@ -42,6 +42,11 @@ export const de: Localized<ServerMessages> = {
       other: '{count} Token fürs Moderieren von LangX 🛡️',
     },
     moderatorRewardBody: 'Ein Operator hat eine deiner Entscheidungen geprüft. Danke.',
+    adminGiftTitle: {
+      one: '{count} Token von LangX 🎁',
+      other: '{count} Token von LangX 🎁',
+    },
+    adminGiftBody: 'Ein kleines Dankeschön vom LangX-Team.',
     /** The same nudges on the phone, under the same switches. */
     promo: {
       addPhotoTitle: 'Füge ein Foto hinzu',
@@ -600,6 +605,10 @@ export const de: Localized<ServerMessages> = {
       one: '🎁 {count} Monat LangX Pro, von uns geschenkt. Danke, dass du dabei bist!',
       other: '🎁 {count} Monate LangX Pro, von uns geschenkt. Danke, dass du dabei bist!',
     },
+    introAdminWeeks: {
+      one: '🎁 {count} Woche LangX Pro, von uns geschenkt. Danke, dass du dabei bist!',
+      other: '🎁 {count} Wochen LangX Pro, von uns geschenkt. Danke, dass du dabei bist!',
+    },
     introReferral: {
       one: '🎉 {friends} Freunde, die du eingeladen hast, unterhalten sich jetzt auf LangX. {count} Monat Pro gehört dir!',
       other:
@@ -694,6 +703,11 @@ export const de: Localized<ServerMessages> = {
       one: 'Danke fürs Moderieren. Ein Operator hat eine deiner Entscheidungen geprüft und dir {count} Token gutgeschrieben.',
       other:
         'Danke fürs Moderieren. Ein Operator hat eine deiner Entscheidungen geprüft und dir {count} Token gutgeschrieben.',
+    },
+    adminGift: {
+      one: 'Ein kleines Dankeschön vom LangX-Team: Wir haben dir {count} Token gutgeschrieben. Viel Spaß beim Üben! 🎁',
+      other:
+        'Ein kleines Dankeschön vom LangX-Team: Wir haben dir {count} Token gutgeschrieben. Viel Spaß beim Üben! 🎁',
     },
     suspensionEnded:
       'Deine Sperre ist abgelaufen und dein Konto ist wieder offen. 👋 Dein Profil ist wieder in Entdecken und in der Suche zu sehen, und deine Chats sind da, wo du sie gelassen hast.\n\nBitte hilf mit, LangX einen guten Ort zum Lernen zu halten — eine weitere bestätigte Meldung kann das Konto dauerhaft schließen. Wenn du denkst, dass etwas schiefgelaufen ist, erreicht Einstellungen → Info → Feedback einen Menschen.',

@@ -3117,6 +3117,7 @@ export const tr: Localized<EnMessages> = {
     bounty: 'Hata ödülü',
     reportReward: 'Bildirim ödülü',
     moderatorReward: 'Moderatör ödülü',
+    adminGift: "LangX'ten hediye",
     echo: 'Echo oturumu',
   },
 
