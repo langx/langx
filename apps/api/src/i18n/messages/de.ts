@@ -561,9 +561,9 @@ export const de: Localized<ServerMessages> = {
       'Eine Person hat eine Meldung zu deinem Konto geprüft, und dein Konto wurde dauerhaft gesperrt. Dein Profil ist aus Entdecken und der Suche ausgeblendet.',
     suspendedReason: 'Grund: {reason}',
     suspendedAppeal:
-      'Wenn das aus deiner Sicht falsch ist, kannst du einmal Einspruch erheben — in der App oder als Antwort auf diese Mail.',
+      'Wenn das aus deiner Sicht falsch ist, kannst du bis zu dreimal Einspruch erheben — in der App — oder auf diese Mail antworten.',
     suspendedText:
-      'Dein LangX-Konto ist gesperrt. {detail} {reason} Du kannst einmal Einspruch erheben, in der App.',
+      'Dein LangX-Konto ist gesperrt. {detail} {reason} Du kannst bis zu dreimal Einspruch erheben, in der App.',
     suspensionUpdatedSubject: 'Deine LangX-Sperre wurde aktualisiert',
     suspensionUpdatedPreheader: 'Wir haben deinen Einspruch angesehen',
     suspensionUpdatedShortened:
@@ -571,6 +571,10 @@ export const de: Localized<ServerMessages> = {
     suspensionUpdatedLifted:
       'Wir haben deinen Einspruch gelesen. Die Sperre ist aufgehoben — du kannst LangX wieder nutzen.',
     suspensionUpdatedText: 'Deine LangX-Sperre wurde aktualisiert. {detail}',
+    suspensionUpdatedKept: 'Wir haben deinen Einspruch gelesen. Die Sperre bleibt, wie sie ist.',
+    suspensionUpdatedReplyLabel: 'Unsere Antwort:',
+    suspensionUpdatedAppealAgain:
+      'Wenn du noch etwas sagen möchtest, kannst du in der App erneut Einspruch erheben.',
     officialNoteSubject: 'Eine Nachricht von LangX',
     officialNotePreheader: 'Eine Nachricht vom LangX-Team',
     officialNoteInApp: 'Dieselbe Nachricht findest du auch in deinem @langx-Chat in der App.',

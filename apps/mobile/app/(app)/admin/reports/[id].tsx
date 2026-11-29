@@ -1,4 +1,11 @@
-import { BOUNTY_MAX, BOUNTY_MIN, REPORT_REASONS, type ReportReason } from '@langx/shared'
+import {
+  APPEALS_PER_SUSPENSION,
+  APPEAL_REPLY_MAX_LENGTH,
+  BOUNTY_MAX,
+  BOUNTY_MIN,
+  REPORT_REASONS,
+  type ReportReason,
+} from '@langx/shared'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
@@ -69,6 +76,7 @@ export default function AdminCaseScreen() {
   const tokens = Math.min(BOUNTY_MAX, Math.max(BOUNTY_MIN, Number.parseInt(amount, 10) || 0))
   const warn = useAdminWarnReported()
   const [warning, setWarning] = useState('')
+  const [appealReply, setAppealReply] = useState('')
 
   // Filled in once the report says what it was for. A reason this build does
   // not know (a newer API) gets the general one rather than an empty box.
@@ -98,6 +106,7 @@ export default function AdminCaseScreen() {
         id: isAppeal ? userId : id,
         action,
         ...(options.days === undefined ? {} : { days: options.days }),
+        ...(isAppeal && appealReply.trim() ? { reply: appealReply.trim() } : {}),
       })
       showToast(ADMIN.reports.done)
       goBackTo('/(app)/admin/reports')
@@ -488,11 +497,35 @@ export default function AdminCaseScreen() {
                   : `${ADMIN.reports.inForce} (${appeal.until ?? ''}, ${appeal.reason})`}
               </AdminNoteV3>
 
-              <AdminHeadingV3 title={ADMIN.appeals.said} />
+              {appeal.previous.map((past, index) => (
+                <View key={past.appealedAt}>
+                  <AdminHeadingV3 title={ADMIN.appeals.earlier(index + 1)} />
+                  <AdminBlockV3>
+                    <AdminQuoteV3>{past.text}</AdminQuoteV3>
+                    <Text style={styles.pastReply}>
+                      {past.reply
+                        ? `${ADMIN.appeals.yourReply}: ${past.reply}`
+                        : ADMIN.appeals.noReply}
+                    </Text>
+                  </AdminBlockV3>
+                </View>
+              ))}
+
+              <AdminHeadingV3
+                title={`${ADMIN.appeals.said} · ${ADMIN.appeals.round(appeal.round, APPEALS_PER_SUSPENSION)}`}
+              />
               <AdminBlockV3>
                 <AdminQuoteV3>{appeal.text}</AdminQuoteV3>
               </AdminBlockV3>
 
+              <AdminFieldV3
+                label={ADMIN.appeals.reply}
+                hint={ADMIN.appeals.replyHint}
+                value={appealReply}
+                onChangeText={setAppealReply}
+                maxLength={APPEAL_REPLY_MAX_LENGTH}
+                multiline
+              />
               <AdminFieldV3
                 label={ADMIN.reports.days}
                 value={days}
@@ -554,6 +587,7 @@ const useStyles = makeStyles(({ v3 }) => ({
   subject: { ...v3.type.headline, color: v3.colors.fg, paddingHorizontal: v3.space[4] },
   reason: { ...v3.type.callout, color: v3.colors.muted, paddingHorizontal: v3.space[4] },
   context: { ...v3.type.caption, color: v3.colors.muted, paddingHorizontal: v3.space[4] },
+  pastReply: { ...v3.type.caption, color: v3.colors.muted },
   rewarded: { ...v3.type.button, color: v3.colors.fg },
   line: {
     borderTopColor: v3.colors.line,

@@ -800,8 +800,11 @@ export const es: Localized<EnMessages> = {
       'Una persona revisó un reporte sobre tu cuenta, y queda suspendida de forma permanente. Tu perfil no aparece en Descubrir ni en la búsqueda.',
     reasonLabel: 'Motivo',
     appealTitle: 'Apelación',
-    appealBody:
-      'Puedes apelar una vez. Una persona lee cada apelación y no hay ninguna cola que vigilar: la respuesta llega por correo.',
+    appealBody: {
+      one: 'Te queda {count} apelación. Una persona lee cada apelación, y la respuesta llega por correo y aquí.',
+      other:
+        'Puedes apelar hasta {count} veces más. Una persona lee cada apelación, y la respuesta llega por correo y aquí.',
+    },
     appealPlaceholder: 'Cuéntanos en qué nos equivocamos.',
     appealTooShort: {
       one: 'Al menos {count} carácter.',
@@ -811,9 +814,11 @@ export const es: Localized<EnMessages> = {
     sending: 'Enviando…',
     sent: 'Apelación enviada',
     sentBody:
-      'Tu apelación se ha enviado. Hay una por suspensión, así que esta era: te responderemos.',
+      'Tu apelación se ha enviado. Una persona la leerá y te responderá; cuando lo haga, podrás enviar otra.',
     failed: 'No se pudo enviar. Inténtalo de nuevo en un momento.',
-    alreadyAppealed: 'Ya has apelado esta suspensión.',
+    alreadyAppealed: 'Ahora mismo no puedes enviar otra apelación.',
+    replyTitle: 'Nuestra respuesta',
+    noAppealsLeft: 'Has usado todas las apelaciones de esta suspensión.',
     checkAgain: 'Volver a comprobar',
     signOut: 'Cerrar sesión',
     contact: 'Cualquier otra cosa: {email}',
@@ -1773,6 +1778,7 @@ export const es: Localized<EnMessages> = {
     messageSent: 'Denunciado. Gracias: revisamos todas.',
     profileSent: 'Denuncia enviada. Lo revisaremos.',
     failed: 'No se pudo denunciar',
+    tooSoon: 'Acabas de enviar un reporte. Espera un par de minutos antes de enviar otro.',
     commentQuestion: '¿Por qué denuncias este comentario?',
     testimonialQuestion: '¿Por qué denuncias esta reseña?',
   },

@@ -563,15 +563,18 @@ export const es: Localized<ServerMessages> = {
       'Una persona revisó un reporte sobre tu cuenta y queda suspendida de forma permanente. Tu perfil no aparece en Descubrir ni en la búsqueda.',
     suspendedReason: 'Motivo: {reason}',
     suspendedAppeal:
-      'Si crees que es un error, puedes apelar una vez desde la app o respondiendo a este correo.',
+      'Si crees que es un error, puedes apelar desde la app hasta tres veces, o responder a este correo.',
     suspendedText:
-      'Tu cuenta de LangX está suspendida. {detail} {reason} Puedes apelar una vez desde la app.',
+      'Tu cuenta de LangX está suspendida. {detail} {reason} Puedes apelar desde la app hasta tres veces.',
     suspensionUpdatedSubject: 'Tu suspensión de LangX se ha actualizado',
     suspensionUpdatedPreheader: 'Hemos visto tu apelación',
     suspensionUpdatedShortened: 'Leímos tu apelación. Tu suspensión ahora termina el {until}.',
     suspensionUpdatedLifted:
       'Leímos tu apelación. Tu suspensión se ha levantado: ya puedes usar LangX.',
     suspensionUpdatedText: 'Tu suspensión de LangX se ha actualizado. {detail}',
+    suspensionUpdatedKept: 'Leímos tu apelación. Tu suspensión se mantiene como está.',
+    suspensionUpdatedReplyLabel: 'Nuestra respuesta:',
+    suspensionUpdatedAppealAgain: 'Si quieres añadir algo, puedes volver a apelar desde la app.',
     officialNoteSubject: 'Un mensaje de LangX',
     officialNotePreheader: 'Una nota del equipo de LangX',
     officialNoteInApp: 'El mismo mensaje está en tu chat con @langx en la app.',

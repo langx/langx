@@ -21,6 +21,7 @@ import {
   dismissReport,
   liftSuspension,
   shortenSuspension,
+  suspensionStatus,
   suspendUser,
 } from './suspension'
 
@@ -100,6 +101,9 @@ export async function applyReviewDecision(
   input: ReviewDecisionInput,
 ): Promise<ReviewDecisionResult> {
   const { kind, userId, reportId, action, days, byAdminId } = input
+  // Only an appeal is answered in words; a report's decision explains itself
+  // to nobody it names. An empty box is no reply.
+  const reply = kind === 'appeal' && input.reply ? input.reply : undefined
 
   /*
    * The token (or the route) says *which* report or appeal; this says what may
@@ -216,15 +220,34 @@ export async function applyReviewDecision(
     return { ok: true, handle, outcome: { action } }
   }
 
+  const address = await emailFor(app.mongo.db, userId)
+  const locale = await localeFor(app.mongo.db, userId)
+
   if (action === 'keep') {
     // Refusing an appeal still answers it. Without this the appeal queue never
     // empties — see `closeAppeal`.
-    await closeAppeal(app.mongo.db, userId, byAdminId)
+    const answered = await closeAppeal(app.mongo.db, userId, byAdminId, reply)
+    /*
+     * Told now, where it used to be silent: an answered appeal is what lets
+     * the next one be sent, and a person who is never told theirs was read
+     * would wait on it rather than write again.
+     */
+    if (answered && address?.verified) {
+      const after = await getProfile(app.mongo.db, userId)
+      await tell(() =>
+        app.email.send({
+          to: address.email,
+          ...suspensionUpdatedEmail(locale, {
+            until: null,
+            kept: true,
+            reply: reply ?? null,
+            canAppealAgain: suspensionStatus(after).appealsLeft > 0,
+          }),
+        }),
+      )
+    }
     return { ok: true, handle, outcome: { action } }
   }
-
-  const address = await emailFor(app.mongo.db, userId)
-  const locale = await localeFor(app.mongo.db, userId)
 
   if (action === 'suspend' || action === 'permanent') {
     const permanent = action === 'permanent'
@@ -273,11 +296,20 @@ export async function applyReviewDecision(
     action === 'shorten' ? await shortenSuspension(app.mongo.db, userId, days ?? 1) : null
   // Shortening answers the appeal; lifting removes the sub-document the appeal
   // lives in, so it needs no stamp and must not be given one after the fact.
-  if (action === 'shorten') await closeAppeal(app.mongo.db, userId, byAdminId)
+  if (action === 'shorten') await closeAppeal(app.mongo.db, userId, byAdminId, reply)
   if (action === 'lift') await liftSuspension(app.mongo.db, userId)
   if (address?.verified) {
+    const after = until ? await getProfile(app.mongo.db, userId) : null
     await tell(() =>
-      app.email.send({ to: address.email, ...suspensionUpdatedEmail(locale, { until }) }),
+      app.email.send({
+        to: address.email,
+        ...suspensionUpdatedEmail(locale, {
+          until,
+          kept: false,
+          reply: reply ?? null,
+          canAppealAgain: until ? suspensionStatus(after).appealsLeft > 0 : false,
+        }),
+      }),
     )
   }
   return until

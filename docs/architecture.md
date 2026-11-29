@@ -746,12 +746,18 @@ makes the same read, so the WebSocket cannot become a back door around it.
 account — discovery and the boosted strip, handle search, and the signed-out
 shared link. The profile itself still opens for a signed-in member, carrying
 `accountStatus: 'suspended'` and nothing else: when it ends, why, and whether
-it was appealed belong to the person it is about. One appeal per suspension,
-enforced by the update's own filter, emailed to support with its own signed
-link that can shorten or lift. Answering it — with any of the three answers —
-stamps `suspension.appeal.decidedAt`, which is what takes it out of the
-panel's queue; before that stamp existed, a refused appeal was
-indistinguishable from an unread one and the queue could only grow.
+it was appealed belong to the person it is about. Up to
+`APPEALS_PER_SUSPENSION` (three) appeals per suspension, each one only after
+the last was answered — both enforced by the update's own filter — emailed to
+support with its own signed link that can shorten or lift. Answering it — with
+any of the three answers, and optionally a written reply the person reads in
+the app and by email — stamps `suspension.appeal.decidedAt`, which is what
+takes it out of the panel's queue and what opens the next appeal; before that
+stamp existed, a refused appeal was indistinguishable from an unread one and
+the queue could only grow. An answered appeal moves to
+`suspension.pastAppeals` when the next arrives, so whoever decides it reads
+the earlier rounds too. A report is refused for `REPORT_COOLDOWN_MS` (two
+minutes) after the same account's last one.
 
 ### Copilot
 

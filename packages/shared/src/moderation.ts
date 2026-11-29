@@ -40,6 +40,18 @@ export const reportReasonSchema = z.enum(REPORT_REASONS)
 
 export const REPORT_DETAILS_MAX_LENGTH = 1000
 
+/**
+ * How long one account waits between two reports, whoever they are about.
+ *
+ * Prod showed the same person filed three times within a minute — each
+ * repeat with no details, so the second and third said nothing the first had
+ * not, and each one mailed the support inbox and froze nothing new. Filing
+ * again does not make a report weigh more; this says so by refusing it. Two
+ * minutes is short enough that a second, different person can still be
+ * reported in the same sitting.
+ */
+export const REPORT_COOLDOWN_MS = 2 * 60 * 1000
+
 export const reportSchema = z.object({
   userId: z.string().trim().min(1),
   reason: reportReasonSchema,
@@ -137,13 +149,24 @@ export const SUSPENSION_MAX_DAYS = 365
 export const SUSPENSION_FOREVER = '9999-01-01T00:00:00.000Z'
 
 /**
+ * How many appeals one suspension allows, the first included.
+ *
+ * A second appeal opens only once the one before it was answered, so this is
+ * a conversation of at most three rounds with whoever decides, not three
+ * messages in a row. A new suspension starts the count again: it replaces the
+ * sub-document the count lives in (see `suspendUser`).
+ */
+export const APPEALS_PER_SUSPENSION = 3
+
+/**
  * Long enough that "unfair" alone does not send, short enough to read.
  *
- * One appeal per suspension, so this is the only chance to say anything —
- * a floor that forces a sentence is worth more here than on a bug report.
+ * Appeals are few, so each is a real chance to say something — a floor that
+ * forces a sentence is worth more here than on a bug report.
  */
 export const APPEAL_MIN_LENGTH = 20
 export const APPEAL_MAX_LENGTH = 1000
+export const APPEAL_REPLY_MAX_LENGTH = 2000
 
 export const appealSchema = z.object({
   text: z.string().trim().min(APPEAL_MIN_LENGTH).max(APPEAL_MAX_LENGTH),
@@ -164,8 +187,14 @@ export const suspensionStatusSchema = z.object({
   until: z.string().nullable(),
   permanent: z.boolean(),
   reason: reportReasonSchema.nullable(),
-  /** When the one appeal was sent, or `null` while it still can be. */
+  /** When the latest appeal was sent, or `null` when there has been none. */
   appealedAt: z.string().nullable(),
+  /** The latest appeal has been decided — the next one may be sent, if any are left. */
+  appealAnswered: z.boolean(),
+  /** What the person deciding wrote back to the latest appeal, if anything. */
+  appealReply: z.string().nullable(),
+  /** Appeals still unused on this suspension, out of `APPEALS_PER_SUSPENSION`. */
+  appealsLeft: z.number().int().min(0),
 })
 export type SuspensionStatus = z.infer<typeof suspensionStatusSchema>
 
@@ -228,6 +257,12 @@ export const reviewDecisionSchema = z
     action: z.enum(REVIEW_ACTIONS),
     /** Required by `suspend` and `shorten`, meaningless to the other six. */
     days: z.coerce.number().int().min(1).max(SUSPENSION_MAX_DAYS).optional(),
+    /**
+     * Words for the person who appealed, read by them in the app and in the
+     * mail that tells them the answer. Only an appeal's actions use it; a
+     * report's decision is never explained to anyone it names.
+     */
+    reply: z.string().trim().max(APPEAL_REPLY_MAX_LENGTH).optional(),
   })
   .refine((d) => !(d.action === 'suspend' || d.action === 'shorten') || d.days !== undefined, {
     message: 'A number of days is required',

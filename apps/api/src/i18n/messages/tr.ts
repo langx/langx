@@ -542,9 +542,9 @@ export const tr: Localized<ServerMessages> = {
       'Hesabınla ilgili bir bildirim bir kişi tarafından incelendi ve hesabın kalıcı olarak askıya alındı. Profilin keşfette ve aramada görünmez.',
     suspendedReason: 'Gerekçe: {reason}',
     suspendedAppeal:
-      'Bunun yanlış olduğunu düşünüyorsan uygulamadan bir kez itiraz edebilir ya da bu e-postayı yanıtlayabilirsin.',
+      'Bunun yanlış olduğunu düşünüyorsan uygulamadan en fazla üç kez itiraz edebilir ya da bu e-postayı yanıtlayabilirsin.',
     suspendedText:
-      'LangX hesabın askıya alındı. {detail} {reason} Uygulamadan bir kez itiraz edebilirsin.',
+      'LangX hesabın askıya alındı. {detail} {reason} Uygulamadan en fazla üç kez itiraz edebilirsin.',
     suspensionUpdatedSubject: 'LangX askıya alma durumun güncellendi',
     suspensionUpdatedPreheader: 'İtirazına baktık',
     suspensionUpdatedShortened:
@@ -552,6 +552,10 @@ export const tr: Localized<ServerMessages> = {
     suspensionUpdatedLifted:
       'İtirazını okuduk. Askıya alma kaldırıldı — LangX’i yeniden kullanabilirsin.',
     suspensionUpdatedText: 'LangX askıya alma durumun güncellendi. {detail}',
+    suspensionUpdatedKept: 'İtirazını okuduk. Askıya alma olduğu gibi devam ediyor.',
+    suspensionUpdatedReplyLabel: 'Yanıtımız:',
+    suspensionUpdatedAppealAgain:
+      'Eklemek istediğin bir şey varsa uygulamadan yeniden itiraz edebilirsin.',
     officialNoteSubject: 'LangX’ten bir mesaj',
     officialNotePreheader: 'LangX ekibinden bir not',
     officialNoteInApp: 'Aynı mesaj uygulamadaki @langx sohbetinde de var.',

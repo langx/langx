@@ -807,8 +807,11 @@ export const de: Localized<EnMessages> = {
       'Eine Person hat eine Meldung zu deinem Konto geprüft, und es ist dauerhaft gesperrt. Dein Profil ist aus Entdecken und der Suche ausgeblendet.',
     reasonLabel: 'Grund',
     appealTitle: 'Einspruch',
-    appealBody:
-      'Du kannst einmal Einspruch erheben. Eine Person liest jeden Einspruch, und es gibt keine Warteschlange zu beobachten — die Antwort kommt per Mail.',
+    appealBody: {
+      one: 'Du hast noch {count} Einspruch. Jeden Einspruch liest ein Mensch, und die Antwort kommt per E-Mail und hier.',
+      other:
+        'Du kannst noch bis zu {count}-mal Einspruch erheben. Jeden Einspruch liest ein Mensch, und die Antwort kommt per E-Mail und hier.',
+    },
     appealPlaceholder: 'Schreib uns, was wir falsch verstanden haben.',
     appealTooShort: {
       one: 'Mindestens {count} Zeichen.',
@@ -818,9 +821,11 @@ export const de: Localized<EnMessages> = {
     sending: 'Wird gesendet…',
     sent: 'Einspruch gesendet',
     sentBody:
-      'Dein Einspruch ist raus. Es gibt einen pro Sperre, das war also dieser — wir melden uns.',
+      'Dein Einspruch ist verschickt. Ein Mensch liest ihn und antwortet — danach kannst du einen weiteren schicken.',
     failed: 'Das konnte nicht gesendet werden. Versuch es gleich noch einmal.',
-    alreadyAppealed: 'Du hast gegen diese Sperre bereits Einspruch erhoben.',
+    alreadyAppealed: 'Du kannst gerade keinen weiteren Einspruch schicken.',
+    replyTitle: 'Unsere Antwort',
+    noAppealsLeft: 'Du hast alle Einsprüche für diese Sperre genutzt.',
     checkAgain: 'Nochmal prüfen',
     signOut: 'Abmelden',
     contact: 'Alles andere: {email}',
@@ -1810,6 +1815,7 @@ export const de: Localized<EnMessages> = {
     messageSent: 'Gemeldet. Danke — wir sehen uns jede an.',
     profileSent: 'Meldung gesendet. Wir schauen uns das an.',
     failed: 'Melden fehlgeschlagen',
+    tooSoon: 'Du hast gerade eine Meldung geschickt. Warte ein paar Minuten bis zur nächsten.',
     commentQuestion: 'Warum meldest du diesen Kommentar?',
     testimonialQuestion: 'Warum meldest du diese Bewertung?',
   },

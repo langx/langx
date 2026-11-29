@@ -679,9 +679,9 @@ export const ru: Localized<ServerMessages> = {
       'Жалобу на твой аккаунт рассмотрел человек, и аккаунт заблокирован навсегда. Твой профиль скрыт из поиска и подбора.',
     suspendedReason: 'Причина: {reason}',
     suspendedAppeal:
-      'Если это ошибка, ты можешь один раз подать апелляцию из приложения или ответить на это письмо.',
+      'Если это ошибка, ты можешь подать апелляцию из приложения — до трёх раз — или ответить на это письмо.',
     suspendedText:
-      'Твой аккаунт LangX заблокирован. {detail} {reason} Ты можешь один раз подать апелляцию из приложения.',
+      'Твой аккаунт LangX заблокирован. {detail} {reason} Ты можешь подать апелляцию из приложения, до трёх раз.',
     suspensionUpdatedSubject: 'Блокировка твоего аккаунта LangX изменена',
     suspensionUpdatedPreheader: 'Мы рассмотрели твою апелляцию',
     suspensionUpdatedShortened:
@@ -689,6 +689,10 @@ export const ru: Localized<ServerMessages> = {
     suspensionUpdatedLifted:
       'Мы прочитали твою апелляцию. Блокировка снята — ты снова можешь пользоваться LangX.',
     suspensionUpdatedText: 'Блокировка твоего аккаунта LangX изменена. {detail}',
+    suspensionUpdatedKept: 'Мы прочитали твою апелляцию. Блокировка остаётся в силе.',
+    suspensionUpdatedReplyLabel: 'Наш ответ:',
+    suspensionUpdatedAppealAgain:
+      'Если хочешь что-то добавить, можешь снова подать апелляцию из приложения.',
     officialNoteSubject: 'Сообщение от LangX',
     officialNotePreheader: 'Письмо от команды LangX',
     officialNoteInApp: 'Это же сообщение есть в твоём чате с @langx в приложении.',

@@ -454,7 +454,12 @@ export async function revertModAction(
           const locale = await localeFor(db, action.subjectUserId)
           await app.email.send({
             to: address.email,
-            ...suspensionUpdatedEmail(locale, { until: null }),
+            ...suspensionUpdatedEmail(locale, {
+              until: null,
+              kept: false,
+              reply: null,
+              canAppealAgain: false,
+            }),
           })
         }
       } catch (error) {

@@ -934,8 +934,11 @@ export const en = {
       'A report about your account was reviewed by a person, and your account is suspended permanently. Your profile is hidden from Discover and search.',
     reasonLabel: 'Reason',
     appealTitle: 'Appeal',
-    appealBody:
-      'You can appeal once. A person reads every appeal, and there is no queue to watch — the answer arrives by email.',
+    appealBody: {
+      one: 'You have {count} appeal left. A person reads every appeal, and the answer arrives by email and here.',
+      other:
+        'You can appeal up to {count} more times. A person reads every appeal, and the answer arrives by email and here.',
+    },
     appealPlaceholder: 'Tell us what we got wrong.',
     appealTooShort: {
       one: 'At least {count} character.',
@@ -945,9 +948,11 @@ export const en = {
     sending: 'Sending…',
     sent: 'Appeal sent',
     sentBody:
-      'Your appeal has been sent. There is one per suspension, so this was it — we will write back.',
+      'Your appeal has been sent. A person will read it and write back — you can send another once it is answered.',
     failed: 'That could not be sent. Try again in a moment.',
-    alreadyAppealed: 'You have already appealed this suspension.',
+    alreadyAppealed: 'You cannot send another appeal right now.',
+    replyTitle: 'Our reply',
+    noAppealsLeft: 'You have used every appeal on this suspension.',
     checkAgain: 'Check again',
     signOut: 'Sign out',
     contact: 'Anything else: {email}',
@@ -1977,6 +1982,7 @@ export const en = {
     messageSent: 'Reported. Thank you — we look at every one.',
     profileSent: 'Report sent. We will look into it.',
     failed: 'Could not report',
+    tooSoon: 'You just sent a report. Wait a couple of minutes before sending another.',
     commentQuestion: 'Why are you reporting this comment?',
     testimonialQuestion: 'Why are you reporting this review?',
   },

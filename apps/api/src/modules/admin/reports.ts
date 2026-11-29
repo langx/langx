@@ -10,6 +10,7 @@ import { ObjectId, type Db, type Filter } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { pairKeyFor, type Conversation, type Message } from '../chat/conversations'
 import type { Report } from '../moderation/blocks'
+import { appealsUsed } from '../moderation/suspension'
 import type { PostCommentDoc } from '../feed/documents'
 import type { Post } from '../feed/feed'
 import type { Profile } from '../profiles/profiles'
@@ -196,6 +197,10 @@ export interface AdminAppealRow {
   reason: string
   /** The report the suspension was decided from, when there was one. */
   reportId: string | null
+  /** Which appeal on this suspension this is, counting from 1. */
+  round: number
+  /** The rounds before it, oldest first, with what was written back. */
+  previous: { text: string; appealedAt: string; reply: string | null }[]
 }
 
 export interface Page<T> {
@@ -450,6 +455,12 @@ export async function listAppeals(
           permanent: suspension.permanent,
           reason: suspension.reason,
           reportId: suspension.reportId?.toHexString() ?? null,
+          round: appealsUsed(suspension),
+          previous: (suspension.pastAppeals ?? []).map((past) => ({
+            text: past.text,
+            appealedAt: new Date(past.at).toISOString(),
+            reply: past.reply ?? null,
+          })),
         },
       ]
     }),

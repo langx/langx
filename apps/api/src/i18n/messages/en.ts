@@ -620,15 +620,18 @@ export const en = {
       'A report about your account was reviewed by a person, and your account has been suspended permanently. Your profile is hidden from discovery and search.',
     suspendedReason: 'Reason: {reason}',
     suspendedAppeal:
-      'If you think this is wrong, you can appeal once from the app, or by replying to this email.',
+      'If you think this is wrong, you can appeal from the app — up to three times — or reply to this email.',
     suspendedText:
-      'Your LangX account is suspended. {detail} {reason} You can appeal once from the app.',
+      'Your LangX account is suspended. {detail} {reason} You can appeal from the app, up to three times.',
     suspensionUpdatedSubject: 'Your LangX suspension has been updated',
     suspensionUpdatedPreheader: 'We looked at your appeal',
     suspensionUpdatedShortened: 'We read your appeal. Your suspension now ends on {until}.',
     suspensionUpdatedLifted:
       'We read your appeal. Your suspension has been lifted — you can use LangX again.',
     suspensionUpdatedText: 'Your LangX suspension has been updated. {detail}',
+    suspensionUpdatedKept: 'We read your appeal. Your suspension stays as it is.',
+    suspensionUpdatedReplyLabel: 'Our reply:',
+    suspensionUpdatedAppealAgain: 'If you have more to say, you can appeal again from the app.',
 
     /*
      * A note an operator wrote to one person, from the panel, put in their

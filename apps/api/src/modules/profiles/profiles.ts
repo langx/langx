@@ -66,6 +66,23 @@ import { grantSignupBonus } from '../tokens/signupBonus'
 import { assignDefaultAvatar, defaultAvatarRevFor, onGenderChange } from './defaultAvatar'
 import { streakDaysInZone } from '../tokens/streak'
 
+/**
+ * One appeal against a suspension, and what became of it.
+ *
+ * `decidedAt` is what takes an appeal out of the queue, and what lets the
+ * next one be sent. Answering with `lift` removes the whole suspension and
+ * needs nothing; `keep` and `shorten` leave the appeal where it was, so
+ * without a stamp a refused appeal is indistinguishable from an unread one.
+ */
+export interface SuspensionAppeal {
+  at: Date
+  text: string
+  decidedAt?: Date
+  decidedBy?: string
+  /** What whoever decided wrote back, shown to the person and mailed to them. */
+  reply?: string
+}
+
 export interface Profile {
   _id: string
   /**
@@ -575,7 +592,6 @@ export interface Profile {
     permanent: boolean
     reason: string
     reportId?: ObjectId
-    /** The one appeal. Its presence is what refuses a second. */
     /** The moderator who decided it, when the decision came from the panel. */
     by?: string
     /**
@@ -584,13 +600,16 @@ export interface Profile {
      */
     byModerator?: true
     note?: string
+    /** The latest appeal, answered or waiting. */
+    appeal?: SuspensionAppeal
     /**
-     * `decidedAt` is what takes an appeal out of the queue. Answering with
-     * `lift` removes this whole sub-document and needs nothing; `keep` and
-     * `shorten` leave the appeal where it was, so without a stamp a refused
-     * appeal is indistinguishable from an unread one.
+     * Appeals used on this suspension, the current one included. Absent on
+     * rows written before a second appeal existed, where `appeal` being there
+     * means one was used — `appealsUsed` reads both.
      */
-    appeal?: { at: Date; text: string; decidedAt?: Date; decidedBy?: string }
+    appealCount?: number
+    /** The appeals before the current one, oldest first, each with its answer. */
+    pastAppeals?: SuspensionAppeal[]
   }
   deletedAt?: Date
   /** "Why are you leaving?", held until the purge — see `deletionFeedback.ts`. */
