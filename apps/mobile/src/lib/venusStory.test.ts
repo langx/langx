@@ -395,13 +395,15 @@ describe('venusGrid', () => {
 describe('venusStrip', () => {
   it('leaves today out of the shelf, since its own cover goes first', () => {
     const strip = venusStrip(shelfDays(100, 12), 12)
-    expect(dayNumbers(strip)).toEqual([4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15])
+    expect(dayNumbers(strip)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 13, 14, 15])
     // With today's cover, the strip is the shelf's size.
     expect(strip.length + 1).toBe(VENUS_SHELF.size)
   })
 
-  it('is the shelf when there is no video today', () => {
-    expect(venusStrip(shelfDays(100, 12), null)).toEqual(venusShelf(shelfDays(100, 12)))
+  it('walks back from the newest open day when there is no video today', () => {
+    expect(dayNumbers(venusStrip(shelfDays(100, 12), null))).toEqual([
+      12, 11, 10, 9, 8, 7, 6, 5, 4, 13, 14, 15,
+    ])
   })
 
   it('drops the introduction on a comeback day 1, which today’s cover stands for', () => {
