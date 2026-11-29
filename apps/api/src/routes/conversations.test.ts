@@ -519,7 +519,7 @@ describe('Faz 4 — starting a conversation', () => {
         lastMessage: { body: string; senderId: string }
         firstPage: { items: { type: string; body: string; sticker?: unknown }[] }
       }>()
-      expect(body.lastMessage).toMatchObject({ body: '🩷 Sticker', senderId: viewer.userId })
+      expect(body.lastMessage).toMatchObject({ body: '💛 Sticker', senderId: viewer.userId })
       expect(body.firstPage.items).toHaveLength(1)
       expect(body.firstPage.items[0]).toMatchObject({
         type: 'sticker',
