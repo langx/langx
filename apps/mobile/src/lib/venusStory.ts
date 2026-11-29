@@ -342,16 +342,24 @@ export function venusShelf(
  * shelf without today's day — today's cover already stands for it, and day 1
  * twice (the comeback today, the introduction beside it) would read as a
  * mistake.
+ *
+ * The open days run newest first, walking back from today: read in shelf
+ * order they followed today's 89 with 81, 82, 83 — the oldest of the eight
+ * beside the newest, which reads as a jumble rather than a look back. The
+ * locked days stay at the end, still in their own order, as what comes next.
  */
 export function venusStrip(
   days: readonly VenusArchiveDay[],
   todayDay: number | null,
 ): VenusArchiveDay[] {
-  if (todayDay === null) return venusShelf(days)
-  return venusShelf(
-    days.filter((day) => day.day !== todayDay),
-    { size: VENUS_SHELF.size - 1, locked: VENUS_SHELF.locked },
-  )
+  const shelf =
+    todayDay === null
+      ? venusShelf(days)
+      : venusShelf(
+          days.filter((day) => day.day !== todayDay),
+          { size: VENUS_SHELF.size - 1, locked: VENUS_SHELF.locked },
+        )
+  return [...shelf.filter((day) => day.open).reverse(), ...shelf.filter((day) => !day.open)]
 }
 
 /**
