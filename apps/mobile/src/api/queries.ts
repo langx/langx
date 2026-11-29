@@ -1045,7 +1045,10 @@ export function useSuspension() {
   })
 }
 
-/** One appeal per suspension. The server refuses the second; this is the first. */
+/**
+ * An appeal: the first, or the next once the last was answered. The server
+ * refuses one that comes too early or after the last is used.
+ */
 export function useSubmitAppeal() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -3679,6 +3682,10 @@ export interface AdminAppealDto {
   until: string | null
   permanent: boolean
   reason: string
+  /** Which appeal on this suspension this is, counting from 1. */
+  round: number
+  /** The rounds before it, oldest first, with what was written back. */
+  previous: { text: string; appealedAt: string; reply: string | null }[]
 }
 
 export interface AdminFeedbackDto {
@@ -3976,12 +3983,23 @@ export function useAdminAppeals() {
 export function useAdminDecision() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: { kind: 'report' | 'appeal'; id: string; action: string; days?: number }) =>
+    mutationFn: (input: {
+      kind: 'report' | 'appeal'
+      id: string
+      action: string
+      days?: number
+      /** An appeal's answer in words, for the person who appealed. */
+      reply?: string
+    }) =>
       api.post<unknown>(
         input.kind === 'report'
           ? `/admin/reports/${input.id}/decision`
           : `/admin/appeals/${input.id}/decision`,
-        { action: input.action, ...(input.days === undefined ? {} : { days: input.days }) },
+        {
+          action: input.action,
+          ...(input.days === undefined ? {} : { days: input.days }),
+          ...(input.reply ? { reply: input.reply } : {}),
+        },
       ),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['admin'] })

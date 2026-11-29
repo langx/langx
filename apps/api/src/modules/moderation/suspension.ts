@@ -1,4 +1,5 @@
 import {
+  APPEALS_PER_SUSPENSION,
   ERROR_CODES,
   SUSPENSION_FOREVER,
   type ReportReason,
@@ -8,7 +9,7 @@ import type { Db, Document, ObjectId } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { ApiError } from '../../lib/ApiError'
 import type { Report } from './blocks'
-import type { Profile } from '../profiles/profiles'
+import type { Profile, SuspensionAppeal } from '../profiles/profiles'
 
 /**
  * Suspension, which is one field and one comparison.
@@ -140,27 +141,49 @@ export async function shortenSuspension(db: Db, userId: string, days: number): P
 }
 
 /**
- * Marks an appeal as answered, whatever the answer was.
+ * Marks an appeal as answered, whatever the answer was, with what was written
+ * back to it.
  *
  * Without this the appeal queue never empties. `lift` has always cleared it by
  * removing the whole sub-document, but `keep` and `shorten` leave the appeal
  * exactly as they found it — so an appeal that was read and refused is
  * indistinguishable from one nobody has looked at, and the emailed flow has
- * had that hole since it shipped.
+ * had that hole since it shipped. The stamp is also what opens the next
+ * appeal: see `submitAppeal`.
  *
- * Filtered on the appeal existing rather than read first, so answering twice
- * does not move the date.
+ * Filtered on the appeal being unanswered rather than read first, so
+ * answering twice moves neither the date nor the reply — and says `false`,
+ * which is how the caller knows not to tell the person a second time.
  */
-export async function closeAppeal(db: Db, userId: string, byAdminId?: string): Promise<void> {
-  await db.collection<Profile>(COLLECTIONS.profiles).updateOne(
-    { _id: userId, 'suspension.appeal': { $exists: true } },
+export async function closeAppeal(
+  db: Db,
+  userId: string,
+  byAdminId?: string,
+  reply?: string,
+): Promise<boolean> {
+  const result = await db.collection<Profile>(COLLECTIONS.profiles).updateOne(
+    {
+      _id: userId,
+      'suspension.appeal': { $exists: true },
+      'suspension.appeal.decidedAt': { $exists: false },
+    },
     {
       $set: {
         'suspension.appeal.decidedAt': new Date(),
         ...(byAdminId ? { 'suspension.appeal.decidedBy': byAdminId } : {}),
+        ...(reply ? { 'suspension.appeal.reply': reply } : {}),
       },
     },
   )
+  return result.modifiedCount > 0
+}
+
+/**
+ * Appeals used on a suspension. Rows from before a second appeal existed carry
+ * no count, and there an appeal on file is the one they had.
+ */
+export function appealsUsed(suspension: NonNullable<Profile['suspension']>): number {
+  return suspension.appealCount ?? (suspension.appeal ? 1 : 0)
 }
 
 /**
@@ -178,23 +201,56 @@ export async function liftSuspension(db: Db, userId: string): Promise<void> {
 }
 
 /**
- * Stores the one appeal.
+ * Stores an appeal: the first, or the next once the last was answered, up to
+ * `APPEALS_PER_SUSPENSION`.
  *
- * One per suspension, temporary and permanent alike. The filter is what
- * enforces it — not a read followed by a write — so two taps that race cannot
- * both land, and the second is told why rather than silently overwriting the
- * first.
+ * The answered one moves to `pastAppeals` so whoever reads the new one sees
+ * the rounds before it. The filter is what enforces both rules — the last
+ * appeal answered, appeals left — not a read followed by a write, so two taps
+ * that race cannot both land, and the second is told why rather than silently
+ * overwriting the first. It reads the count the way `appealsUsed` does, so a
+ * row from before the count existed is still held to the same limit.
  */
 export async function submitAppeal(db: Db, userId: string, text: string): Promise<Date> {
   const at = new Date()
-  const result = await db
-    .collection<Profile>(COLLECTIONS.profiles)
-    .updateOne(
-      { _id: userId, suspension: { $exists: true }, 'suspension.appeal': { $exists: false } },
-      { $set: { 'suspension.appeal': { at, text } } },
-    )
+  const used = {
+    $ifNull: [
+      '$suspension.appealCount',
+      { $cond: [{ $ifNull: ['$suspension.appeal', false] }, 1, 0] },
+    ],
+  }
+  const result = await db.collection<Profile>(COLLECTIONS.profiles).updateOne(
+    {
+      _id: userId,
+      suspension: { $exists: true },
+      $or: [
+        { 'suspension.appeal': { $exists: false } },
+        { 'suspension.appeal.decidedAt': { $exists: true } },
+      ],
+      $expr: { $lt: [used, APPEALS_PER_SUSPENSION] },
+    },
+    [
+      {
+        $set: {
+          'suspension.pastAppeals': {
+            $concatArrays: [
+              { $ifNull: ['$suspension.pastAppeals', []] },
+              { $cond: [{ $ifNull: ['$suspension.appeal', false] }, ['$suspension.appeal'], []] },
+            ],
+          },
+          'suspension.appealCount': { $add: [used, 1] },
+          // `$literal`: the text is the person's, and one that starts with a
+          // `$` would otherwise be read as a field path.
+          'suspension.appeal': { $literal: { at, text } satisfies SuspensionAppeal },
+        },
+      },
+    ],
+  )
   if (result.matchedCount === 0) {
-    throw new ApiError(ERROR_CODES.VALIDATION_FAILED, 'You have already appealed this suspension')
+    throw new ApiError(
+      ERROR_CODES.VALIDATION_FAILED,
+      'No appeal can be sent on this suspension now',
+    )
   }
   return at
 }
@@ -206,8 +262,18 @@ export function suspensionStatus(
 ): SuspensionStatus {
   const suspension = profile?.suspension
   if (!suspension || !isSuspended(profile, now)) {
-    return { suspended: false, until: null, permanent: false, reason: null, appealedAt: null }
+    return {
+      suspended: false,
+      until: null,
+      permanent: false,
+      reason: null,
+      appealedAt: null,
+      appealAnswered: false,
+      appealReply: null,
+      appealsLeft: 0,
+    }
   }
+  const appeal = suspension.appeal
   return {
     suspended: true,
     // The sentinel is ours, not theirs: permanent says `null` and the app
@@ -215,6 +281,9 @@ export function suspensionStatus(
     until: suspension.permanent ? null : new Date(suspension.until).toISOString(),
     permanent: suspension.permanent,
     reason: (suspension.reason as ReportReason) || null,
-    appealedAt: suspension.appeal ? new Date(suspension.appeal.at).toISOString() : null,
+    appealedAt: appeal ? new Date(appeal.at).toISOString() : null,
+    appealAnswered: Boolean(appeal?.decidedAt),
+    appealReply: appeal?.reply ?? null,
+    appealsLeft: Math.max(0, APPEALS_PER_SUSPENSION - appealsUsed(suspension)),
   }
 }

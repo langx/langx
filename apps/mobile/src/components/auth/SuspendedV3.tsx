@@ -9,11 +9,12 @@ import { AuthScreenV3, AuthTitleV3 } from './AuthKitV3'
 
 /**
  * What a suspended account sees, in the redesign's look (`V-Suspended`),
- * behind `flags.v3Home`. `app/suspended.tsx` keeps the status, the one
- * appeal, the check and the sign-out.
+ * behind `flags.v3Home`. `app/suspended.tsx` keeps the status, the
+ * appeals, the check and the sign-out.
  *
  * Moderation's words are today's, every one of them, in today's order: when
- * it ends, why, the one appeal, the way to write to a person. Nothing here
+ * it ends, why, the appeals and the answer to the last, the way to write to
+ * a person. Nothing here
  * says who reported the account, because nothing anywhere does.
  *
  * The appeal is the yellow — the one thing on the screen that commits to
@@ -26,6 +27,8 @@ export function SuspendedV3({
   onChangeDraft,
   ready,
   sent,
+  canAppeal,
+  reply,
   sending,
   supportAddress,
   onSend,
@@ -37,8 +40,12 @@ export function SuspendedV3({
   onChangeDraft: (value: string) => void
   /** Long enough to send. */
   ready: boolean
-  /** The appeal has been made. */
+  /** An appeal has been made and is not answered yet. */
   sent: boolean
+  /** Another appeal may be sent now. */
+  canAppeal: boolean
+  /** What was written back to the last appeal, once it was answered. */
+  reply: string | null
   sending: boolean
   supportAddress: string
   onSend: () => void
@@ -88,11 +95,21 @@ export function SuspendedV3({
         <Text accessibilityRole="header" style={styles.heading}>
           {sent ? t('suspended.sent') : t('suspended.appealTitle')}
         </Text>
+        {reply ? (
+          <View style={styles.reply}>
+            <Text style={styles.replyLabel}>{t('suspended.replyTitle')}</Text>
+            <Text style={styles.replyText}>{reply}</Text>
+          </View>
+        ) : null}
         {sent ? (
           <Text style={styles.muted}>{t('suspended.sentBody')}</Text>
+        ) : !canAppeal ? (
+          <Text style={styles.muted}>{t('suspended.noAppealsLeft')}</Text>
         ) : (
           <>
-            <Text style={styles.muted}>{t('suspended.appealBody')}</Text>
+            <Text style={styles.muted}>
+              {t('suspended.appealBody', { count: data?.appealsLeft ?? 0 })}
+            </Text>
             <FieldV3
               value={draft}
               onChangeText={onChangeDraft}
@@ -152,6 +169,14 @@ const useStyles = makeStyles(({ v3 }) => ({
   section: { gap: v3.space[10], marginTop: v3.space[8] },
   heading: { ...v3.type.headline, color: v3.colors.fg },
   muted: { ...v3.type.callout, color: v3.colors.muted },
+  reply: {
+    backgroundColor: v3.colors.surface,
+    borderRadius: v3.radius.tile,
+    gap: v3.space[4],
+    padding: v3.space[14],
+  },
+  replyLabel: { ...v3.type.button, color: v3.colors.fg },
+  replyText: { ...v3.type.callout, color: v3.colors.fg },
   rule: { backgroundColor: v3.colors.line, height: 2 },
   contact: { ...v3.type.caption, color: v3.colors.muted, textAlign: 'center' },
 }))

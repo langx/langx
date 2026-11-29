@@ -727,6 +727,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         reportId: profile.suspension?.reportId ?? null,
         action: request.body.action,
         ...(request.body.days === undefined ? {} : { days: request.body.days }),
+        ...(request.body.reply ? { reply: request.body.reply } : {}),
         byAdminId: request.userId,
       })
       if (!result.ok) return refuse(reply, result.refusal)

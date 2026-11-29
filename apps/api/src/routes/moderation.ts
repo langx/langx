@@ -1,4 +1,6 @@
 import {
+  APPEALS_PER_SUSPENSION,
+  APPEAL_REPLY_MAX_LENGTH,
   SUSPENSION_MAX_DAYS,
   appealSchema,
   attachmentsOf,
@@ -33,8 +35,8 @@ import {
 } from '../modules/moderation/decide'
 import { endCallsBetween } from '../modules/calls/service'
 import { getViewers } from '../modules/moderation/profileViews'
-import { submitAppeal, suspensionStatus } from '../modules/moderation/suspension'
-import { getProfile, type Profile } from '../modules/profiles/profiles'
+import { appealsUsed, submitAppeal, suspensionStatus } from '../modules/moderation/suspension'
+import { getProfile, type Profile, type SuspensionAppeal } from '../modules/profiles/profiles'
 import { findTestimonialById, type TestimonialDoc } from '../modules/testimonials/testimonials'
 import { escapeHtml, html, page, submitButton, who } from './operatorPage'
 
@@ -74,6 +76,44 @@ function actionForm(token: string, action: ReviewAction, label: string): string 
             <input type="hidden" name="action" value="${action}" />
             ${submitButton(label)}
           </form>`
+}
+
+/**
+ * The appeal's decisions as one form, so the reply typed above them goes with
+ * whichever button is pressed. The days box only means something to
+ * "Shorten"; the schema ignores it for the other two.
+ */
+function appealDecisionForm(token: string): string {
+  const button = (action: ReviewAction, label: string) =>
+    `<button type="submit" name="action" value="${action}" style="background:#111;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer;margin:0 8px 12px 0;">${escapeHtml(label)}</button>`
+  return `<form method="post" action="/moderation/review?token=${encodeURIComponent(token)}" style="margin:0 0 12px;">
+            <label style="display:block;margin:0 0 6px;"><strong>Reply</strong> <span style="color:#888;">(optional — they read it in the app and by email)</span></label>
+            <textarea name="reply" rows="5" maxlength="${APPEAL_REPLY_MAX_LENGTH}"
+                      style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:8px;margin:0 0 12px;"></textarea>
+            <div style="margin:0 0 12px;">
+              <input type="number" name="days" value="7" min="1" max="${SUSPENSION_MAX_DAYS}"
+                     style="font-size:18px;padding:10px;width:100px;border:1px solid #ccc;border-radius:8px;margin-right:8px;" />
+              ${button('shorten', 'Shorten to N days')}
+            </div>
+            ${button('lift', 'Lift now')}
+            ${button('keep', 'Keep as is')}
+          </form>`
+}
+
+/** The rounds before the current appeal, each with what was written back. */
+function pastAppealsHtml(past: SuspensionAppeal[]): string {
+  return past
+    .map(
+      (appeal, index) =>
+        `<p style="margin:0 0 4px;color:#888;">Appeal ${index + 1} · ${escapeHtml(new Date(appeal.at).toISOString())}</p>
+         <blockquote style="white-space:pre-wrap;border-left:3px solid #eee;margin:0 0 8px;padding:0 0 0 12px;color:#555;">${escapeHtml(appeal.text)}</blockquote>
+         ${
+           appeal.reply
+             ? `<blockquote style="white-space:pre-wrap;border-left:3px solid #cde;margin:0 0 16px 24px;padding:0 0 0 12px;color:#555;">${escapeHtml(appeal.reply)}</blockquote>`
+             : '<p style="margin:0 0 16px 24px;color:#888;">(answered without a reply)</p>'
+         }`,
+    )
+    .join('')
 }
 
 /**
@@ -485,10 +525,10 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
             REVIEW_TITLE,
             `<p><strong>${name}</strong> has appealed.</p>
            ${inForce}
+           ${pastAppealsHtml(suspension?.pastAppeals ?? [])}
+           <p style="margin:0 0 8px;"><strong>Appeal ${suspension ? appealsUsed(suspension) : 1} of ${APPEALS_PER_SUSPENSION}</strong>${appeal.decidedAt ? ' <span style="color:#888;">(already answered)</span>' : ''}</p>
            <blockquote style="white-space:pre-wrap;border-left:3px solid #ddd;margin:0 0 20px;padding:0 0 0 12px;color:#333;">${escapeHtml(appeal.text)}</blockquote>
-           ${daysForm(token, 'shorten', 'Shorten to N days', 7)}
-           ${actionForm(token, 'lift', 'Lift now')}
-           ${actionForm(token, 'keep', 'Keep as is')}`,
+           ${appealDecisionForm(token)}`,
           ),
         )
       }
@@ -551,12 +591,23 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
     '/moderation/review',
     { config: { rateLimit: limit(30, '1 minute') } },
     async (request, reply) => {
-      const body = (request.body ?? {}) as { token?: string; action?: unknown; days?: unknown }
+      const body = (request.body ?? {}) as {
+        token?: string
+        action?: unknown
+        days?: unknown
+        reply?: unknown
+      }
       const token = (request.query as { token?: string }).token ?? body.token
       const claim = verifyReviewToken(app.env.BETTER_AUTH_SECRET, token)
       if (!claim) return html(reply.code(400), page(REVIEW_TITLE, 'That link is no longer valid.'))
 
-      const parsed = reviewDecisionSchema.safeParse({ action: body.action, days: body.days })
+      const parsed = reviewDecisionSchema.safeParse({
+        action: body.action,
+        // An untouched box posts "", and an empty days box would fail `min(1)`
+        // for a decision that never reads it.
+        days: body.days === '' ? undefined : body.days,
+        reply: body.reply === '' ? undefined : body.reply,
+      })
       if (!parsed.success) {
         return html(
           reply.code(400),
@@ -570,6 +621,7 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
         reportId: toObjectId(claim.reportId),
         action: parsed.data.action,
         days: parsed.data.days,
+        ...(parsed.data.reply ? { reply: parsed.data.reply } : {}),
       })
       if (!result.ok) {
         const [status, sentence] = REFUSALS[result.refusal]
@@ -607,7 +659,7 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
       const profile = await getProfile(app.mongo.db, request.userId)
 
       // Same try/catch as the report route: the appeal is stored, and a
-      // failed send must not tell somebody their one appeal did not go.
+      // failed send must not tell somebody their appeal did not go.
       try {
         await app.email.send({
           to: app.env.SUPPORT_EMAIL,
@@ -620,6 +672,7 @@ export const moderationRoutes: FastifyPluginAsyncZod = async (app) => {
                 ? new Date(profile.suspension.until)
                 : null,
             reason: profile?.suspension?.reason ?? '',
+            round: profile?.suspension ? appealsUsed(profile.suspension) : 1,
             reviewUrl: reviewUrl(
               publicApiUrl(app.env),
               signReviewToken(app.env.BETTER_AUTH_SECRET, {

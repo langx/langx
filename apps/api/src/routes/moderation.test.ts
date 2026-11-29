@@ -1,6 +1,7 @@
 import {
   ACCOUNT_DELETION_GRACE_DAYS,
   MEDIA_UNLOCKS_AFTER_RECEIVED_MESSAGES,
+  REPORT_COOLDOWN_MS,
   REPORTS_TO_FREEZE_XP,
   type AccountDeletionStatus,
   type DataExport,
@@ -256,6 +257,39 @@ describe('Faz 10 — blocking, reports, profile views, deletion and export', () 
   })
 
   describe('reports', () => {
+    it('takes one report per cooldown from the same account, whoever it is about', async () => {
+      const reporter = await newUser()
+      const first = await newUser()
+      const second = await newUser()
+      expect(
+        (await post(reporter, '/reports', { userId: first.userId, reason: 'scam' })).statusCode,
+      ).toBe(201)
+
+      for (const target of [first, second]) {
+        const again = await post(reporter, '/reports', { userId: target.userId, reason: 'scam' })
+        expect(again.statusCode).toBe(429)
+        const body = again.json<{ code: string; retryAt: string }>()
+        expect(body.code).toBe('RATE_LIMITED')
+        expect(new Date(body.retryAt).getTime()).toBeGreaterThan(Date.now())
+      }
+      expect(
+        await handle.db
+          .collection(COLLECTIONS.reports)
+          .countDocuments({ reporterId: reporter.userId }),
+      ).toBe(1)
+
+      // Once the window has passed, the next one goes through.
+      await handle.db
+        .collection(COLLECTIONS.reports)
+        .updateMany(
+          { reporterId: reporter.userId },
+          { $set: { createdAt: new Date(Date.now() - REPORT_COOLDOWN_MS - 1000) } },
+        )
+      expect(
+        (await post(reporter, '/reports', { userId: second.userId, reason: 'scam' })).statusCode,
+      ).toBe(201)
+    })
+
     it('freezes token only once distinct reporters cross the threshold', async () => {
       const target = await newUser()
       const reporters = []
@@ -1567,6 +1601,89 @@ describe('Faz 10 — blocking, reports, profile views, deletion and export', () 
         .collection<Profile>(COLLECTIONS.profiles)
         .findOne({ _id: target.userId })
       expect(stored?.suspension).toBeUndefined()
+    })
+
+    it('answers an appeal in words and takes the next, up to three in all', async () => {
+      const target = await newUser()
+      const { path } = await reportAndReviewPath(target)
+      expect((await decide(path, { action: 'suspend', days: '30' })).statusCode).toBe(200)
+
+      const status = async () =>
+        (await get(target, '/me/suspension')).json<{
+          appealedAt: string | null
+          appealAnswered: boolean
+          appealReply: string | null
+          appealsLeft: number
+        }>()
+      expect(await status()).toMatchObject({ appealsLeft: 3, appealAnswered: false })
+
+      const say = (n: number) => `Appeal number ${n}: this is a misunderstanding, please look.`
+      for (const round of [1, 2, 3]) {
+        emailSender.messages.length = 0
+        const sent = await post(target, '/me/suspension/appeal', { text: say(round) })
+        expect(sent.statusCode, sent.body).toBe(202)
+        const appealMail = emailSender.messages.find((m) => m.subject.startsWith('Appeal from'))
+        expect(appealMail?.text).toContain(`Appeal ${round} of 3`)
+
+        // Not again before it is answered.
+        const early = await post(target, '/me/suspension/appeal', { text: say(round) })
+        expect(early.statusCode).toBe(400)
+        expect(await status()).toMatchObject({ appealAnswered: false, appealsLeft: 3 - round })
+
+        // Kept, with a reply typed into the emailed page's box.
+        emailSender.messages.length = 0
+        const reply = `Reply to round ${round}: we looked again and it stays.`
+        const kept = await decide(appealPathFrom(appealMail?.text ?? ''), {
+          action: 'keep',
+          days: '',
+          reply,
+        })
+        expect(kept.statusCode, kept.body).toBe(200)
+        expect(await status()).toMatchObject({ appealAnswered: true, appealReply: reply })
+
+        const told = emailSender.messages.find((m) => m.to === target.email)
+        expect(told?.text).toContain(reply)
+        // The "you can appeal again" line follows the reply, until none are left.
+        expect(told?.text.trim().endsWith(reply)).toBe(round === 3)
+      }
+
+      expect((await status()).appealsLeft).toBe(0)
+      const fourth = await post(target, '/me/suspension/appeal', { text: say(4) })
+      expect(fourth.statusCode).toBe(400)
+
+      // The earlier rounds are kept, each with its answer, for whoever reads the next.
+      const stored = await handle.db
+        .collection<Profile>(COLLECTIONS.profiles)
+        .findOne({ _id: target.userId })
+      expect(stored?.suspension?.appealCount).toBe(3)
+      expect(stored?.suspension?.pastAppeals?.map((past) => past.text)).toEqual([say(1), say(2)])
+      expect(stored?.suspension?.pastAppeals?.[0]?.reply).toContain('round 1')
+    })
+
+    it('holds a suspension from before the count to the same three appeals', async () => {
+      const target = await newUser()
+      const { path } = await reportAndReviewPath(target)
+      expect((await decide(path, { action: 'suspend', days: '30' })).statusCode).toBe(200)
+      // The shape every appealed row had before a second appeal existed:
+      // one answered appeal, no count.
+      await handle.db.collection<Profile>(COLLECTIONS.profiles).updateOne(
+        { _id: target.userId },
+        {
+          $set: {
+            'suspension.appeal': { at: new Date(), text: 'old', decidedAt: new Date() },
+          },
+        },
+      )
+      expect(
+        (await get(target, '/me/suspension')).json<{ appealsLeft: number }>().appealsLeft,
+      ).toBe(2)
+      const text = 'A second appeal on a row that predates the count.'
+      expect((await post(target, '/me/suspension/appeal', { text })).statusCode).toBe(202)
+      const stored = await handle.db
+        .collection<Profile>(COLLECTIONS.profiles)
+        .findOne({ _id: target.userId })
+      expect(stored?.suspension?.appealCount).toBe(2)
+      expect(stored?.suspension?.pastAppeals?.map((past) => past.text)).toEqual(['old'])
     })
 
     it('refuses a bad token, and a report link that reaches for an appeal action', async () => {

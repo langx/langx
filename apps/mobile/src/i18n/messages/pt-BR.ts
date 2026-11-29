@@ -796,8 +796,11 @@ export const ptBR: Localized<EnMessages> = {
       'Uma pessoa analisou uma denúncia sobre sua conta, e ela foi suspensa permanentemente. Seu perfil fica fora do Descobrir e da busca.',
     reasonLabel: 'Motivo',
     appealTitle: 'Recurso',
-    appealBody:
-      'Você pode recorrer uma vez. Uma pessoa lê cada recurso, e não há fila para acompanhar — a resposta chega por e-mail.',
+    appealBody: {
+      one: 'Você tem {count} recurso restante. Uma pessoa lê cada recurso, e a resposta chega por e-mail e aqui.',
+      other:
+        'Você pode recorrer até mais {count} vezes. Uma pessoa lê cada recurso, e a resposta chega por e-mail e aqui.',
+    },
     appealPlaceholder: 'Conte o que entendemos errado.',
     appealTooShort: {
       one: 'Pelo menos {count} caractere.',
@@ -806,9 +809,12 @@ export const ptBR: Localized<EnMessages> = {
     send: 'Enviar recurso',
     sending: 'Enviando…',
     sent: 'Recurso enviado',
-    sentBody: 'Seu recurso foi enviado. É um por suspensão, então era esse — vamos responder.',
+    sentBody:
+      'Seu recurso foi enviado. Uma pessoa vai ler e responder — depois disso você pode enviar outro.',
     failed: 'Não foi possível enviar. Tente de novo em instantes.',
-    alreadyAppealed: 'Você já recorreu desta suspensão.',
+    alreadyAppealed: 'Você não pode enviar outro recurso agora.',
+    replyTitle: 'Nossa resposta',
+    noAppealsLeft: 'Você já usou todos os recursos desta suspensão.',
     checkAgain: 'Verificar de novo',
     signOut: 'Sair',
     contact: 'Qualquer outra coisa: {email}',
@@ -1767,6 +1773,7 @@ export const ptBR: Localized<EnMessages> = {
     messageSent: 'Denunciado. Obrigado — analisamos todas.',
     profileSent: 'Denúncia enviada. Vamos verificar.',
     failed: 'Não foi possível denunciar',
+    tooSoon: 'Você acabou de enviar uma denúncia. Espere alguns minutos antes de enviar outra.',
     commentQuestion: 'Por que você está denunciando este comentário?',
     testimonialQuestion: 'Por que você está denunciando esta avaliação?',
   },

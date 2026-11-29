@@ -230,7 +230,15 @@ export const ADMIN = {
     lift: 'Lift now',
     keep: 'Keep as is',
     confirmLift: (who: string) => `Lift the suspension on ${who}?`,
-    confirmKeep: 'Keep the suspension? They are told nothing.',
+    confirmKeep:
+      'Keep the suspension? They are told it was read, with your reply if you wrote one.',
+    round: (n: number, of: number) => `Appeal ${n} of ${of}`,
+    earlier: (n: number) => `Appeal ${n}`,
+    yourReply: 'Your reply',
+    noReply: 'Answered without a reply.',
+    reply: 'Reply (optional)',
+    replyHint:
+      'They read it on their suspension screen and by email. It goes with whichever button you press.',
   },
 
   feedback: {

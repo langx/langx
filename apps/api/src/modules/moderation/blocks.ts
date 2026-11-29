@@ -1,5 +1,6 @@
 import {
   ERROR_CODES,
+  REPORT_COOLDOWN_MS,
   MODERATION_PAGE_SIZE_DEFAULT,
   REPORTS_TO_FREEZE_XP,
   type ModerationListQuery,
@@ -183,6 +184,26 @@ export async function reportUser(
   }
 
   const reports = db.collection<Report>(COLLECTIONS.reports)
+
+  /*
+   * One report per `REPORT_COOLDOWN_MS`, whoever it is about. In prod the same
+   * person was being reported three times inside a minute by one account —
+   * each repeat a fresh row, a fresh mail to support, and nothing the first
+   * had not said. A read before the write rather than a unique key: two taps
+   * landing in the same millisecond are the client's `isPending` to stop, and
+   * what this answers is the deliberate second try. Served by the
+   * `reporter_reported` index's leading field.
+   */
+  const last = await reports.findOne(
+    { reporterId, createdAt: { $gt: new Date(Date.now() - REPORT_COOLDOWN_MS) } },
+    { sort: { createdAt: -1 }, projection: { createdAt: 1 } },
+  )
+  if (last) {
+    throw new ApiError(ERROR_CODES.RATE_LIMITED, 'You just sent a report. Try again shortly.', {
+      retryAt: new Date(last.createdAt.getTime() + REPORT_COOLDOWN_MS).toISOString(),
+    })
+  }
+
   const report: Report = {
     _id: new ObjectId(),
     reporterId,

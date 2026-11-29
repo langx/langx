@@ -1,7 +1,13 @@
-import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS, type ReportReason } from '@langx/shared'
+import {
+  ERROR_CODES,
+  REPORT_DETAILS_MAX_LENGTH,
+  REPORT_REASONS,
+  type ReportReason,
+} from '@langx/shared'
 import { useLocalSearchParams, type Href } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ApiRequestError } from '../../src/api/client'
 import { useReportUser } from '../../src/api/queries'
 import { Button } from '../../src/components/ui/Button'
 import { FormField } from '../../src/components/ui/FormField'
@@ -105,7 +111,16 @@ function ReportScreen() {
             t((postId ?? messageId ?? testimonialId) ? 'report.messageSent' : 'report.profileSent'),
           )
         },
-        onError: () => showToast(t('report.failed')),
+        // A second report inside the cooldown is refused, not failed, and the
+        // person is told to wait rather than to try again at once.
+        onError: (caught: unknown) =>
+          showToast(
+            t(
+              caught instanceof ApiRequestError && caught.code === ERROR_CODES.RATE_LIMITED
+                ? 'report.tooSoon'
+                : 'report.failed',
+            ),
+          ),
       },
     )
   }

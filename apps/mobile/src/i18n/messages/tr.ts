@@ -794,8 +794,11 @@ export const tr: Localized<EnMessages> = {
       'Hesabınla ilgili bir bildirim bir kişi tarafından incelendi ve hesabın kalıcı olarak askıya alındı. Profilin Keşfet’te ve aramada görünmez.',
     reasonLabel: 'Gerekçe',
     appealTitle: 'İtiraz',
-    appealBody:
-      'Bir kez itiraz edebilirsin. Her itirazı bir kişi okur; beklenecek bir sıra yok — cevap e-postayla gelir.',
+    appealBody: {
+      one: '{count} itiraz hakkın kaldı. Her itirazı bir kişi okur; yanıt e-postayla ve burada gelir.',
+      other:
+        '{count} kez daha itiraz edebilirsin. Her itirazı bir kişi okur; yanıt e-postayla ve burada gelir.',
+    },
     appealPlaceholder: 'Neyi yanlış anladığımızı yaz.',
     appealTooShort: {
       one: 'En az {count} karakter.',
@@ -805,9 +808,11 @@ export const tr: Localized<EnMessages> = {
     sending: 'Gönderiliyor…',
     sent: 'İtiraz gönderildi',
     sentBody:
-      'İtirazın gönderildi. Her askıya alma için bir tane var, o da buydu — sana geri yazacağız.',
+      'İtirazın gönderildi. Bir kişi okuyup yanıt verecek — yanıtlandıktan sonra yenisini gönderebilirsin.',
     failed: 'Gönderilemedi. Birazdan tekrar dene.',
-    alreadyAppealed: 'Bu askıya alma için zaten itiraz ettin.',
+    alreadyAppealed: 'Şu anda yeni bir itiraz gönderemezsin.',
+    replyTitle: 'Yanıtımız',
+    noAppealsLeft: 'Bu askıya alma için tüm itiraz haklarını kullandın.',
     checkAgain: 'Yeniden bak',
     signOut: 'Çıkış yap',
     contact: 'Başka bir şey için: {email}',
@@ -1753,6 +1758,7 @@ export const tr: Localized<EnMessages> = {
     messageSent: 'Bildirildi. Teşekkürler — hepsine bakıyoruz.',
     profileSent: 'Bildirim gönderildi. İnceleyeceğiz.',
     failed: 'Bildirilemedi',
+    tooSoon: 'Az önce bir bildirim gönderdin. Yenisi için birkaç dakika bekle.',
     commentQuestion: 'Bu yorumu neden bildiriyorsun?',
     testimonialQuestion: 'Bu profil yorumunu neden bildiriyorsun?',
   },

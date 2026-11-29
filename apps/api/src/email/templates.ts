@@ -1,5 +1,6 @@
 import {
   ACCOUNT_DELETION_GRACE_DAYS,
+  APPEALS_PER_SUSPENSION,
   isImageContentType,
   isVideoContentType,
   MAGIC_LINK_TTL_MINUTES,
@@ -1678,16 +1679,42 @@ export function suspendedEmail(
   }
 }
 
-/** Sent after an appeal is decided — shortened, or lifted. Never after "keep". */
-export function suspensionUpdatedEmail(locale: Locale, input: { until: Date | null }): Email {
+/**
+ * Sent after an appeal is answered — shortened, lifted, or kept — with
+ * whatever was written back, word for word, and whether another appeal can
+ * follow. Kept used to be silent; it is told now because an answer is what
+ * opens the next appeal.
+ */
+export function suspensionUpdatedEmail(
+  locale: Locale,
+  input: { until: Date | null; kept: boolean; reply: string | null; canAppealAgain: boolean },
+): Email {
   const t = translator(locale)
-  const detail = input.until
-    ? t('email.suspensionUpdatedShortened', { until: input.until.toLocaleDateString(locale) })
-    : t('email.suspensionUpdatedLifted')
+  const detail = input.kept
+    ? t('email.suspensionUpdatedKept')
+    : input.until
+      ? t('email.suspensionUpdatedShortened', { until: input.until.toLocaleDateString(locale) })
+      : t('email.suspensionUpdatedLifted')
+  const again = input.canAppealAgain ? t('email.suspensionUpdatedAppealAgain') : null
+  const replyLabel = t('email.suspensionUpdatedReplyLabel')
+  const replyHtml = input.reply
+    ? `<p><strong>${escapeHtml(replyLabel)}</strong></p>
+       <p style="white-space:pre-wrap;border-left:3px solid #ddd;padding:0 0 0 12px;">${escapeHtml(input.reply)}</p>`
+    : ''
   return {
     subject: t('email.suspensionUpdatedSubject'),
-    html: wrap(locale, t('email.suspensionUpdatedPreheader'), `<p>${escapeHtml(detail)}</p>`),
-    text: t('email.suspensionUpdatedText', { detail }),
+    html: wrap(
+      locale,
+      t('email.suspensionUpdatedPreheader'),
+      `<p>${escapeHtml(detail)}</p>
+       ${replyHtml}
+       ${again ? `<p style="color:#62676d;">${escapeHtml(again)}</p>` : ''}`,
+    ),
+    text: [
+      t('email.suspensionUpdatedText', { detail }),
+      ...(input.reply ? ['', replyLabel, input.reply] : []),
+      ...(again ? ['', again] : []),
+    ].join('\n'),
   }
 }
 
@@ -1730,9 +1757,12 @@ export function appealEmail(input: {
   user: ReportedParty
   until: Date | null
   reason: string
+  /** Which appeal on this suspension this is, counting from 1. */
+  round: number
   reviewUrl: string
 }): Email {
   const subject = `Appeal from ${partyName(input.user)}`
+  const rounds = `Appeal ${input.round} of ${APPEALS_PER_SUSPENSION} on this suspension.`
   const ends = input.until ? input.until.toISOString() : 'permanent'
   return {
     subject,
@@ -1744,7 +1774,7 @@ export function appealEmail(input: {
     <p><strong>Suspended for</strong> ${escapeHtml(input.reason)} &middot; <strong>ends</strong> ${escapeHtml(ends)}</p>
     <p style="white-space: pre-wrap;">${escapeHtml(input.text)}</p>
     <p style="margin:24px 0 8px;"><a href="${encodeURI(input.reviewUrl)}" style="display:inline-block;background:#111;color:#fff;border-radius:8px;padding:12px 20px;font-weight:600;font-size:15px;text-decoration:none;">Decide this appeal</a></p>
-    <p style="color: #888; font-size: 12px;">One appeal per suspension; there will not be another.</p>
+    <p style="color: #888; font-size: 12px;">${escapeHtml(rounds)} Whatever you write in the reply box reaches them in the app and by email.</p>
   </body>
 </html>`,
     text: [
@@ -1756,6 +1786,7 @@ export function appealEmail(input: {
       '',
       input.text,
       '',
+      rounds,
       `Decide: ${input.reviewUrl}`,
     ].join('\n'),
   }

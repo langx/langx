@@ -625,11 +625,12 @@ describe('the operator panel', () => {
       const admin = await newUser()
       await makeAdmin(admin)
 
-      // Two reports, two targets, so the two decisions cannot interfere.
+      // Two reports, two targets, so the two decisions cannot interfere — and
+      // two reporters, since one account may file only one inside the cooldown.
       const viaPanel = await newUser()
       const viaLink = await newUser()
-      const reporter = await newUser()
       for (const target of [viaPanel, viaLink]) {
+        const reporter = await newUser()
         expect(
           (await post(reporter, '/reports', { userId: target.userId, reason: 'spam' })).statusCode,
         ).toBe(201)

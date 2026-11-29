@@ -29,8 +29,8 @@ const SUPPORT_ADDRESS = 'hi@langx.io'
  * has nothing to say about this screen, and the transport `replace`s here
  * from wherever the 403 was met.
  *
- * It says three things and offers three: when it ends, why, and that there is
- * one appeal. It never says who reported them, because nothing anywhere does
+ * It says three things and offers three: when it ends, why, and how many
+ * appeals are left — with the answer to the last one, once there is one. It never says who reported them, because nothing anywhere does
  * — see `docs/community-guidelines.md`.
  */
 export default function SuspendedScreen() {
@@ -52,7 +52,10 @@ export default function SuspendedScreen() {
 
   const data = status.data
   const ready = draft.trim().length >= APPEAL_MIN_LENGTH
-  const sent = Boolean(data?.appealedAt)
+  // Sent and not yet answered: nothing to do but wait for the reply.
+  const sent = Boolean(data?.appealedAt) && !data?.appealAnswered
+  const canAppeal = !sent && (data?.appealsLeft ?? 0) > 0
+  const reply = data?.appealAnswered ? (data.appealReply ?? null) : null
 
   async function signOut(): Promise<void> {
     /*
@@ -69,8 +72,8 @@ export default function SuspendedScreen() {
     appeal.mutate(draft.trim(), {
       onSuccess: () => setDraft(''),
       onError: (caught: unknown) => {
-        // One appeal per suspension, so the second is refused rather than
-        // failing — and "already sent" is a different sentence from "failed".
+        // An appeal sent too early, or past the last, is refused rather than
+        // failing — and "cannot send now" is a different sentence from "failed".
         const code = caught instanceof ApiRequestError ? caught.code : undefined
         showToast(
           code === 'VALIDATION_FAILED' ? t('suspended.alreadyAppealed') : t('suspended.failed'),
@@ -102,6 +105,8 @@ export default function SuspendedScreen() {
         onChangeDraft={setDraft}
         ready={ready}
         sent={sent}
+        canAppeal={canAppeal}
+        reply={reply}
         sending={appeal.isPending}
         supportAddress={SUPPORT_ADDRESS}
         onSend={send}
@@ -141,11 +146,20 @@ export default function SuspendedScreen() {
           <Text style={styles.heading}>
             {sent ? t('suspended.sent') : t('suspended.appealTitle')}
           </Text>
+          {reply ? (
+            <Callout tone="info" icon="message-circle" title={t('suspended.replyTitle')}>
+              <Text style={styles.reply}>{reply}</Text>
+            </Callout>
+          ) : null}
           {sent ? (
             <Text style={styles.muted}>{t('suspended.sentBody')}</Text>
+          ) : !canAppeal ? (
+            <Text style={styles.muted}>{t('suspended.noAppealsLeft')}</Text>
           ) : (
             <>
-              <Text style={styles.muted}>{t('suspended.appealBody')}</Text>
+              <Text style={styles.muted}>
+                {t('suspended.appealBody', { count: data?.appealsLeft ?? 0 })}
+              </Text>
               <FormField
                 value={draft}
                 onChangeText={setDraft}
@@ -194,6 +208,7 @@ const useStyles = makeStyles(({ colors, font, spacing }) => ({
   title: { ...font.title, color: colors.text },
   lead: { ...font.body, color: colors.text, fontSize: 16, lineHeight: 25 },
   reason: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  reply: { ...font.body, color: colors.text, lineHeight: 22 },
   section: { gap: spacing.md },
   heading: { ...font.heading, color: colors.text },
   muted: { ...font.body, color: colors.textMuted, lineHeight: 22 },
