@@ -40,7 +40,7 @@ export function previewFor(
   if (type === 'phrase') return '🗂️ Phrase'
   if (type === 'meeting') return '📅 Meeting'
   if (type === 'quiz') return '❓ Quiz'
-  if (type === 'sticker') return '🩷 Sticker'
+  if (type === 'sticker') return '💛 Sticker'
   // Neutral for `call`'s reason: one line on the conversation, read by both
   // the person who gave and the person who was given.
   if (type === 'gift') return '🎁 Sticker pack gift'
