@@ -38,6 +38,7 @@ import { ChatScreen } from '../../../src/screens/ChatScreen'
 import { ChatsV3Screen } from '../../../src/screens/ChatsV3Screen'
 import { useV3HomeDecision } from '../../../src/hooks/useV3Home'
 import { OfficialMark } from '../../../src/components/OfficialMark'
+import { CountryFlag } from '../../../src/components/CountryFlag'
 import { acceptsSends } from '../../../src/lib/conversationPicker'
 import { callRowIcon, callRowLabel } from '../../../src/lib/calls/callLabels'
 import { chatRowPreview } from '../../../src/lib/chatRowPreview'
@@ -410,6 +411,9 @@ function ChatsScreen() {
                               {partner.displayName}
                             </Text>
                             {partner.official ? <OfficialMark size={14} /> : null}
+                            {partner.country ? (
+                              <CountryFlag code={partner.country} size={14} />
+                            ) : null}
                           </View>
                         ) : (
                           // The row is real, its partner is not resolved yet: a
@@ -562,7 +566,7 @@ const useStyles = makeStyles(({ colors, font, spacing, radius }) => ({
   top: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
   bottom: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   nameRow: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 6 },
-  name: { ...font.heading, color: colors.text, flex: 1, fontSize: 17 },
+  name: { ...font.heading, color: colors.text, flexShrink: 1, fontSize: 17 },
   time: { color: colors.textFaint, fontSize: 13 },
   preview: { color: colors.textMuted, flex: 1, fontSize: 15 },
   callPreview: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 6 },

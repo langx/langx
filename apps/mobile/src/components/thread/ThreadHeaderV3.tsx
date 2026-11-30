@@ -9,6 +9,7 @@ import { useLocale, useT } from '../../i18n'
 import type { CallAvailability } from '../../lib/calls/callGate'
 import { makeStyles, useTheme } from '../../lib/theme'
 import { partnerHueFor } from '../../lib/theme/partnerHue'
+import { CountryFlag } from '../CountryFlag'
 import { OfficialMark } from '../OfficialMark'
 import { PresenceLine } from '../PresenceLine'
 import { Avatar } from '../ui/Avatar'
@@ -154,6 +155,9 @@ export function ThreadHeaderV3({
               {partner?.displayName ?? t('chat.title')}
             </Text>
             {partner?.official ? <OfficialMark size={v3.icon.md} /> : null}
+            {partner?.country && accountStatus === 'active' ? (
+              <CountryFlag code={partner.country} size={v3.icon.md} />
+            ) : null}
             {title ? (
               <View style={styles.title}>
                 <TitleBadge id={title.id} size="compact" />

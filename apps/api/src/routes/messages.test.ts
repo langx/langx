@@ -1136,6 +1136,35 @@ describe('Faz 5 — conversation/message history REST', () => {
     expect(partnerOf(owns.userId)).not.toHaveProperty('equipped')
   })
 
+  // The row shows a flag, so the list carries the country the profile shows.
+  it("sends each partner's country, and none for a deleted account", async () => {
+    const viewer = await newUser('country-viewer@example.com')
+    const here = await newUser('country-here@example.com')
+    const gone = await newUser('country-gone@example.com')
+    await startConversation(viewer, here.userId, 'hello here')
+    await startConversation(viewer, gone.userId, 'hello gone')
+    const profiles = handle.db.collection<{ _id: string }>(COLLECTIONS.profiles)
+    await profiles.updateOne({ _id: here.userId }, { $set: { country: 'TR' } })
+    await profiles.updateOne(
+      { _id: gone.userId },
+      { $set: { country: 'DE', deletedAt: new Date() } },
+    )
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/conversations',
+      headers: { cookie: viewer.cookie },
+    })
+    expect(response.statusCode, response.body).toBe(200)
+    const items = response.json<{
+      items: { participants: string[]; partner?: Record<string, unknown> }[]
+    }>().items
+    const partnerOf = (id: string) => items.find((c) => c.participants.includes(id))?.partner
+
+    expect(partnerOf(here.userId)?.country).toBe('TR')
+    expect(partnerOf(gone.userId)).not.toHaveProperty('country')
+  })
+
   describe('the calls you have agreed to', () => {
     async function upcoming(viewer: SignedUpUser) {
       const response = await app.inject({
