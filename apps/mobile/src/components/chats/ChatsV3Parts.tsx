@@ -10,6 +10,7 @@ import { ROW_BADGE_SIZE, countBadgeText } from '../../lib/countBadge'
 import { relativeTimeCompact } from '../../lib/format'
 import { makeStyles, useTheme } from '../../lib/theme'
 import { partnerHueFor } from '../../lib/theme/partnerHue'
+import { CountryFlag } from '../CountryFlag'
 import { OfficialMark } from '../OfficialMark'
 import { SwipeableRow, type SwipeableRowAction } from '../SwipeableRow'
 import { Avatar } from '../ui/Avatar'
@@ -120,9 +121,12 @@ export const WaitingBlock = memo(function WaitingBlock({
           frame={partner.frame}
         />
         <View style={styles.blockNames}>
-          <Text style={styles.blockName} numberOfLines={1} accessibilityRole="header">
-            {name}
-          </Text>
+          <View style={styles.blockNameRow}>
+            <Text style={styles.blockName} numberOfLines={1} accessibilityRole="header">
+              {name}
+            </Text>
+            {partner.country ? <CountryFlag code={partner.country} size={v3.icon.sm} /> : null}
+          </View>
           <Text style={styles.blockMeta} numberOfLines={1}>
             {relativeTimeCompact(thread.lastMessage.createdAt, { t, locale, now: new Date(now) })}
           </Text>
@@ -325,6 +329,9 @@ export const ChatRowV3 = memo(function ChatRowV3({
                     {partner.displayName}
                   </Text>
                   {partner.official ? <OfficialMark size={v3.icon.xs} /> : null}
+                  {partner.country ? (
+                    <CountryFlag code={partner.country} size={v3.icon.xs} />
+                  ) : null}
                 </View>
               ) : (
                 <View style={styles.grow}>
@@ -496,7 +503,8 @@ const useStyles = makeStyles(({ v3 }) => ({
   blockSelected: { borderColor: v3.colors.ink },
   blockHead: { alignItems: 'center', flexDirection: 'row', gap: v3.space[12] },
   blockNames: { flex: 1, minWidth: 0 },
-  blockName: { ...v3.type.headline, color: v3.colors.ink },
+  blockName: { ...v3.type.headline, color: v3.colors.ink, flexShrink: 1 },
+  blockNameRow: { alignItems: 'center', flexDirection: 'row', gap: v3.space[6] },
   blockMeta: { ...v3.type.caption, color: v3.colors.ink, fontWeight: '600' },
   // Ink on the hue in both schemes, as on Home's next step; the label is
   // `onBlue` because it is the palette's one white that stays white at night.

@@ -1941,6 +1941,11 @@ export interface ConversationPartner {
    * blocked partners never reach this list, so a row shows nothing new.
    */
   frame?: string
+  /**
+   * ISO country code, so the row can show where they are without opening the
+   * profile. `toPublicProfile` sends it to anyone, with no switch of its own.
+   */
+  country?: string
 }
 
 export function toConversationPartner(
@@ -1970,6 +1975,10 @@ export function toConversationPartner(
       ? wornFrameTone(profile.equipped, profile.cosmetics ?? [])
       : undefined
   if (frame) partner.frame = frame
+  // The frame's reasoning: beside "Account deleted" it would describe nobody.
+  if (partner.accountStatus === 'active' && profile.country !== undefined) {
+    partner.country = profile.country
+  }
   return partner
 }
 
@@ -2000,6 +2009,7 @@ export async function conversationPartners(
           suspension: 1,
           cosmetics: 1,
           equipped: 1,
+          country: 1,
         },
       },
     )

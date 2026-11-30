@@ -1111,6 +1111,8 @@ export interface ConversationPartnerDto {
    * it. Drawn only under the redesign (`flags.v3Home`).
    */
   frame?: string
+  /** ISO country code, absent when unset and from an API that predates it. */
+  country?: string
 }
 
 export function useConversations(filter: ConversationFilter = 'all', enabled = true) {
