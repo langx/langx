@@ -12,7 +12,8 @@ import { traySyncFrom } from './trayScope'
  * asked for before it has been defined, so a definition that waited for a
  * screen would be lost after the first silent push.
  *
- * `configureNotifications` registers it. Web has its own empty twin,
+ * `configureNotifications` registers it, on iOS only (see there for why
+ * Android unregisters it). Web has its own empty twin,
  * `traySyncTask.web.ts`, so this package never reaches the browser bundle.
  */
 TaskManager.defineTask(TRAY_SYNC_TASK, async ({ data }) => {
