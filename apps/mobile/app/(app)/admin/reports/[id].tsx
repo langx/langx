@@ -115,6 +115,27 @@ export default function AdminCaseScreen() {
     }
   }
 
+  /*
+   * Lifting from a report rather than from an appeal. A report's own actions
+   * only add a penalty — the server refuses `lift` for `kind: 'report'` — so
+   * this goes through the appeal endpoint with the account's id, exactly as
+   * the Users page's "Lift" does. Without it, a suspension decided here could
+   * only be undone by leaving the case and finding the account again.
+   */
+  async function onLift(who: string, userId: string) {
+    const ok = await confirmAlert({
+      title: ADMIN.appeals.confirmLift(who),
+      confirmLabel: ADMIN.users.lift,
+    })
+    if (!ok) return
+    try {
+      await decide.mutateAsync({ kind: 'appeal', id: userId, action: 'lift' })
+      showToast(ADMIN.reports.done)
+    } catch {
+      showToast(ADMIN.common.failed)
+    }
+  }
+
   async function onReward(who: string) {
     // The amount is in the dialog as well as on the button, as the bounty's
     // is: a confirmation that only says "pay?" hides the number that is wrong.
@@ -445,6 +466,14 @@ export default function AdminCaseScreen() {
           </>
         )}
       </AdminBlockV3>
+      {data.suspension ? (
+        <Button
+          label={ADMIN.users.lift}
+          variant="secondary"
+          loading={decide.isPending}
+          onPress={() => void onLift(shown, data.reported.userId)}
+        />
+      ) : null}
       <AdminFieldV3
         label={ADMIN.reports.days}
         value={days}
