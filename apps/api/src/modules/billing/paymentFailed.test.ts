@@ -133,15 +133,27 @@ describe('the payment-failed letter, said only while it is true', () => {
    * The 21–27 November 2026 case: a web trial's first charge failed an hour
    * before the trial ended, and the expiry came in the same second with the
    * period still an hour away — so the event alone looked like a retry.
+   *
+   * The row is `pro`, as production had it: the webhook asked RevenueCat
+   * after the `EXPIRATION` and was told the trial's last hour still counts.
    */
   it('says nothing to a web trial whose failed charge ended the plan', async () => {
-    const userId = await member('free')
-    await logged(userId, 'BILLING_ISSUE', LATE, {
-      store: 'RC_BILLING',
-      expiresAt: new Date(NOW.getTime() + 60 * 60_000),
-    })
+    const userId = await member('pro')
+    const expiresAt = new Date(NOW.getTime() + 60 * 60_000)
+    await logged(userId, 'EXPIRATION', LATE, { store: 'RC_BILLING', expiresAt })
+    await logged(userId, 'BILLING_ISSUE', LATE, { store: 'RC_BILLING', expiresAt })
 
     expect(await runPaymentFailedPass(handle.db, senders, NOW)).toEqual({ sent: 0 })
+  })
+
+  it('still writes when the only expiry on record ended an earlier period', async () => {
+    const userId = await member('pro')
+    await logged(userId, 'EXPIRATION', 40 * 24 * 60 * 60_000, {
+      expiresAt: new Date(NOW.getTime() - 40 * 24 * 60 * 60_000),
+    })
+    await logged(userId, 'BILLING_ISSUE', LATE)
+
+    expect(await runPaymentFailedPass(handle.db, senders, NOW)).toEqual({ sent: 1 })
   })
 
   it('says nothing once the retry renewed the plan', async () => {

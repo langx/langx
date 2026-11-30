@@ -69,7 +69,12 @@ describe('the letter that waits for the renewal that never came', () => {
 
   /** A verified address, since that is the only kind `notifyBilling` writes to. */
   async function churnedUser(
-    opts: { agoMs: number; tier?: StoredPlanTier; nowTier?: StoredPlanTier } = { agoMs: 0 },
+    opts: {
+      agoMs: number
+      tier?: StoredPlanTier
+      nowTier?: StoredPlanTier
+      expiresAt?: Date
+    } = { agoMs: 0 },
   ): Promise<string> {
     const _id = new ObjectId()
     const userId = _id.toHexString()
@@ -78,7 +83,11 @@ describe('the letter that waits for the renewal that never came', () => {
       .insertOne({ _id, email: `${userId}@example.com`, emailVerified: true })
     await handle.db.collection<Profile>(COLLECTIONS.profiles).insertOne({
       ...minimalProfile(userId),
-      entitlement: { tier: opts.nowTier ?? 'free', updatedAt: NOW },
+      entitlement: {
+        tier: opts.nowTier ?? 'free',
+        updatedAt: NOW,
+        ...(opts.expiresAt ? { expiresAt: opts.expiresAt } : {}),
+      },
       churnedFrom: { tier: opts.tier ?? 'pro', at: new Date(NOW.getTime() - opts.agoMs) },
     })
     return userId
@@ -124,6 +133,25 @@ describe('the letter that waits for the renewal that never came', () => {
     expect(
       await runPlanEndedPass(handle.db, senders, new Date(NOW.getTime() + 29 * 60_000)),
     ).toEqual({ sent: 0 })
+    expect(sent).toHaveLength(1)
+  })
+
+  /**
+   * The 21–27 November 2026 web trials: the charge failed an hour before the
+   * trial ended, the row kept `pro` until then, and nothing rewrote it after.
+   * The letter waits out that hour and then goes.
+   */
+  it('writes to a web trial once its last hour is over, though the row still says pro', async () => {
+    await churnedUser({
+      agoMs: PLAN_ENDED_DELAY_MS + 60_000,
+      nowTier: 'pro',
+      expiresAt: new Date(NOW.getTime() + 25 * 60_000),
+    })
+    expect(await runPlanEndedPass(handle.db, senders, NOW)).toEqual({ sent: 0 })
+
+    expect(
+      await runPlanEndedPass(handle.db, senders, new Date(NOW.getTime() + 30 * 60_000)),
+    ).toEqual({ sent: 1 })
     expect(sent).toHaveLength(1)
   })
 

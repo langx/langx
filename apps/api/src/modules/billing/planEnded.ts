@@ -51,7 +51,14 @@ export async function runPlanEndedPass(
     .collection<Profile>(COLLECTIONS.profiles)
     .find(
       {
-        'entitlement.tier': 'free',
+        /*
+         * Free by the same expiry rule every guard applies, not by the stored
+         * tier alone. A web trial whose first charge fails keeps its last
+         * hour: the webhook writes `pro` with that hour's end and nothing
+         * writes again once it passes. Matching on `tier: 'free'` only, those
+         * people were never told their plan ended.
+         */
+        $or: [{ 'entitlement.tier': 'free' }, { 'entitlement.expiresAt': { $lte: now } }],
         'churnedFrom.at': {
           $lte: new Date(now.getTime() - PLAN_ENDED_DELAY_MS),
           $gte: new Date(now.getTime() - PLAN_ENDED_MAX_AGE_MS),
