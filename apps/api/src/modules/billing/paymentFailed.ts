@@ -19,8 +19,17 @@ import type { SubscriptionRecord } from './webhook'
  * were told their plan stayed active in the same second it ended.
  *
  * So the letter waits like the plan-ended one does, and is sent only if the
- * account is still on a paid tier and no `RENEWAL` has arrived since — a
- * retry that worked, or an expiry that already happened, both make it wrong.
+ * account is still on a paid tier, the same period has no `EXPIRATION`, and
+ * no `RENEWAL` has arrived since — a retry that worked, or an expiry that
+ * already happened, both make it wrong.
+ *
+ * The tier alone cannot see the web case. The webhook answers that
+ * `EXPIRATION` by asking RevenueCat what is held now, and RevenueCat says Pro
+ * until the trial's last hour runs out — so the stored row is still `pro`
+ * half an hour later, and on 27 November the fix that relied on it let the
+ * letter through. The `EXPIRATION` carrying the same `expiresAt` is what says
+ * this period is over and nobody is retrying it; the plan-ended letter is the
+ * one that follows.
  * The rule that a period already over on arrival says nothing is kept: that
  * is the store giving up, and the plan-ended letter is the one to send.
  *
@@ -59,6 +68,14 @@ export async function runPaymentFailedPass(
       )
     const tier = profile?.entitlement?.tier ?? 'free'
     if (tier === 'free') continue
+
+    if (issue.expiresAt) {
+      const ended = await log.findOne(
+        { userId: issue.userId, type: 'EXPIRATION', expiresAt: issue.expiresAt },
+        { projection: { _id: 1 } },
+      )
+      if (ended) continue
+    }
 
     const renewed = await log.findOne(
       { userId: issue.userId, type: 'RENEWAL', createdAt: { $gte: issue.createdAt } },
