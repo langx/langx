@@ -125,21 +125,13 @@ export async function configureNotifications(): Promise<void> {
      * registration lost to a reinstall or an OS update is back on the next
      * launch. Last, so a device that refuses it still has everything above.
      *
-     * Not on Android, where it is actively taken back off. There
-     * `expo-notifications` hands every incoming FCM message — a chat
-     * notification, a call signal, not just the silent push — to a registered
-     * task, and when the app is not running `expo-task-manager` 57.0.20 calls
-     * through a null app loader (`TaskService.executeTask`, line 426) and
-     * kills the process. It was the largest crash in Play's vitals for 3.2.
-     * Unregistering stops the hand-off on phones that already registered.
-     * The cost: a closed Android phone no longer clears its shade when you
-     * read on another device; opening the app still does.
+     * Android runs it too since `patches/expo-task-manager@57.0.20.patch`.
+     * There `expo-notifications` hands every incoming FCM message to it, and
+     * unpatched `expo-task-manager` crashed the process when the app was not
+     * loaded (a null app loader in `TaskService.executeTask`); 3.2 shipped with
+     * the task unregistered on Android because of it.
      */
-    if (Platform.OS === 'android') {
-      await Notifications.unregisterTaskAsync(TRAY_SYNC_TASK).catch(() => {})
-    } else {
-      await Notifications.registerTaskAsync(TRAY_SYNC_TASK)
-    }
+    await Notifications.registerTaskAsync(TRAY_SYNC_TASK)
   } catch {
     // A device that cannot be configured for notifications still runs the app.
   }

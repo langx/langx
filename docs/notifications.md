@@ -1033,14 +1033,11 @@ pushes an hour and none at all to an app the person swiped away; Android may
 hold one back while the phone sleeps. It needs a store build: the background
 mode and `expo-task-manager` are native.
 
-**Android does not run it.** There the background task would run for every push
-that arrives while the app is closed, not only this one, and `expo-task-manager`
-57.0.20 crashes the process doing so when the app is not loaded (a null app
-loader in `TaskService.executeTask`). That was the largest crash in Play's
-vitals for 3.2, so the app unregisters the task on Android and the server's push
-lands with nothing to run it. A closed Android phone keeps its shade until the
-sweep below; the task comes back with a patched `expo-task-manager` in a store
-build.
+On Android the background task also runs for every other push that arrives
+while the app is closed, and ignores it. `expo-task-manager` 57.0.20 crashed the
+process doing so when the app was not loaded (a null app loader in
+`TaskService.executeTask`), so it is patched in `patches/`; builds before the
+patch unregister the task on Android instead.
 
 **The sweep** catches the rest. It asks the server and clears what the answers
 say is finished. It runs when the app opens, from cold or from the background, and on

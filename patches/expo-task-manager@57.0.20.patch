@@ -1,0 +1,39 @@
+diff --git a/android/src/main/java/expo/modules/taskManager/TaskService.java b/android/src/main/java/expo/modules/taskManager/TaskService.java
+index de829ca7a99a47d86174ff812d686b578b1818c2..c02fc7915ec28d3500d0d18405f5d8a6c687ad8e 100644
+--- a/android/src/main/java/expo/modules/taskManager/TaskService.java
++++ b/android/src/main/java/expo/modules/taskManager/TaskService.java
+@@ -82,7 +82,12 @@ public class TaskService implements SingletonModule, TaskServiceInterface {
+ 
+   public TaskService(Context context) {
+     super();
+-    mContextRef = new WeakReference<>(context);
++    // Patched (langx): hold the application context. The service is a
++    // process-wide singleton, and when it was first built from a React or
++    // service context that context is collected long before the process dies,
++    // leaving getAppLoader() null for the next push and executeTask throwing.
++    Context appContext = context.getApplicationContext();
++    mContextRef = new WeakReference<>(appContext != null ? appContext : context);
+     mTasksAndEventsRepository = TasksAndEventsRepository.create(context);
+ 
+     if (!mTasksAndEventsRepository.tasksExist()) {
+@@ -423,7 +428,19 @@ public class TaskService implements SingletonModule, TaskServiceInterface {
+     }
+     mTasksAndEventsRepository.putEventForAppScopeKey(appScopeKey, body);
+ 
+-    getAppLoader().loadApp(mContextRef.get(),
++    // Patched (langx): without a loader there is no way to run the task, so
++    // drop the event instead of crashing the process with a NullPointerException.
++    HeadlessAppLoader appLoader = getAppLoader();
++    if (appLoader == null) {
++      Log.w(TAG, "No app loader for '" + appScopeKey + "', dropping task event");
++      sEvents.remove(appScopeKey);
++      mTasksAndEventsRepository.removeEvents(appScopeKey);
++      sTaskCallbacks.remove(eventId);
++      maybeFinishHeadlessTask(appScopeKey);
++      return;
++    }
++
++    appLoader.loadApp(mContextRef.get(),
+       new HeadlessAppLoader.Params(appScopeKey, task.getAppUrl()),
+       () -> {
+       },
