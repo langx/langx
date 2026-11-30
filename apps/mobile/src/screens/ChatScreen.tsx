@@ -208,6 +208,7 @@ import { flushPendingRead } from '../hooks/useSocket'
 import { EASE_OUT } from '../lib/theme/motionAnimated'
 import { DURATION } from '../lib/theme/motionValues'
 import { useWebFileDrop } from '../hooks/useWebFileDrop'
+import { CountryFlag } from '../components/CountryFlag'
 import { OfficialMark } from '../components/OfficialMark'
 import { WebTitle } from '../components/WebTitle'
 import { ComposerV3, type LatestActions } from '../components/thread/ComposerV3'
@@ -3739,6 +3740,9 @@ export function ChatScreen({
                       {partner?.displayName ?? t('chat.title')}
                     </Text>
                     {partner?.official ? <OfficialMark size={14} /> : null}
+                    {partner?.country && partnerStatus === 'active' ? (
+                      <CountryFlag code={partner.country} size={14} />
+                    ) : null}
                   </View>
                 )}
                 {/*
