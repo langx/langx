@@ -124,12 +124,6 @@ export async function configureNotifications(): Promise<void> {
      * Registered on every start rather than once: it is cheap, and a
      * registration lost to a reinstall or an OS update is back on the next
      * launch. Last, so a device that refuses it still has everything above.
-     *
-     * Android runs it too since `patches/expo-task-manager@57.0.20.patch`.
-     * There `expo-notifications` hands every incoming FCM message to it, and
-     * unpatched `expo-task-manager` crashed the process when the app was not
-     * loaded (a null app loader in `TaskService.executeTask`); 3.2 shipped with
-     * the task unregistered on Android because of it.
      */
     await Notifications.registerTaskAsync(TRAY_SYNC_TASK)
   } catch {

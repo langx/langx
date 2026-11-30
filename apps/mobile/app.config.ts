@@ -748,6 +748,16 @@ const config: ExpoConfig = {
             '-keep class livekit.org.webrtc.** { *; }',
             '-keep class livekit.org.jni_zero.** { *; }',
             '-keep class com.oney.WebRTCModule.** { *; }',
+            /*
+             * `expo-task-manager` starts the app for a background task through
+             * a loader it finds by name in the manifest and builds by
+             * reflection. R8 dropped it, so `getAppLoader()` came back null
+             * and every push to a closed Android phone crashed in
+             * `TaskService.executeTask` — the largest crash in 3.2's vitals.
+             * expo-modules-core 57.0.25 marks it `@DoNotStrip`; until the
+             * SDK is bumped past that, this rule does the same.
+             */
+            '-keep class expo.modules.adapters.react.apploader.RNHeadlessAppLoader { *; }',
           ].join('\n'),
         },
       },

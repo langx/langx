@@ -48,8 +48,7 @@
       "engine.io@>=6.6.0 <6.6.10": "^6.6.10"
     },
     "patchedDependencies": {
-      "expo-media-library@57.0.5": "patches/expo-media-library@57.0.5.patch",
-      "expo-task-manager@57.0.20": "patches/expo-task-manager@57.0.20.patch"
+      "expo-media-library@57.0.5": "patches/expo-media-library@57.0.5.patch"
     }
   }
 }
