@@ -859,6 +859,12 @@ in both stores, the web slot's own product on the web):
   Macedonia, Uganda) and EUR 69.99 against €8.99 (the eight West and Central
   African regions). Everywhere else it still reads 3.
 
+**Checked on 28 November 2026** against RevenueCat, Play Console, Stripe and
+the production database. App Store Connect was not open to the check, so its
+row stays unticked rather than being assumed: its products show _Approved_ in
+RevenueCat, but whether the monthly introductory offer and the "LangX Pro"
+names are live has to be read in App Store Connect itself.
+
 - [ ] **App Store:** a one-week free introductory offer on
       `langx_fluent_monthly` (all storefronts; the yearly one has had seven days
       since 4 September). Polyglot products lowered to Fluent's price, starting
@@ -866,27 +872,36 @@ in both stores, the web slot's own product on the web):
       (removing stops an existing subscriber's renewal, so only then).
       Display name and description "LangX Pro" in all eight languages — IAP
       review, no app version
-- [ ] **Play:** a `free-trial` offer on the Fluent monthly (7 days, new
+- [x] **Play:** a `free-trial` offer on the Fluent monthly (7 days, new
       customers who never subscribed); Polyglot lowered and its old price
       cohort migrated (`migratePrices`, no consent needed) or deactivated if
-      nobody holds it; name and benefit list. Net = gross ÷ (1 + VAT)
-- [ ] **Web (RevenueCat Billing):** `langx_fluent_monthly_v2` ($9.99) and
-      `langx_fluent_yearly_v3` ($83.99) already sit in the `$rc_*` slots. Add
-      the 7-day trial to the monthly; if a web product's trial cannot be
-      changed after creation, create `langx_pro_monthly` and put it in the
-      slot. Delete the Fluent ↔ Polyglot subscription-change rules. An active
-      web Polyglot subscriber (there were none on 9 September) is moved to Pro
-      by hand or refunded the difference
-- [ ] **Offering:** `default` stays; `$rc_*` are already the Fluent products.
-      `pro_plus_*` stay in place, at the same price now, for apps released
-      before the single plan; current code does not list them
-- [ ] After the API is live on **both** Fly machines (an old machine's
+      nobody holds it; name and benefit list. Net = gross ÷ (1 + VAT).
+      Seen 28 November 2026: all four subscriptions are named "LangX Pro",
+      `langx_fluent_monthly` carries an active `free-trial` offer in 175
+      regions (since 28 September), and the Polyglot monthly has no offer.
+      The Polyglot base-plan prices were not re-read
+- [x] **Web (RevenueCat Billing):** done with new products rather than edits.
+      The `default` offering's web slots hold `langx_pro_monthly` ($9.99,
+      created 29 September) and `langx_pro_yearly_v2` ($79.99, 21 October),
+      both with a 1-week trial for customers who "have never made any
+      purchase". The web app has **no** subscription-change rules left (seen
+      28 November 2026), which is right for one plan. The Fluent and Polyglot
+      web products still exist, outside the offering
+- [x] **Offering:** `default` stays; `$rc_*` are the Fluent products on both
+      stores and the Pro products on the web. `pro_plus_*` stay in place, at
+      the same price now, for apps released before the single plan; current
+      code does not list them
+- [x] After the API is live on **both** Fly machines (an old machine's
       refresh could still write `pro_plus`), run
       `apps/api/scripts/merge-pro-tiers.ts` dry, then `--apply`, and repeat
-      until it reports zero. `count-paid-subscribers.ts` then shows
-      `pro_plus` = 0
-- [ ] Sibling repos the same day: website plans/FAQ/legal, GitBook, and
-      token.langx.io's "cannot unlock Fluent or Polyglot" lines
+      until it reports zero. On 28 November 2026 production `profiles` held
+      no `pro_plus` row: 52 profiles above free, every one `pro` (31 gift, 8
+      promotional, 5 `rc_billing`, 4 Play, 4 App Store)
+- [x] Sibling repos the same day: website plans/FAQ/legal, GitBook, and
+      token.langx.io's "cannot unlock Fluent or Polyglot" lines. On
+      28 November 2026 the only plan mentions left are the website terms'
+      sentence saying Pro replaced Fluent and Polyglot, and an AMA post quoted
+      as it was; "Polyglot" elsewhere is a frame title and a sticker pack
 
 **Old apps.** Apps up to 2.8 unlock features off their own profile's tier and
 call `pro` Fluent. The API therefore answers every own-profile route with
@@ -968,15 +983,19 @@ Until the consoles below are done, nothing claims a monthly trial.
       subscription group per Apple ID, so somebody who had the yearly free
       week is not eligible for the monthly one; `ineligibleForTrial` asks
       StoreKit per product and the paywall then says "Subscribe"
-- [ ] **Play Console:** a free-trial offer on the monthly base plan that
+- [x] **Play Console:** a free-trial offer on the monthly base plan that
       mirrors the yearly one — 1 week free, eligibility "new customers who
       never had a subscription". Play only returns the offer to somebody
       eligible, and the app reads the trial off the option `purchasePackage`
-      buys (`defaultOption`), so no tag is needed
-- [ ] **RevenueCat Web Billing:** a 1-week trial on the monthly web product,
+      buys (`defaultOption`), so no tag is needed. Already there before this
+      decision: `free-trial` on `langx_fluent_monthly`, active since
+      28 September 2026
+- [x] **RevenueCat Web Billing:** a 1-week trial on the monthly web product,
       with the same eligibility as the yearly one. Web products cannot always
       be edited after creation; if this one cannot, create a new monthly
-      product with the trial and put it in the offering's monthly slot
+      product with the trial and put it in the offering's monthly slot.
+      `langx_pro_monthly` has it (seen 28 November 2026), and RevenueCat
+      lists monthly trials that started and converted in November
 - [ ] Check on a device: an account that never subscribed sees "1 week free"
       on both cards and the dated timeline under each; an account that had the
       trial sees no trial wording on either
@@ -1116,9 +1135,16 @@ flow — is in [`billing-testing.md`](billing-testing.md); it does not replace t
 Test Store purchase below, it only stops that purchase being the first time any
 of it runs together.
 
-- [ ] Paid apps agreement accepted (Apple + Google)
-- [ ] Bank and tax details submitted
-- [ ] Subscription group + products created in App Store Connect. **Both
+The five store rows below, and the RevenueCat keys row further down, were
+ticked on 28 November 2026 from what they
+produce rather than from the consoles: RevenueCat shows the App Store products
+_Approved_ and the Play products _Published_, and production holds Pro profiles
+whose entitlement came from `app_store` and `play_store`. A store sale that
+reaches a profile needs every one of them in place.
+
+- [x] Paid apps agreement accepted (Apple + Google)
+- [x] Bank and tax details submitted
+- [x] Subscription group + products created in App Store Connect. **Both
       tiers in one group, Polyglot ranked above Fluent.** (History: since the
       single plan all four products are one price and Fluent's are sold as
       Pro — see _One plan: Pro_ below.) That ranking is the
@@ -1127,13 +1153,13 @@ of it runs together.
       swaps the subscription and refunds Fluent's unused time only because
       the group says Polyglot is the higher level. Two groups, or the ranks
       reversed, and a Fluent subscriber ends up paying for both
-- [ ] Subscription products created in Play Console — Fluent and Polyglot as
+- [x] Subscription products created in Play Console — Fluent and Polyglot as
       **two subscription products**, monthly and yearly as base plans of
       each. The paywall passes Play the product being left and
       `CHARGE_PRORATED_PRICE`, so the upgrade charges the difference for the
       rest of the period; that needs the Fluent product id to be what
       RevenueCat reports in `activeSubscriptions`, which it is by default
-- [ ] RevenueCat project connected to both, API keys issued. The webhook is a
+- [x] RevenueCat project connected to both, API keys issued. The webhook is a
       separate step and needs the API deployed first — see above
 - [x] Google OAuth client created and `GOOGLE_CLIENT_ID` /
       `GOOGLE_CLIENT_SECRET` set on Fly. Authorized redirect URIs are the
@@ -1168,13 +1194,12 @@ of it runs together.
       address at runtime; a released build has no dev server and would ship
       pointing at the phone itself, which is what this item existed to
       prevent
-- [ ] `EXPO_PUBLIC_REVENUECAT_*` keys set. `react-native-purchases` is wired
-      into the paywall through `lib/purchases.ts`, but `eas.json` carries no
-      RevenueCat key, so `isPurchasesAvailable()` is false in every store
-      build and the screen says purchase is not yet enabled — deliberately,
-      rather than shipping a button that cannot work. Setting
-      `EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY` alone is enough to exercise the
-      whole paywall before the store products exist
+- [x] `EXPO_PUBLIC_REVENUECAT_*` keys set. `react-native-purchases` is wired
+      into the paywall through `lib/purchases.ts`; without a key
+      `isPurchasesAvailable()` is false and the screen says purchase is not
+      yet enabled — deliberately, rather than shipping a button that cannot
+      work. Setting `EXPO_PUBLIC_REVENUECAT_TEST_STORE_KEY` alone is enough to
+      exercise the whole paywall before the store products exist
 - [x] **Translation is configured on production** as of 5 September 2026.
       The provider (`apps/api/src/translation/`), the per-tier quotas and the
       cache shipped in Faz 6 but ran against no credentials for two days —
@@ -1247,22 +1272,64 @@ of it runs together.
       — Electronically Supplied Services) and `txcd_10103001` (SaaS, business
       use)
 - [ ] **Stripe Tax has its own setup, on Stripe's side**, and the RevenueCat
-      switch does not do it. Checked on 5 September 2026: the Stripe account
-      (`acct_1O1p6JFsZedeNj7H`, live mode, no activation banner) has **no tax
-      registrations**, and its own Tax page says so — "1 step remaining to
-      start collecting tax automatically. Next up: Add a tax registration".
-      Stripe Tax only collects where a registration exists, so **today nothing
-      is added to any price**: a $6.99 subscription charges $6.99. Stripe
-      tracks transactions and flags potential obligations under _Tax →
-      Locations_ (which showed no live transactions at all yet). A registration
-      is a declaration that you collect in that jurisdiction, so it is Behic's
-      and his accountant's, not something to add on anyone's behalf
-- [ ] While there: Stripe's **account-level preset product tax code** is
-      _General — Services_, whereas RevenueCat sends `txcd_10103000` (SaaS,
-      personal use) per charge. The per-charge code is what a customer is taxed
-      under, so the money is right either way — but Stripe's obligation
-      monitoring reads the preset, so the two disagreeing makes the threshold
-      alerts less accurate than they look
+      switch does not do it. Stripe Tax only collects where a registration
+      exists, and on 28 November 2026 the account (`acct_1O1p6JFsZedeNj7H`)
+      still had **none**, so nothing is added to any web price. Only the web is
+      ours to tax: Apple and Google sell as merchant of record and charge and
+      remit the tax in every storefront, Canada included. Stripe tracks
+      transactions and flags potential obligations under _Tax → Locations_;
+      on 28 November 2026 every live web charge had been declined by the
+      card's bank, so no sale had yet counted towards any threshold
+
+**Canada first — decided 28 November 2026.** A registration in Stripe records
+one the tax authority has already granted; it does not create it. The order
+therefore matters, and the first step is not in Stripe at all:
+
+- [ ] **Ask the accountant which regime applies.** The simplified GST/HST
+      regime is for non-residents that do not carry on business in Canada.
+      New Chapter Technology LLC is a Wyoming company, but it is managed from
+      Toronto, and where a company is managed is one of the things that decides
+      residence — so it may need the normal GST/HST regime instead. Under the
+      simplified one, registration becomes mandatory once taxable sales to
+      Canadian consumers exceed, or are expected to exceed, 30,000 CAD in
+      twelve months
+- [ ] Register with the CRA under that regime. For the simplified one, Stripe
+      can file the application: _Tax → Locations → Collect and file → Canada →
+      Register for me_. The CRA sets the effective date
+- [ ] The provinces are separate registrations, not covered by GST/HST and not
+      available through Stripe: Québec's QST (the specified regime for a
+      remote digital seller, 30,000 CAD), and British Columbia, Saskatchewan
+      and Manitoba's own sales taxes. Decide with the same accountant whether
+      any of them applies yet
+- [ ] **Before** the Stripe registration goes in, the web paywall must say that
+      tax may be added. With the price shown tax-exclusive (below), a
+      Canadian buyer who sees $9.99 pays $9.99 plus 5–15% depending on the
+      province, and nothing in the app says so today — no string in
+      `src/i18n/messages/en.ts` mentions tax. One line under the web price, in
+      all eight catalogues, shown only on the web build (the stores already
+      quote their own final price)
+- [ ] Add the registration in Stripe (_Tax → Registrations_, country Canada,
+      type `simplified` or `standard`, plus a `province_standard` per
+      province registered) with the CRA's effective date — never earlier. Tax
+      charged before the effective date was not chargeable and has to be
+      refunded or paid over. Then confirm with an invoice preview for a
+      Canadian address that `taxability_reason` is no longer
+      `not_collecting`
+
+**How a taxed price is shown — decided 28 November 2026: by currency.** This is
+Stripe's _Include tax in prices: Automatic_ (`tax_behavior:
+inferred_by_currency`), already the setting: tax is **added on top** in USD and
+CAD, the way prices are quoted in North America, and **included** in every other
+currency, which EU and UK consumer law expects. The web sells in USD only, so
+until a product gains another currency every taxed web sale is tax-on-top. A
+EUR or GBP price added later (see the currency item above) comes out
+tax-inclusive by itself; no setting changes.
+
+- [x] Stripe's **account-level preset product tax code** matches what
+      RevenueCat sends per charge, `txcd_10103000` (SaaS, personal use).
+      Aligned on 5 September 2026 and read back on 28 November 2026. It
+      matters because Stripe's obligation monitoring reads the preset, so a
+      mismatch would make the threshold alerts less accurate than they look
 - [x] The two remaining checkout settings, both under _Web → LangX (RevenueCat
       Billing) → Billing_, set on 5 September 2026. **Renewal emails**: the
       "upcoming yearly renewal" notice is on, which is what several
@@ -1273,7 +1340,8 @@ of it runs together.
       Wyoming, USA." The registered name in the Wyoming Articles of
       Organization is _New Chapter Technology Limited Liability Company_; the
       footer uses the everyday short form
-- [ ] **Retired with the single plan — delete the Fluent ↔ Polyglot rules.**
+- [x] **Retired with the single plan — delete the Fluent ↔ Polyglot rules.**
+      Gone: the web app had no subscription-change rules on 28 November 2026.
       What follows is kept as the record of what was set up.
       **Define the upgrade paths, or the web cannot upgrade at all.** A web
       subscriber changes plan in RevenueCat's portal — the paywall's "Change
@@ -1291,7 +1359,10 @@ of it runs together.
       Settings' _Manage subscription_ row opens RevenueCat's portal. The Test
       Store has no portal, so that row is the one thing a `test_` key cannot
       rehearse — `docs/billing-testing.md` → _The web checkout, without Stripe_
-      covers everything it can
+      covers everything it can. Deliberately not done on 28 November 2026.
+      Real customers had started web trials by then, but every live charge
+      was declined by the card's bank (`insufficient_funds`, `do_not_honor`),
+      so no successful web payment has yet exercised this path end to end
 
 ## Migration cutover
 
