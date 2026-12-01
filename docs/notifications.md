@@ -302,7 +302,14 @@ when an account was told twice that it had lost a subscription it still had:
   with the period still an hour away, so the event alone looks like a retry.
   Four people were told "your plan stays active" as it ended (21–27 Nov 2026).
   `runPaymentFailedPass` writes only to accounts still on a paid tier with no
-  `RENEWAL` since the issue.
+  `RENEWAL` since the issue and no `EXPIRATION` for the same period. The tier
+  alone is not enough: the webhook asks RevenueCat after that `EXPIRATION`, is
+  told the trial's last hour still counts, and stores `pro` until it runs out.
+- **"Still free" means past the end date, not only `tier: 'free'`.** That same
+  web row says `pro` with an end date an hour away, and nothing rewrites it
+  once the hour passes. `runPlanEndedPass` treats a passed `expiresAt` as free,
+  so those people hear their plan ended once the hour is over (decided 30 Nov
+  2026: they keep the hour).
 
 And nothing at all is said about a **sandbox or TestFlight** event: those move
 the entitlement so a tester can see the paid app, and write no `churnedFrom`,
