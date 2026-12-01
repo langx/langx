@@ -4486,9 +4486,13 @@ export const en = {
     notSetUp: 'Purchasing is not set up on this platform yet.',
     legal:
       'Subscriptions renew automatically until cancelled. Cancel any time from your Apple or Google account — cancelling stops the next renewal and keeps access until the current period ends.',
-    /** The same promise for a purchase made on the web, which no Apple or Google account holds. */
+    /**
+     * The same promise for a purchase made on the web, which no Apple or Google account holds.
+     * Only the web says tax: Apple and Google sell in the app and settle tax themselves, but a
+     * web sale is ours, and in the US and Canada the tax goes on top of the price shown.
+     */
     legalWeb:
-      'Subscriptions renew automatically until cancelled. Cancel any time in Settings → Subscription → Manage or cancel — cancelling stops the next renewal and keeps access until the current period ends.',
+      'Subscriptions renew automatically until cancelled. Cancel any time in Settings → Subscription → Manage or cancel — cancelling stops the next renewal and keeps access until the current period ends. Sales tax may be added at checkout, depending on where you live.',
     trialTerms: {
       one: '{count} day free, then {price} {period}',
       other: '{count} days free, then {price} {period}',

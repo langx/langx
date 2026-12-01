@@ -4050,7 +4050,7 @@ export const tr: Localized<EnMessages> = {
     legal:
       'Abonelikler iptal edilene kadar otomatik yenilenir. Apple ya da Google hesabından istediğin zaman iptal edebilirsin — iptal sonraki yenilemeyi durdurur, mevcut dönem sonuna kadar erişimin sürer.',
     legalWeb:
-      'Abonelikler iptal edilene kadar otomatik yenilenir. Ayarlar → Abonelik → Yönet veya iptal et bölümünden istediğin zaman iptal edebilirsin — iptal sonraki yenilemeyi durdurur, mevcut dönem sonuna kadar erişimin sürer.',
+      'Abonelikler iptal edilene kadar otomatik yenilenir. Ayarlar → Abonelik → Yönet veya iptal et bölümünden istediğin zaman iptal edebilirsin — iptal sonraki yenilemeyi durdurur, mevcut dönem sonuna kadar erişimin sürer. Yaşadığın yere göre ödeme sırasında vergi eklenebilir.',
     trialTerms: {
       one: '{count} gün ücretsiz, sonra {period} {price}',
       other: '{count} gün ücretsiz, sonra {period} {price}',

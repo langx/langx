@@ -4150,7 +4150,7 @@ export const de: Localized<EnMessages> = {
     legal:
       'Abos verlängern sich automatisch, bis sie gekündigt werden. Du kannst jederzeit über dein Apple- oder Google-Konto kündigen — die Kündigung stoppt die nächste Verlängerung, der Zugang bleibt bis zum Ende des laufenden Zeitraums.',
     legalWeb:
-      'Abos verlängern sich automatisch, bis sie gekündigt werden. Du kannst jederzeit unter Einstellungen → Abo → Verwalten oder kündigen kündigen — die Kündigung stoppt die nächste Verlängerung, der Zugang bleibt bis zum Ende des laufenden Zeitraums.',
+      'Abos verlängern sich automatisch, bis sie gekündigt werden. Du kannst jederzeit unter Einstellungen → Abo → Verwalten oder kündigen kündigen — die Kündigung stoppt die nächste Verlängerung, der Zugang bleibt bis zum Ende des laufenden Zeitraums. Je nach Wohnort kann beim Bezahlen Umsatzsteuer hinzukommen.',
     trialTerms: {
       one: '{count} Tag gratis, danach {price} {period}',
       other: '{count} Tage gratis, danach {price} {period}',
