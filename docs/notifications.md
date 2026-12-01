@@ -1041,9 +1041,9 @@ hold one back while the phone sleeps. It needs a store build: the background
 mode and `expo-task-manager` are native.
 
 On Android the background task also runs for every other push that arrives
-while the app is closed, and ignores it. Release builds made before the keep
-rule in `app.config.ts` crashed doing so: R8 stripped the headless app loader
-that `expo-task-manager` builds by reflection, so the JavaScript those builds run
+while the app is closed, and ignores it. Release builds on expo-modules-core
+older than 57.0.25 crashed doing so: R8 stripped the headless app loader that
+`expo-task-manager` builds by reflection, so the JavaScript those builds run
 unregisters the task on Android.
 
 **The sweep** catches the rest. It asks the server and clears what the answers
