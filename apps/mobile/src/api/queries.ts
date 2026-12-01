@@ -3520,8 +3520,11 @@ export interface AdminStatsDto {
     builds: { platform: string; version: string; count: number }[]
   }
   money: {
-    /** `gifted` is the part of `pro` nobody pays for: lifetime grants and gifts. */
-    tiers: { total: number; pro: number; gifted: number; free: number }
+    /**
+     * `gifted` and `trial` are the parts of `pro` nobody pays for yet: lifetime
+     * grants and gifts, and free weeks still running. They do not overlap.
+     */
+    tiers: { total: number; pro: number; gifted: number; trial: number; free: number }
     pool: { day: string; paid: number; distributed: number; active: number } | null
     tokensDaily: { day: string; count: number }[]
   }
