@@ -210,6 +210,12 @@ interface ChatRowProps {
   thread: ConversationDto
   /** Undefined while a list from an older API is still naming them. */
   partner: RowPartner | undefined
+  /**
+   * The server has no profile for the partner either: a purged account, not
+   * one still loading. Without it the row drew its loading shape for good,
+   * which read as a broken list rather than a person who is gone.
+   */
+  partnerMissing: boolean
   meId: string | undefined
   /** This row's drawer is the open one. */
   open: boolean
@@ -230,6 +236,7 @@ interface ChatRowProps {
 export const ChatRowV3 = memo(function ChatRowV3({
   thread,
   partner,
+  partnerMissing,
   meId,
   open,
   selected,
@@ -241,7 +248,7 @@ export const ChatRowV3 = memo(function ChatRowV3({
   const styles = useStyles()
   const { v3 } = useTheme()
   const id = thread._id
-  const name = partner?.displayName ?? ''
+  const name = partner?.displayName ?? (partnerMissing ? t('profile.deletedTag') : '')
   const mine = thread.lastMessage.senderId === meId
   const preview = chatRowPreview(thread.lastMessage)
   const call = thread.lastMessage.call
@@ -318,6 +325,10 @@ export const ChatRowV3 = memo(function ChatRowV3({
               slot={ROW_AVATAR}
               frame={partner.frame}
             />
+          ) : partnerMissing ? (
+            <View style={styles.goneFace}>
+              <Feather name="user" size={v3.icon.md} color={v3.colors.muted} />
+            </View>
           ) : (
             <Skeleton width={ROW_AVATAR} height={ROW_AVATAR} radius={ROW_AVATAR / 2} />
           )}
@@ -333,6 +344,10 @@ export const ChatRowV3 = memo(function ChatRowV3({
                     <CountryFlag code={partner.country} size={v3.icon.xs} />
                   ) : null}
                 </View>
+              ) : partnerMissing ? (
+                <Text style={[styles.rowName, styles.goneName]} numberOfLines={1}>
+                  {name}
+                </Text>
               ) : (
                 <View style={styles.grow}>
                   <Skeleton width={132} height={17} />
@@ -543,6 +558,15 @@ const useStyles = makeStyles(({ v3 }) => ({
   nameRow: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: v3.space[6], minWidth: 0 },
   // The button step: Nunito at 17, the drawings' row name.
   rowName: { ...v3.type.button, color: v3.colors.fg, flexShrink: 1 },
+  goneName: { color: v3.colors.muted, flex: 1 },
+  goneFace: {
+    alignItems: 'center',
+    backgroundColor: v3.colors.surface,
+    borderRadius: ROW_AVATAR / 2,
+    height: ROW_AVATAR,
+    justifyContent: 'center',
+    width: ROW_AVATAR,
+  },
   time: { ...v3.type.caption, color: v3.colors.muted },
   rowBottom: { alignItems: 'center', flexDirection: 'row', gap: v3.space[10] },
   preview: { ...v3.type.callout, color: v3.colors.muted, flex: 1 },

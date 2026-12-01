@@ -36,6 +36,7 @@ import { EmptyStateV3 } from '../components/ui/EmptyStateV3'
 import { IconButton } from '../components/ui/IconButton'
 import { Screen } from '../components/ui/Screen'
 import { useConversationPartners } from '../hooks/useConversationPartners'
+import { useProfileCacheStatus } from '../hooks/useProfileCache'
 import { dedupeGrounds } from '../lib/avatarViewport'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { usePushPermissionPrompt } from '../hooks/usePushRegistration'
@@ -153,6 +154,18 @@ function MemberChats() {
   )
   // The list names its own partners; see `useConversationPartners`.
   const partners = useConversationPartners(threads, meId)
+  // Same queries as the fallback inside `useConversationPartners`, so no new
+  // request: this only tells a partner still loading from one who is gone.
+  const partnerStatus = useProfileCacheStatus(
+    threads
+      .filter((thread) => !thread.partner)
+      .map((thread) => thread.participants.find((id) => id !== meId) ?? ''),
+  )
+  // A fresh object every render; keyed by its contents so `renderItem` holds.
+  const goneKey = Object.keys(partnerStatus)
+    .filter((id) => partnerStatus[id] === 'missing')
+    .join(',')
+  const gone = useMemo(() => new Set(goneKey.split(',')), [goneKey])
   /*
    * The partners as drawn: two rows that drew the same face sit on different
    * grounds (`dedupeGrounds`). Rows whose face is unique keep the very object
@@ -285,6 +298,7 @@ function MemberChats() {
         <ChatRowV3
           thread={thread}
           partner={shown.get(partnerId) ?? thread.partner ?? partners[partnerId]}
+          partnerMissing={partnerId !== '' && gone.has(partnerId)}
           meId={meId}
           open={openRow === thread._id}
           selected={isSelected}
@@ -293,7 +307,7 @@ function MemberChats() {
         />
       )
     },
-    [t, twoPane, selected, now, handlers, meId, partners, shown, openRow],
+    [t, twoPane, selected, now, handlers, meId, partners, shown, gone, openRow],
   )
 
   const archived = shelf === 'archived'
