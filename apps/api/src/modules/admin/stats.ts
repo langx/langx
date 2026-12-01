@@ -82,8 +82,11 @@ export interface AdminStats {
     builds: { platform: string; version: string; count: number }[]
   }
   money: {
-    /** `gifted` is the part of `pro` nobody pays for: lifetime grants and gifts. */
-    tiers: { total: number; pro: number; gifted: number; free: number }
+    /**
+     * `gifted` and `trial` are the parts of `pro` nobody pays for yet: lifetime
+     * grants and gifts, and free weeks still running. They do not overlap.
+     */
+    tiers: { total: number; pro: number; gifted: number; trial: number; free: number }
     pool: PoolResult | null
     tokensDaily: DayCount[]
   }
@@ -219,12 +222,22 @@ async function computeAdminStats(db: Db, now: Date): Promise<AdminStats> {
  */
 async function countTiers(db: Db, now: Date): Promise<AdminStats['money']['tiers']> {
   const profiles = db.collection<Profile>(COLLECTIONS.profiles)
-  const [total, pro, gifted] = await Promise.all([
+  const [total, pro, gifted, trial] = await Promise.all([
     profiles.countDocuments(MEMBER_FILTER),
     profiles.countDocuments(onPaidTier(now)),
     profiles.countDocuments({ ...onPaidTier(now), 'entitlement.store': { $in: [...GIFT_STORES] } }),
+    // A trial is Pro on a store's free week: it has not been paid for and may
+    // never be. Gifts are excluded so the two can be subtracted from `pro`
+    // without counting anyone twice. An entitlement with no `periodType`
+    // (written before it was recorded) counts as paid — the only error
+    // available, and one that shrinks as those renew.
+    profiles.countDocuments({
+      ...onPaidTier(now),
+      'entitlement.periodType': 'trial',
+      'entitlement.store': { $nin: [...GIFT_STORES] },
+    }),
   ])
-  return { total, pro, gifted, free: total - pro }
+  return { total, pro, gifted, trial, free: total - pro }
 }
 
 /** Where an entitlement nobody pays for is recorded — see `revenueCatClient`. */

@@ -277,9 +277,9 @@ describe('the operator panel', () => {
 
       // The plan mix adds up, which is the only thing that can be asserted
       // about it without pinning the tier of every fixture in the file.
-      const { total, pro, gifted, free } = stats.money.tiers
+      const { total, pro, gifted, trial, free } = stats.money.tiers
       expect(pro + free).toBe(total)
-      expect(gifted).toBeLessThanOrEqual(pro)
+      expect(gifted + trial).toBeLessThanOrEqual(pro)
 
       // Read from the public module rather than recomputed beside it.
       expect(stats.public.totals.members).toBeGreaterThan(0)
@@ -511,9 +511,12 @@ describe('the operator panel', () => {
         { _id: current.userId },
         {
           $set: {
+            // In a free week: Pro, and not yet paying.
             entitlement: {
               tier: 'pro',
               expiresAt: future,
+              store: 'app_store',
+              periodType: 'trial',
               updatedAt: new Date(Date.now() - 2 * day),
             },
           },
@@ -568,6 +571,7 @@ describe('the operator panel', () => {
       const stats = (await get(admin, '/admin/stats')).json<AdminStats>()
       expect(stats.money.tiers.pro).toBe(pro.items.length)
       expect(stats.money.tiers.gifted).toBe(1)
+      expect(stats.money.tiers.trial).toBe(1)
 
       const first = (await get(admin, '/admin/members?tier=pro&limit=2')).json<Page>()
       expect(first.items.map((row) => row.userId)).toEqual([other.userId, newer.userId])

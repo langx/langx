@@ -282,9 +282,10 @@ export default function AdminHomeScreen() {
           onPress={() => router.push('/(app)/admin/members?tier=pro')}
         />
         <AdminStatV3
-          value={count(money ? money.tiers.pro - money.tiers.gifted : undefined)}
+          value={count(money ? paying(money.tiers) : undefined)}
           label={ADMIN.home.paid}
         />
+        <AdminStatV3 value={count(money?.tiers.trial)} label={ADMIN.home.trial} />
         <AdminStatV3 value={count(money?.tiers.gifted)} label={ADMIN.home.gifted} />
         <AdminStatV3 value={count(money?.tiers.free)} label={ADMIN.home.free} />
         <AdminStatV3 value={count(money?.tiers.total)} label={ADMIN.home.totalMembers} />
@@ -491,11 +492,16 @@ function Funnel({ window }: { window: AdminFunnelWindow }) {
 }
 
 /**
- * What share of the members are paying for Pro — a gift or a lifetime grant is
- * Pro that nobody pays for, so it is taken out.
+ * Pro that somebody is paying for. A gift or a lifetime grant is Pro nobody
+ * pays for, and a free week is Pro nobody has paid for yet, so both come out.
  */
+function paying(tiers: AdminStatsDto['money']['tiers']): number {
+  return tiers.pro - tiers.gifted - tiers.trial
+}
+
+/** What share of the members are paying for Pro — see `paying`. */
 function PaidShare({ tiers }: { tiers: AdminStatsDto['money']['tiers'] }) {
-  const paid = tiers.pro - tiers.gifted
+  const paid = paying(tiers)
   const fraction = tiers.total > 0 ? paid / tiers.total : 0
   const label = ADMIN.home.paidShare(paid, tiers.total)
 

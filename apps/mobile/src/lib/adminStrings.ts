@@ -78,6 +78,7 @@ export const ADMIN = {
     languageCount: 'Languages',
     pro: 'Pro',
     paid: 'Paid',
+    trial: 'Trial',
     gifted: 'Gifted',
     free: 'Free',
     totalMembers: 'Total',
