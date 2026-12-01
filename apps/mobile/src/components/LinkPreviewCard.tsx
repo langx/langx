@@ -1,7 +1,6 @@
 import { Image } from 'expo-image'
 import { Pressable, Text, View } from 'react-native'
 import { useLinkPreview } from '../api/queries'
-import { useV3Home } from '../hooks/useV3Home'
 import { openExternal } from '../lib/openExternal'
 import { makeStyles } from '../lib/theme'
 
@@ -23,9 +22,7 @@ interface LinkPreviewCardProps {
  * scrolling past this tells no stranger's server who is reading.
  */
 export function LinkPreviewCard({ url, onLongPress }: LinkPreviewCardProps) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const styles = useV3Home() ? redesigned : current
+  const styles = useStylesV3()
   const { data: preview } = useLinkPreview(url)
   if (!preview) return null
 
@@ -65,34 +62,9 @@ export function LinkPreviewCard({ url, onLongPress }: LinkPreviewCardProps) {
   )
 }
 
-const useStyles = makeStyles(({ colors, font }) => ({
-  /**
-   * A fixed width, capped by the bubble: a message that is only a short
-   * address would otherwise shrink the card to the address, and a card the
-   * width of "x.com" has no room for a title. 260 is what a 78% bubble leaves
-   * inside its padding on the narrowest phone we draw for.
-   */
-  card: {
-    backgroundColor: colors.bg,
-    borderRadius: 12,
-    marginTop: 10,
-    maxWidth: '100%',
-    overflow: 'hidden',
-    width: 260,
-  },
-  pressed: { opacity: 0.85 },
-  // Open Graph's own 1.91:1, so the usual share image is not cropped.
-  image: { aspectRatio: 1.91, backgroundColor: colors.fill, width: '100%' },
-  body: { gap: 2, paddingHorizontal: 12, paddingVertical: 10 },
-  site: { ...font.caption, color: colors.textMuted },
-  title: { ...font.label, color: colors.text, fontSize: 14, lineHeight: 19 },
-  description: { ...font.caption, color: colors.textMuted, lineHeight: 17 },
-}))
-
 /**
- * v3's look for the same card, behind `flags.v3Home` with the bubbles it sits
- * in. No board draws it: the ground inside the bubble's fill, as the current
- * look has it, with v3's type and the icon square's corner — the bubble's own
+ * The card's look. No board draws it: the ground inside the bubble's fill,
+ * with v3's type and the icon square's corner — the bubble's own
  * corner less its padding.
  */
 const useStylesV3 = makeStyles(({ v3 }) => ({

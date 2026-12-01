@@ -38,19 +38,14 @@ export function MessageMeta({
   message,
   mine,
   pending = false,
-  v3 = false,
 }: {
   message: MessageDto
   mine: boolean
   /** The row is an optimistic stand-in; see `lib/outgoingMessages`. */
   pending?: boolean
-  /** The v3 thread's look, as `MessageBubble`'s own `v3`. */
-  v3?: boolean
 }) {
   const { colors } = useTheme()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const styles = v3 ? redesigned : current
+  const styles = useStylesV3()
   const t = useT()
   const { locale } = useLocale()
   const state = pending ? 'sending' : deliveryStateOf(message)
@@ -69,13 +64,6 @@ export function MessageMeta({
     </View>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing }) => ({
-  // The column the bubble sits in puts this on the bubble's side and spaces it.
-  row: { alignItems: 'center', flexDirection: 'row', gap: spacing.xs },
-  // Already faint by colour; a second dampening via opacity would bury it.
-  time: { ...font.caption, color: colors.textFaint, fontSize: 11 },
-}))
 
 /**
  * The same line in the v3 thread: v3's caption in its grey. The current

@@ -35,10 +35,9 @@ const SECTION_LOOK: Record<SettingsSectionId, { icon: Glyph; hue?: PartnerHue }>
 }
 
 /**
- * Settings under `flags.v3Home`, from `V-Settings`. Today's landing page in
- * the redesign's blocks: the search, the scanner on native, the categories,
- * the operator row for an admin, Sign out, and the build line support asks
- * for. Same search, same routes, same sign-out.
+ * Settings, from `V-Settings`: the search, the scanner on native, the
+ * categories, the operator row for an admin, Sign out, and the build line
+ * support asks for.
  */
 export function SettingsScreenV3() {
   useScreenInteractive()

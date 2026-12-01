@@ -26,8 +26,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 import { partnerHueFor } from '../../lib/theme/partnerHue'
 
 /**
- * Your languages in the redesign's look (`V-Languages`), behind
- * `flags.v3Home`. Every edit, the confirmation before a removal, the cap
+ * Your languages in the redesign's look (`V-Languages`),. Every edit, the confirmation before a removal, the cap
  * check before the picker opens and the drag that reorders the learning list
  * are `languages/index.tsx`'s — the drag is the same `LearningList`, drawn
  * on the grey block. Only the drawing differs.

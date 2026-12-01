@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Modal, Platform, Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { dismissValue, resolveAlert, subscribeToAlerts } from '../lib/alert'
 import {
   NO_ALERT,
@@ -35,11 +34,8 @@ import { Button } from './ui/Button'
  */
 export function AlertHost() {
   const reduce = useReduceMotion()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
-  const { colors, v3 } = useTheme()
+  const styles = useStylesV3()
+  const { v3 } = useTheme()
   const insets = useSafeAreaInsets()
 
   const [presentation, setPresentation] = useState<AlertPresentation>(NO_ALERT)
@@ -87,7 +83,7 @@ export function AlertHost() {
         styles.row,
         // The last row's rule would double the button's border under it. In
         // v3's block the rule goes between rows instead, over all but the first.
-        (v3Look ? index > 0 : index < rows.length - 1) && styles.rowDivided,
+        index > 0 && styles.rowDivided,
         pressed && styles.rowPressed,
       ]}
     >
@@ -97,22 +93,12 @@ export function AlertHost() {
         draws its icons.
       */}
       {button.icon ? (
-        <Feather
-          name={button.icon as never}
-          size={v3Look ? v3.icon.md : 20}
-          color={v3Look ? v3.colors.muted : colors.textMuted}
-        />
+        <Feather name={button.icon as never} size={v3.icon.md} color={v3.colors.muted} />
       ) : null}
       <Text style={[styles.rowLabel, button.style === 'destructive' && styles.destructive]}>
         {button.label}
       </Text>
-      {button.locked ? (
-        <Feather
-          name="lock"
-          size={v3Look ? v3.icon.xs : 16}
-          color={v3Look ? v3.colors.muted : colors.textFaint}
-        />
-      ) : null}
+      {button.locked ? <Feather name="lock" size={v3.icon.xs} color={v3.colors.muted} /> : null}
     </Pressable>
   ))
 
@@ -133,7 +119,7 @@ export function AlertHost() {
         <Pressable
           style={[
             wide ? styles.card : styles.sheet,
-            wide ? null : { paddingBottom: insets.bottom + (v3Look ? v3.space[16] : 24) },
+            wide ? null : { paddingBottom: insets.bottom + v3.space[16] },
           ]}
           onPress={() => {}}
         >
@@ -141,19 +127,13 @@ export function AlertHost() {
           <Text style={styles.title}>{request.title}</Text>
           {request.message ? <Text style={styles.message}>{request.message}</Text> : null}
           {/*
-            v3 sets the choices in one grey block, the way its report reasons
-            and its blocked list group their rows; today's look draws them loose.
+            The choices sit in one grey block, the way the report reasons and
+            the blocked list group their rows.
           */}
-          {v3Look ? (
-            rows.length > 0 ? (
-              <View style={redesigned.group}>{choices}</View>
-            ) : null
-          ) : (
-            choices
-          )}
+          {rows.length > 0 ? <View style={styles.group}>{choices}</View> : null}
           {foot ? (
             <Button
-              variant={v3Look ? 'secondary' : 'neutral'}
+              variant="secondary"
               label={foot.label}
               onPress={() => resolveAlert(request.id, foot.value)}
               style={styles.foot}
@@ -165,63 +145,13 @@ export function AlertHost() {
   )
 }
 
-const useStyles = makeStyles(({ colors, font, spacing, radius, cardShadow }) => ({
-  backdrop: { backgroundColor: colors.scrim, flex: 1 },
-  backdropBottom: { justifyContent: 'flex-end' },
-  backdropCentred: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  sheet: {
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xxl,
-    borderTopRightRadius: radius.xxl,
-    paddingHorizontal: spacing.xl,
-    paddingTop: 10,
-    // A sheet floats over the page, so it keeps the one shadow the flat design
-    // allows; deeper than a card's because it has a whole screen behind it.
-    ...cardShadow,
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 38,
-  },
-  // A true floating surface, so it keeps elevation where the cards lost
-  // theirs: shadow instead of an outline, at the sheet radius.
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    maxWidth: 420,
-    padding: spacing.xl,
-    width: '100%',
-    ...cardShadow,
-  },
-  handle: {
-    alignSelf: 'center',
-    backgroundColor: colors.border,
-    borderRadius: radius.pill,
-    height: 4,
-    marginBottom: 18,
-    width: 38,
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 20, marginBottom: 6 },
-  message: { ...font.body, color: colors.textMuted, lineHeight: 22, marginBottom: spacing.sm },
-  // A column of rows, not a row of buttons: these labels are sentences
-  // ("Inappropriate content"), and three of them side by side wrap into
-  // unreadable stacks on a phone.
-  // A flex row whether or not it carries a glyph, so a plain question and a
-  // menu keep the same rhythm — and so a lock can sit at the far end.
-  row: { alignItems: 'center', flexDirection: 'row', gap: 14, paddingVertical: 17 },
-  rowDivided: { borderBottomColor: colors.border, borderBottomWidth: 1 },
-  rowPressed: { opacity: 0.6 },
-  rowLabel: { color: colors.text, flex: 1, fontSize: 17, fontWeight: '600' },
-  destructive: { color: colors.danger },
-  foot: { marginTop: 18 },
-}))
-
 /**
- * v3's look for the same dialog, behind `flags.v3Home`. Flat: the scrim is
+ * v3's look for the same dialog. Flat: the scrim is
  * the one depth, so neither the sheet nor the web card keeps a shadow. The
  * question in the headline face, the choices as rows of one grey block — the
  * report screen's reasons and the blocked list are drawn the same way — and
  * Cancel as the outlined pill under them. What is queued, what each choice
- * resolves to and what closes the dialog are the host's own, in both looks.
+ * resolves to and what closes the dialog are the host's own.
  */
 const useStylesV3 = makeStyles(({ v3 }) => ({
   backdrop: { ...v3.elevation.overlay, flex: 1 },

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Modal, Text, View } from 'react-native'
-import { useV3Home } from '../hooks/useV3Home'
 import { subscribeToSignInProgress, type SignInStage } from '../lib/signInProgress'
 import { makeStyles, useTheme } from '../lib/theme'
 import { useT } from '../i18n'
@@ -19,11 +18,8 @@ import { useT } from '../i18n'
  * host there would be a fourth thing to reason about on every launch.
  */
 export function SignInProgressHost() {
-  const v3Look = useV3Home()
-  const currentStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const styles = v3Look ? v3Styles : currentStyles
-  const { colors, v3 } = useTheme()
+  const styles = useStylesV3()
+  const { v3 } = useTheme()
   const t = useT()
   const [stage, setStage] = useState<SignInStage>('idle')
 
@@ -33,7 +29,7 @@ export function SignInProgressHost() {
     <Modal visible={stage !== 'idle'} transparent animationType="fade">
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <ActivityIndicator color={v3Look ? v3.colors.blue : colors.accent} size="large" />
+          <ActivityIndicator color={v3.colors.blue} size="large" />
           <Text style={styles.title}>
             {t(stage === 'restoring' ? 'welcomeBack.restoringTitle' : 'auth.signingIn')}
           </Text>
@@ -50,28 +46,6 @@ export function SignInProgressHost() {
     </Modal>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  backdrop: {
-    alignItems: 'center',
-    backgroundColor: colors.scrim,
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  card: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    gap: spacing.md,
-    maxWidth: 320,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-    width: '100%',
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 17, textAlign: 'center' },
-  body: { ...font.body, color: colors.textMuted, lineHeight: 21, textAlign: 'center' },
-}))
 
 /*
  * No board draws this card. It is the v3 dialog: the one scrim, the ground

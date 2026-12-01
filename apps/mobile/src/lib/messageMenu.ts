@@ -29,7 +29,7 @@ export interface MessageMenuRequest {
   /**
    * The fill of the partner's bubble in the v3 look — their hue — so the
    * lifted copy is drawn in it rather than in grey. Absent for your own
-   * bubbles, in the current look, and while the partner is not yet known.
+   * bubbles, and while the partner is not yet known.
    */
   tint?: string
   /**

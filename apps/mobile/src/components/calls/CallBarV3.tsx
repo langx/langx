@@ -6,7 +6,7 @@ import { setCallMinimized } from '../../lib/calls/session'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
- * The call, put away, in v3's look — behind `flags.v3Home`, drawn by
+ * The call, put away, in v3's look —, drawn by
  * `CallBar` in its place. The same strip, in the same place in the layout,
  * doing the same thing when pressed; taller (52, against the current 36) so
  * it is a target a thumb finds without looking, and still green in both

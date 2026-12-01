@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, Text, View } from 'react-native'
 import { useSetLike } from '../api/queries'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useLocale, useT } from '../i18n'
 import { compactCount } from '../lib/format'
 import { impact } from '../lib/haptics'
@@ -78,7 +77,6 @@ export function LikeButton({
   const t = useT()
   const { locale } = useLocale()
   const setLike = useSetLike()
-  const v3Look = useV3Home()
   const reduceMotion = useReduceMotion()
   const small = size === 'small'
 
@@ -159,7 +157,7 @@ export function LikeButton({
     if (step.send !== null) send(step.send)
     // v3 only, so the current look stays as it was. A deliberate tap whose
     // server commit has not happened yet.
-    if (step.intent.desired && v3Look) {
+    if (step.intent.desired) {
       void impact('light')
       if (!reduceMotion) pop()
     }

@@ -41,7 +41,7 @@ const LOOK: Record<LocationGuideStatus, { hue: PartnerHue; icon: Glyph }> = {
 
 /**
  * The location permission guide in the redesign's look (`V-SetLocation`),
- * behind `flags.v3Home`. The states, the re-read on every foreground, the
+ *. The states, the re-read on every foreground, the
  * steps and which button each state gets are `settings/location.tsx`'s.
  */
 export function LocationGuideScreenV3() {

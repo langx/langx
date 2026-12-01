@@ -21,7 +21,7 @@ import {
 } from './AuthKitV3'
 
 /**
- * Sign-up in the redesign's look (`V-SignUp`), behind `flags.v3Home`.
+ * Sign-up in the redesign's look (`V-SignUp`).
  * `app/(auth)/sign-up.tsx` keeps the request, the guest sign-out, the invite,
  * the captcha and the consent state, and hands them here.
  *

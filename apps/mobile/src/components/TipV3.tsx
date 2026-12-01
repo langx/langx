@@ -9,14 +9,12 @@ interface TipV3Props {
 }
 
 /**
- * `Tip`'s look under `flags.v3Home`: the Chats coach card's block — grey
- * surface, the mint disc, the sentence in callout, a 44/48 ✕ — without its
- * action pill, because a tip has nothing to open. One look for every hint on
- * every v3 screen, rather than the accent wash of today's tabs sitting next
- * to the coach card on Chats.
+ * `Tip`'s look: the Chats coach card's block — grey surface, the mint disc,
+ * the sentence in callout, a 44/48 ✕ — without its action pill, because a tip
+ * has nothing to open. One look for every hint on every screen.
  *
  * Only the drawing. Which tip, the cursor, dismissal and analytics stay in
- * `Tip`, so both looks share them.
+ * `Tip`.
  */
 export function TipV3({ body, spaced, onDismiss }: TipV3Props) {
   const styles = useStyles()

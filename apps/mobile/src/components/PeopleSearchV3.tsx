@@ -10,13 +10,12 @@ import { ICON_BUTTON_TARGET } from './ui/IconButton'
 import { PressableScale } from './ui/PressableScale'
 
 /**
- * The open half of `PeopleSearch` in the redesign's look, behind
- * `flags.v3Home`. V-People draws only the closed glyph and says the field
+ * The open half of `PeopleSearch` in the redesign's look,. V-People draws only the closed glyph and says the field
  * opens "in place of the header", so the field is the search pill the v3
  * Settings and language-pick screens already draw — a grey 52pt pill, the
  * glyph at its start, one cross at its end — and the results are the grey
  * block of people rows V-Likes and V-Follows draw (`PersonRowV3`), with the
- * official mark the current look shows beside a name.
+ * official mark beside a name.
  *
  * Drawing only. What was typed, the request, when "none" may be said and
  * where a tap goes all stay in `PeopleSearch.tsx`, so the two looks cannot
@@ -132,8 +131,8 @@ export function PeopleSearchResultsV3({
 }
 
 const useStyles = makeStyles(({ v3 }) => ({
-  // `flex: 1` for the reason the current look's field gives: it takes the
-  // title row it replaces, or the row overflows and pushes the title out.
+  // `flex: 1`: it takes the title row it replaces, or the row overflows and
+  // pushes the title out.
   field: {
     alignItems: 'center',
     backgroundColor: v3.colors.surface,

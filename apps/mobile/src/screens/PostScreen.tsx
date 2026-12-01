@@ -57,11 +57,9 @@ import { PostRepliesSkeleton, PostThreadSkeleton } from '../components/skeletons
 import { usePostFromFeed } from '../hooks/usePostFromFeed'
 import { Avatar } from '../components/ui/Avatar'
 import { Button } from '../components/ui/Button'
-import { FormField } from '../components/ui/FormField'
 import { LikeButton } from '../components/LikeButton'
 import { attachmentsOf } from '@langx/shared'
 import { Screen } from '../components/ui/Screen'
-import { ScreenHeader } from '../components/ui/ScreenHeader'
 import { TokenText } from '../components/ui/TokenIcon'
 import { useKeyboardClearance } from '../hooks/useKeyboardClearance'
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
@@ -79,7 +77,7 @@ import { errorCodeOf } from '../lib/errors'
 import { showToast } from '../lib/toast'
 import { shareLink } from '../lib/share'
 import { postShareText } from '../lib/shareText'
-import { makeStyles, useTheme } from '../lib/theme'
+import { useTheme } from '../lib/theme'
 import { tokenSlot } from '../lib/tokenAmount'
 import { useDisplayNames, useLocale, useT } from '../i18n'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
@@ -87,16 +85,13 @@ import { advanceUpload, percentOf, UPLOAD_START, type UploadProgress } from '../
 import { useScreenInteractive } from '../hooks/useScreenInteractive'
 import { useReviewPrompt } from '../hooks/useReviewPrompt'
 import { IconButton } from '../components/ui/IconButton'
-import { useV3Home } from '../hooks/useV3Home'
 import { FieldV3 } from '../components/onboarding/WizardV3'
 import { SettingsHeaderV3 } from '../components/settings/v3/SettingsKitV3'
 import { usePostStylesV3 } from './PostScreenV3.styles'
 
 /** The folded diff line — same drawing as the feed's top-correction panel. */
 function CorrectedLine({ original, corrected }: { original: string; corrected: string }) {
-  const legacyStyles = useStyles()
-  const v3Styles = usePostStylesV3()
-  const styles = useV3Home() ? v3Styles : legacyStyles
+  const styles = usePostStylesV3()
   const runs = useMemo(() => foldCorrection(original, corrected), [original, corrected])
   return (
     <Text style={styles.corrected}>
@@ -169,7 +164,7 @@ function topOf(items: readonly (PostCorrection | PronunciationAnswer)[]): string
   )?.id
 }
 
-type PostStyles = ReturnType<typeof useStyles> | ReturnType<typeof usePostStylesV3>
+type PostStyles = ReturnType<typeof usePostStylesV3>
 
 /**
  * The list's rows while the thread under a post drawn from the feed is still
@@ -356,25 +351,18 @@ export function PostScreen({
   focusCommentId,
 }: PostScreenProps) {
   useScreenInteractive(!embedded)
-  const v3Look = useV3Home()
-  // The redesign's sheet under `flags.v3Home` — same names, same screen; see
-  // `PostScreenV3.styles.ts` for why it is not a second one.
-  const legacyStyles = useStyles()
-  const v3Styles = usePostStylesV3()
-  const styles = v3Look ? v3Styles : legacyStyles
+  const styles = usePostStylesV3()
   const theme = useTheme()
   // The few glyphs drawn in a colour of their own, from the same palette.
-  const colors = v3Look
-    ? {
-        text: theme.v3.colors.fg,
-        textFaint: theme.v3.colors.muted,
-        textMuted: theme.v3.colors.muted,
-        accent: theme.v3.colors.echoText,
-        success: theme.v3.colors.correction,
-      }
-    : theme.colors
+  const colors = {
+    text: theme.v3.colors.fg,
+    textFaint: theme.v3.colors.muted,
+    textMuted: theme.v3.colors.muted,
+    accent: theme.v3.colors.echoText,
+    success: theme.v3.colors.correction,
+  }
   // The two text fields, in the look's own face; the props are the same.
-  const Field = v3Look ? FieldV3 : FormField
+  const Field = FieldV3
   const t = useT()
   const names = useDisplayNames()
   const { locale } = useLocale()
@@ -1029,48 +1017,28 @@ export function PostScreen({
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
-  const more =
-    post && v3Look ? (
-      <IconButton
-        icon="more-horizontal"
-        iconSize={22}
-        look="surface"
-        accessibilityLabel={mine ? t('feed.deletePost') : t('share.action')}
-        hitSlop={12}
-        onPress={() => void openMore()}
-      />
-    ) : post ? (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={mine ? t('feed.deletePost') : t('share.action')}
-        hitSlop={12}
-        onPress={() => void openMore()}
-        style={({ pressed }) => [styles.more, pressed && styles.pressed]}
-      >
-        <Feather name="more-horizontal" size={22} color={colors.text} />
-      </Pressable>
-    ) : null
+  const more = post ? (
+    <IconButton
+      icon="more-horizontal"
+      iconSize={22}
+      look="surface"
+      accessibilityLabel={mine ? t('feed.deletePost') : t('share.action')}
+      hitSlop={12}
+      onPress={() => void openMore()}
+    />
+  ) : null
 
   return (
-    <Screen fluid {...(v3Look ? { ground: theme.v3.colors.bg } : {})}>
+    <Screen fluid ground={theme.v3.colors.bg}>
       <Animated.View
         ref={keyboard.frameRef}
         style={[styles.avoid, { paddingBottom: keyboard.pad }]}
       >
-        {v3Look ? (
-          // The v3 page header: back and ··· on one row, the big title under.
-          <SettingsHeaderV3
-            title={t('feed.post')}
-            onBack={embedded ? undefined : () => goBackTo('/(app)/(tabs)/feed', from)}
-            trailing={more}
-          />
-        ) : (
-          <ScreenHeader
-            title={t('feed.post')}
-            {...(embedded ? {} : { onBack: () => goBackTo('/(app)/(tabs)/feed', from) })}
-            trailing={more}
-          />
-        )}
+        <SettingsHeaderV3
+          title={t('feed.post')}
+          onBack={embedded ? undefined : () => goBackTo('/(app)/(tabs)/feed', from)}
+          trailing={more}
+        />
 
         {query.isError && !post ? (
           /*
@@ -1313,20 +1281,13 @@ export function PostScreen({
                             onPress={submitCorrection}
                           />
                           {/* What a correction pays, from `TOKEN_RULES` rather than the copy. */}
-                          {v3Look ? (
-                            // The redesign's "+10 ✦", said as "+10 tokens".
-                            <TokenText
-                              text={tokenSlot(t, TOKEN_RULES.award.correction, locale, '+')}
-                              label={t('feed.correctionReward', {
-                                count: TOKEN_RULES.award.correction,
-                              })}
-                              style={styles.reward}
-                            />
-                          ) : (
-                            <Text style={styles.reward}>
-                              {t('feed.correctionReward', { count: TOKEN_RULES.award.correction })}
-                            </Text>
-                          )}
+                          <TokenText
+                            text={tokenSlot(t, TOKEN_RULES.award.correction, locale, '+')}
+                            label={t('feed.correctionReward', {
+                              count: TOKEN_RULES.award.correction,
+                            })}
+                            style={styles.reward}
+                          />
                         </View>
                       )
                     ) : null}
@@ -1507,122 +1468,3 @@ export function PostScreen({
 
 /** The list's bottom padding, named because the comment focus measures from it. */
 const LIST_BOTTOM_PADDING = 24
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  avoid: { flex: 1 },
-  list: { paddingBottom: LIST_BOTTOM_PADDING },
-  footer: { paddingVertical: spacing.lg },
-  // 36 square: the glyph's own hit box, before `hitSlop` widens it.
-  more: { alignItems: 'center', height: 36, justifyContent: 'center', width: 36 },
-  who: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingBottom: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  whoText: { flex: 1, minWidth: 0 },
-  name: { ...font.heading, color: colors.text, fontSize: 15 },
-  // The post's own Top badge; `topPill` below is the TOP tag on a correction row.
-  topPost: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.pill,
-    color: colors.bg,
-    fontSize: 12,
-    fontWeight: '700',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  meta: { color: colors.textFaint, fontSize: 13, fontWeight: '400' },
-  body: { color: colors.text, fontSize: 22, lineHeight: 32, paddingBottom: 18 },
-  media: { paddingBottom: 18 },
-  actions: {
-    alignItems: 'center',
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    gap: 20,
-    paddingBottom: 20,
-  },
-  // Nothing here: the v3 sheet draws "Liked by" as a pill.
-  likedBy: {},
-  actionMuted: { color: colors.textMuted, fontSize: 14, fontWeight: '600' },
-  actionEnd: { marginStart: 'auto' },
-  echoRow: { alignItems: 'center', flexDirection: 'row', gap: 6, paddingVertical: 10 },
-  sectionTitle: {
-    ...font.heading,
-    color: colors.text,
-    fontSize: 18,
-    paddingBottom: 6,
-    paddingTop: 22,
-  },
-  empty: { color: colors.textMuted, fontSize: 15, lineHeight: 23, paddingVertical: 20 },
-  reply: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    gap: 10,
-    paddingVertical: spacing.lg,
-  },
-  replyWho: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  replyName: { ...font.heading, color: colors.text, flex: 1, fontSize: 14 },
-  topPill: {
-    backgroundColor: colors.successBg,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  topPillLabel: { color: colors.success, fontSize: 11, fontWeight: '700' },
-  // The correction's card: the same green box the feed's top correction sits in.
-  card: {
-    backgroundColor: colors.successBg,
-    borderRadius: radius.lg,
-    gap: 6,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
-  },
-  corrected: { color: colors.text, fontSize: 16, fontWeight: '600', lineHeight: 23 },
-  removed: { color: colors.textMuted, fontWeight: '400', textDecorationLine: 'line-through' },
-  added: { color: colors.success, fontWeight: '800' },
-  note: { color: colors.textMuted, fontSize: 14, fontWeight: '400', lineHeight: 20 },
-  takes: { gap: 10, paddingVertical: spacing.sm },
-  takeLabel: { color: colors.textFaint, fontSize: 12, fontWeight: '600' },
-  likeRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.md },
-  deleteAction: { color: colors.danger, fontSize: 13, fontWeight: '600' },
-  // The same row as Delete, in the accent instead of the danger colour: this
-  // one adds something.
-  keepAction: { color: colors.accent, fontSize: 13, fontWeight: '600' },
-  // Said rather than offered: the recording is already there, and a disabled
-  // button would leave the reader working out why it is greyed.
-  keptLabel: { color: colors.textFaint, fontSize: 13, fontWeight: '600' },
-  done: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, paddingVertical: 20 },
-  doneLabel: { color: colors.success, fontSize: 14, fontWeight: '600' },
-  compose: { gap: spacing.md, paddingTop: 22 },
-  composeHead: { alignItems: 'baseline', flexDirection: 'row', justifyContent: 'space-between' },
-  composeTitle: { ...font.heading, color: colors.text, fontSize: 18 },
-  accentAction: { color: colors.accent, fontSize: 14, fontWeight: '600' },
-  reward: { color: colors.textFaint, fontSize: 13, textAlign: 'center' },
-  comment: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    gap: 6,
-    paddingVertical: spacing.md,
-  },
-  time: { color: colors.textFaint, fontSize: 12, fontWeight: '400', marginStart: 'auto' },
-  commentBody: { color: colors.text, fontSize: 15, fontWeight: '400', lineHeight: 22 },
-  showMore: { color: colors.accent, fontSize: 14, fontWeight: '600', paddingVertical: spacing.md },
-  commentCompose: { gap: spacing.md, paddingTop: spacing.lg },
-  replyStrip: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.md,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  replyStripLabel: { color: colors.textMuted, flex: 1, fontSize: 13, fontWeight: '600' },
-  composeActions: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
-  grow: { flex: 1, width: 'auto' },
-  footerBar: { paddingBottom: spacing.sm, paddingTop: spacing.sm },
-  pressed: { opacity: 0.6 },
-}))

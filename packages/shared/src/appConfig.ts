@@ -85,18 +85,6 @@ export const appConfigSchema = z.object({
      */
     copilotEnabled: z.boolean(),
     /**
-     * The redesign's Home tab and the bar that leads with it — Home · Chats ·
-     * Echo · People · Me — instead of today's five. Starts off, like
-     * `captchaRequired`, because it is a rollout stage rather than a kill
-     * switch: merging the code changes nothing until an operator turns it on.
-     *
-     * Read by the client once per launch (`useV3Home`), so turning it on or
-     * off reaches a running app at its next cold start rather than
-     * rearranging the bar under somebody's thumb. A build older than the flag
-     * never reads it and keeps today's tabs whatever it says.
-     */
-    v3Home: z.boolean(),
-    /**
      * The streak repair push, "Pick your streak back up". Starts off, like
      * `captchaRequired`, and for a different reason: it reaches people the
      * old repair push never did — anyone with the streak push on, whatever
@@ -255,7 +243,6 @@ export const DEFAULT_APP_CONFIG: Omit<AppConfig, 'updatedAt'> = {
     callsEnabled: true,
     captchaRequired: false,
     copilotEnabled: false,
-    v3Home: false,
     streakRepairPush: false,
     discoveryReplyFirst: false,
     echoFromCorrections: false,
@@ -297,6 +284,15 @@ export type AuthProviders = z.infer<typeof authProvidersSchema>
 
 /** What `GET /app-config` returns: the config plus what it means for *this* caller. */
 export const appConfigResponseSchema = appConfigSchema.extend({
+  flags: appConfigSchema.shape.flags.extend({
+    /**
+     * Always true, and no longer a switch. The redesign is the only look the
+     * app has; builds from before that read this once per launch and draw
+     * the old tabs and screens when it is missing or false, so the API keeps
+     * saying yes until `minVersion` has moved past them.
+     */
+    v3Home: z.literal(true),
+  }),
   /** True when the calling client is older than its platform's minimum. */
   updateRequired: z.boolean(),
   /**

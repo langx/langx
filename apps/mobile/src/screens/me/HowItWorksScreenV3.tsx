@@ -39,8 +39,7 @@ const HUES: Partial<Record<string, PartnerHue | 'echo'>> = {
 }
 
 /**
- * How LangX works in the redesign's look (`V-HowItWorks`), behind
- * `flags.v3Home`. The thirteen topics and every word in them are
+ * How LangX works in the redesign's look (`V-HowItWorks`),. The thirteen topics and every word in them are
  * `components/howItWorks/topics.ts`, the list today's page reads too; each
  * row now carries its topic's first sentence under the title, and each sheet
  * is v3's: a grabber, the big title, the app's own UI as the picture, and

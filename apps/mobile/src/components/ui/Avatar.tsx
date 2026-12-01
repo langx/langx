@@ -1,11 +1,9 @@
 import { Image } from 'expo-image'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PixelRatio, Text, View } from 'react-native'
-import { useV3Home } from '../../hooks/useV3Home'
 import { API_URL } from '../../lib/apiUrl'
 import { avatarFadeMs, markAvatarShown } from '../../lib/avatarFade'
 import { avatarSource, drawnFaceRetryIn } from '../../lib/defaultAvatar'
-import { v3HomeLatched } from '../../lib/v3Home'
 import { artForTone } from '../../lib/frameArt/palettes'
 // `layout` stays a direct import: it is scheme-independent, and a default
 // parameter value is evaluated before any hook could have run.
@@ -25,7 +23,7 @@ interface AvatarProps {
    * Names the drawn face (`defaultAvatarRev` on the DTOs), so the v3 picture
    * is cached for good and a list can keep two equal faces apart — see
    * `dedupeGrounds`. Without it the server looks the face up from `seed`.
-   * Ignored with the flag off and whenever there is a photo.
+   * Ignored whenever there is a photo.
    */
   defaultAvatarRev?: string | undefined
   /** Caps the drawn face's pixels; see `avatarSource`. For grids of many faces. */
@@ -40,8 +38,7 @@ interface AvatarProps {
   frame?: string | undefined
   /**
    * Aurora Glass's light sweep (`FrameSweep`), passed only where you look at
-   * your own profile (the Me hero, and the profile screen as yourself). Ignored by every other frame, at the small cuts
-   * and with the flag off.
+   * your own profile (the Me hero, and the profile screen as yourself). Ignored by every other frame, and at the small cuts.
    */
   sweep?: FrameSweepComponent | undefined
   /**
@@ -121,23 +118,11 @@ export function Avatar({
   useEffect(() => () => clearTimeout(retry.current), [])
   const dimension = { borderRadius: size / 2, height: size, width: size }
   const fill = avatarFill(colors, name)
-
-  /*
-   * The uploaded photo wins. Below it the generated face, and only if both are
-   * missing — or the image never arrived, which is what `failed` records — the
-   * initials.
-   *
-   * Under `flags.v3Home` the face is v3's drawn portrait, a PNG sized for this
-   * screen. The flag is read from the launch latch, not `useV3Home`: a hook
-   * here would be a config subscription per face in every list.
-   */
-  const v3Look = v3HomeLatched()
   const source = avatarSource({
     url,
     seed,
     size,
     rev: defaultAvatarRev,
-    v3: v3Look,
     pixelRatio: PixelRatio.get(),
     apiBase: API_URL,
     maxPixels,
@@ -149,7 +134,7 @@ export function Avatar({
    * in flight. A dissolve moves nothing, which is why it stays under reduce
    * motion too, and why a list of faces need not subscribe to that setting.
    */
-  const fadeMs = useMemo(() => (source && v3Look ? avatarFadeMs(source) : 0), [source, v3Look])
+  const fadeMs = useMemo(() => (source ? avatarFadeMs(source) : 0), [source])
 
   const inner = (
     // Sized rather than left to stretch: the online dot is positioned
@@ -164,7 +149,7 @@ export function Avatar({
           transition={fadeMs}
           key={attempt}
           {...(blurRadius ? { blurRadius } : {})}
-          {...(v3Look ? { onLoad: () => markAvatarShown(source) } : {})}
+          onLoad={() => markAvatarShown(source)}
           onError={() => {
             const wait = drawnFaceRetryIn(source, attempt)
             if (wait === null) {
@@ -202,12 +187,8 @@ export function Avatar({
 }
 
 /**
- * The face inside its frame: art from the master sheet under `flags.v3Home`,
- * today's ring otherwise — and the ring, too, for a tone this build has no art
- * for, which `frameColor` then draws in ink.
- *
- * Its own component so that only a framed avatar reads the flag. Most avatars
- * wear nothing, and a list of them should not each subscribe to the config.
+ * The face inside its frame: art from the master sheet, or a ring for a tone
+ * this build has no art for, which `frameColor` then draws in ink.
  */
 function Framed({
   frame,
@@ -223,8 +204,7 @@ function Framed({
   children: ReactNode
 }) {
   const { scheme } = useTheme()
-  const v3Home = useV3Home()
-  const art = v3Home ? artForTone(frame) : undefined
+  const art = artForTone(frame)
 
   if (art) {
     const box = frameArtBox(size)

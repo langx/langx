@@ -10,8 +10,7 @@ const STAGE = '#000000'
 const SCRIM = 'rgba(12, 13, 16, 0.62)'
 
 /**
- * The pill at the foot of an open view-once photo (`V-ViewOnce`), behind
- * `flags.v3Home`: what this is, and how to leave it.
+ * The pill at the foot of an open view-once photo (`V-ViewOnce`),: what this is, and how to leave it.
  *
  * Only a drawing. It is not a screen of its own because everything the
  * view-once screen does — spending the open once, blocking a screenshot,

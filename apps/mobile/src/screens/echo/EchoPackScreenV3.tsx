@@ -21,7 +21,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 import { showToast } from '../../lib/toast'
 
 /**
- * One pack, in the redesign's look (`V-EchoPack`), behind `flags.v3Home`.
+ * One pack, in the redesign's look (`V-EchoPack`).
  *
  * `echo/pack/[id].tsx`'s page: how far in, the two numbers, one button that
  * takes the next session's worth of cards and opens a review in the pack's

@@ -3,7 +3,6 @@ import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMe } from '../api/queries'
 import { useIsOnline } from '../hooks/useIsOnline'
-import { useV3Home } from '../hooks/useV3Home'
 import { makeStyles, spacing, useTheme } from '../lib/theme'
 import { useT } from '../i18n'
 
@@ -21,11 +20,8 @@ import { useT } from '../i18n'
  * this is not a decision anybody is being asked to make.
  */
 export function OfflineBanner() {
-  const v3Look = useV3Home()
-  const currentStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const styles = v3Look ? v3Styles : currentStyles
-  const { colors, v3 } = useTheme()
+  const styles = useStylesV3()
+  const { v3 } = useTheme()
   const t = useT()
   const insets = useSafeAreaInsets()
   const online = useIsOnline()
@@ -41,32 +37,11 @@ export function OfflineBanner() {
     // above the navigator, outside every `Screen`, and the layout does not
     // inset for it.
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
-      <Feather
-        name="wifi-off"
-        size={v3Look ? v3.icon.xs : 16}
-        color={v3Look ? v3.colors.fg : colors.warning}
-      />
+      <Feather name="wifi-off" size={v3.icon.xs} color={v3.colors.fg} />
       <Text style={styles.text}>{t('common.offline')}</Text>
     </View>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing }) => ({
-  /*
-   * The warning tint rather than the update notice's blue or a deletion's red.
-   * Nothing is wrong with the app and nothing has been lost — the phone is
-   * simply somewhere without a signal — so it reads as a state, not an alarm.
-   */
-  root: {
-    alignItems: 'center',
-    backgroundColor: colors.warningBg,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  text: { ...font.caption, color: colors.text, flex: 1, fontWeight: '700' },
-}))
 
 /*
  * v3 has no warning tint, and does not need one: the grey block is how it

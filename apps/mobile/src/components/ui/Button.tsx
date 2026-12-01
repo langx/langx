@@ -2,7 +2,6 @@ import Feather from '@expo/vector-icons/Feather'
 import { useEffect, useRef, type ReactElement } from 'react'
 import { ActivityIndicator, Animated, Platform, Text, View, type ViewStyle } from 'react-native'
 import { useReduceMotion } from '../../hooks/useReduceMotion'
-import { useV3LaunchLook } from '../../hooks/useV3LaunchLook'
 import { buttonGlyphSize } from '../../lib/buttonGlyph'
 import { impact, notification } from '../../lib/haptics'
 import { makeStyles, useTheme, type V3Colors } from '../../lib/theme'
@@ -40,9 +39,8 @@ interface ButtonProps {
    * `danger` is the red outline on the action that cannot be undone, and is
    * never yellow.
    *
-   * `neutral` is the current look's ink-labelled outline. v3 draws it exactly
-   * as `secondary`, and it stays a name only so the screens and open branches
-   * that pass it keep compiling; new code says `secondary`.
+   * `neutral` is drawn exactly as `secondary`, and stays a name only so the
+   * screens that pass it keep compiling; new code says `secondary`.
    */
   variant?: Variant
   /**
@@ -102,9 +100,7 @@ export const BUTTON_FACE = {
 } as const
 
 /**
- * Above and below the large face: a 56pt pill with a 60pt target, which is
- * also the footprint the current look's face and drop took — so no screen
- * that stacks buttons moves by a point when this one changes.
+ * Above and below the large face: a 56pt pill with a 60pt target.
  */
 const TOUCH_BAND = 2
 
@@ -112,9 +108,7 @@ const TOUCH_BAND = 2
  * v3's button: a flat pill, the label in sentence case, and a small shrink
  * under the finger.
  *
- * The current look drew a face on a hard 4px shadow that the press
- * collapsed — the one piece of chrome allowed to look physical. v3 is flat,
- * and the yellow is still unmistakably the thing to press because it is the
+ * v3 is flat, and the yellow is still unmistakably the thing to press because it is the
  * only yellow on the screen, not because it is the only thing standing up.
  *
  * Sentence case, untransformed. An upper-case transform is never done in the
@@ -151,21 +145,9 @@ export function Button({
   const styles = useStyles()
   const reduceMotion = useReduceMotion()
   const isDisabled = disabled || loading
-  /*
-   * Under `flags.v3Home` a filled button that cannot be pressed is grey
-   * rather than its own colour at half strength (`disabledButtonLook`), and a
-   * loading one keeps its colour: the spinner already says to wait, and the
-   * fade made the yellow olive after dark. `useV3LaunchLook` because this
-   * draws on the launch path too — welcome, sign-in, onboarding — and has to
-   * agree with the screen around it.
-   */
-  const v3Look = useV3LaunchLook()
   const greyed =
-    v3Look &&
-    disabled &&
-    !loading &&
-    (FILLED_BUTTON_VARIANTS as readonly Variant[]).includes(variant)
-  const faded = v3Look ? disabled && !greyed : isDisabled
+    disabled && !loading && (FILLED_BUTTON_VARIANTS as readonly Variant[]).includes(variant)
+  const faded = disabled && !greyed
   const look = greyed ? disabledButtonLook(v3.colors) : lookFor(v3.colors, variant)
   const glyphSize = buttonGlyphSize(
     size === 'small' ? v3.icon.sm : size === 'medium' ? v3.icon.md : v3.icon.lg,

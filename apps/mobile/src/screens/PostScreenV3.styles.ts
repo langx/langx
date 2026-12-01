@@ -4,7 +4,7 @@ import { makeStyles } from '../lib/theme'
 export const LIST_BOTTOM_PADDING_V3 = 24
 
 /**
- * `PostScreen`'s drawing in the v3 look (`V-Post`), behind `flags.v3Home`.
+ * `PostScreen`'s drawing in the v3 look (`V-Post`).
  *
  * A second sheet with the same names rather than a second screen. The post
  * page is mostly behaviour — two recorders' worth of takes, the keyboard

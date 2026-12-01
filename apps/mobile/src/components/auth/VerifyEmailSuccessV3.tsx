@@ -8,7 +8,7 @@ import { AuthNoticeV3 } from './AuthKitV3'
 
 /**
  * Where an old verification link lands, in the redesign's look
- * (`V-VerifyEmailSuccess`), behind `flags.v3Home`. See
+ * (`V-VerifyEmailSuccess`). See
  * `app/(auth)/verify-email-success.tsx` for why it still exists.
  */
 export function VerifyEmailSuccessV3({ failed }: { failed: boolean }) {

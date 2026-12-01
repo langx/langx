@@ -21,8 +21,7 @@ import { goBackTo, openPost } from '../../lib/navigation'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
- * Somebody's writing in the v3 look (`V-PostCorrections`), behind
- * `flags.v3Home`: the corrections they wrote on posts, and their own posts,
+ * Somebody's writing in the v3 look (`V-PostCorrections`),: the corrections they wrote on posts, and their own posts,
  * a tab each. The queries, the paging, the tabs and where every row goes are
  * `post-corrections.tsx`'s, and so is the note that says chat corrections
  * stay in their chats.

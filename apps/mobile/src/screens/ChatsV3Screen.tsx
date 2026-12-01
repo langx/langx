@@ -67,7 +67,7 @@ const COACH = 'chatsCoachCorrect' as const
 const CLOCK_STEP_MS = 60_000
 
 /**
- * The redesign's Chats tab, behind `flags.v3Home`: the people waiting on you
+ * The redesign's Chats tab: the people waiting on you
  * first, as blocks in their own colours, then everyone else as rows. Drawn
  * from `V-Chats`; `app/(app)/(tabs)/chats.tsx` chooses between this and
  * today's list once per launch, so with the flag off nothing here runs.

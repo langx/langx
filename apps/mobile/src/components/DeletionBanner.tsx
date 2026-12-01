@@ -1,11 +1,10 @@
 import { ACCOUNT_DELETION_GRACE_DAYS } from '@langx/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api } from '../api/client'
 import { keys, useMe } from '../api/queries'
-import { useV3Home } from '../hooks/useV3Home'
 import { makeStyles, spacing } from '../lib/theme'
 import { useT } from '../i18n'
 import { Button } from './ui/Button'
@@ -30,10 +29,7 @@ function daysLeft(deletedAt: string): number {
  * tabs, so it is on every screen and cannot be walked past.
  */
 export function DeletionBanner() {
-  const v3Look = useV3Home()
-  const currentStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const styles = v3Look ? v3Styles : currentStyles
+  const styles = useStylesV3()
   const t = useT()
 
   const me = useMe()
@@ -74,48 +70,17 @@ export function DeletionBanner() {
         </Text>
         <Text style={styles.body}>{t('deletion.untilThen')}</Text>
       </View>
-      {v3Look ? (
-        // The kit's small ink pill, as a coach card's action: a real target
-        // rather than an underlined word, and not yellow — the banner is on
-        // every screen, and each of those already has its one yellow.
-        <Button
-          variant="ink"
-          size="small"
-          label={busy ? t('deletion.keeping') : t('deletion.keepIt')}
-          disabled={busy}
-          onPress={() => void keepAccount()}
-          style={v3Styles.keep}
-        />
-      ) : (
-        <Pressable onPress={() => void keepAccount()} disabled={busy} hitSlop={8}>
-          <Text style={currentStyles.action}>
-            {busy ? t('deletion.keeping') : t('deletion.keepIt')}
-          </Text>
-        </Pressable>
-      )}
+      <Button
+        variant="ink"
+        size="small"
+        label={busy ? t('deletion.keeping') : t('deletion.keepIt')}
+        disabled={busy}
+        onPress={() => void keepAccount()}
+        style={styles.keep}
+      />
     </View>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing }) => ({
-  root: {
-    alignItems: 'center',
-    backgroundColor: colors.danger,
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  text: { flex: 1 },
-  title: { ...font.caption, color: colors.textInverse, fontWeight: '700' },
-  body: { ...font.caption, color: colors.textInverse, opacity: 0.9 },
-  action: {
-    ...font.caption,
-    color: colors.textInverse,
-    fontWeight: '700',
-    textDecorationLine: 'underline',
-  },
-}))
 
 /*
  * v3 draws red as a line and a label, never as a fill (`danger` in

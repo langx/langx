@@ -1,19 +1,16 @@
 import { ERROR_CODES, GIFT_CODE_REJECTIONS, type GiftCodeRejection } from '@langx/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform } from 'react-native'
 import { ApiRequestError } from '../api/client'
 import { keys, useRedeemGiftCode } from '../api/queries'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT, type MessageKey } from '../i18n'
 import { track } from '../lib/analytics'
 import type { GiftCodeOutcome } from '../lib/analyticsEvents'
 import { makeStyles } from '../lib/theme'
 import { GiftCodeLinkV3, GiftCodeSheetV3 } from './GiftCodeEntryV3'
 import { KeyboardResizeHost } from './KeyboardResizeHost'
-import { Button } from './ui/Button'
-import { FormField } from './ui/FormField'
 
 /** One sentence per refusal the API can give, so each reads as what it is. */
 const REJECTION_COPY: Record<GiftCodeRejection, MessageKey> = {
@@ -82,7 +79,6 @@ export function GiftCodeEntry() {
   const reduce = useReduceMotion()
   const styles = useStyles()
   const t = useT()
-  const v3Look = useV3Home()
   const queryClient = useQueryClient()
   const redeem = useRedeemGiftCode()
   const [open, setOpen] = useState(false)
@@ -134,18 +130,7 @@ export function GiftCodeEntry() {
 
   return (
     <>
-      {v3Look ? (
-        <GiftCodeLinkV3 onPress={() => setOpen(true)} />
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => setOpen(true)}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        >
-          <Text style={styles.linkText}>{t('giftCode.link')}</Text>
-        </Pressable>
-      )}
+      <GiftCodeLinkV3 onPress={() => setOpen(true)} />
 
       <Modal
         visible={open}
@@ -165,63 +150,15 @@ export function GiftCodeEntry() {
           style={styles.fill}
         >
           <KeyboardResizeHost>
-            {v3Look ? (
-              <GiftCodeSheetV3
-                code={code}
-                error={error ? t(error) : undefined}
-                pending={pending}
-                redeeming={redeem.isPending}
-                onChangeCode={changeCode}
-                onSubmit={() => void submit()}
-                onClose={close}
-              />
-            ) : (
-              <Pressable
-                style={styles.backdrop}
-                accessibilityLabel={t('giftCode.close')}
-                onPress={close}
-              >
-                {/* Swallows the press so tapping the sheet does not close it. */}
-                <Pressable style={styles.sheet} onPress={() => undefined}>
-                  <Text style={styles.title}>{t('giftCode.title')}</Text>
-                  {pending ? (
-                    <>
-                      <Text style={styles.pending} accessibilityLiveRegion="polite">
-                        {t('giftCode.pending')}
-                      </Text>
-                      <Button label={t('giftCode.close')} onPress={close} />
-                    </>
-                  ) : (
-                    <>
-                      <Text style={styles.body}>{t('giftCode.body')}</Text>
-                      <FormField
-                        label={t('giftCode.label')}
-                        value={code}
-                        onChangeText={changeCode}
-                        error={error ? t(error) : undefined}
-                        autoCapitalize="characters"
-                        autoCorrect={false}
-                        autoComplete="off"
-                        spellCheck={false}
-                        maxLength={64}
-                        returnKeyType="done"
-                        onSubmitEditing={() => void submit()}
-                        autoFocus
-                      />
-                      <View style={styles.actions}>
-                        <Button
-                          label={t('giftCode.redeem')}
-                          disabled={code.trim().length === 0}
-                          loading={redeem.isPending}
-                          onPress={() => void submit()}
-                        />
-                        <Button variant="secondary" label={t('giftCode.close')} onPress={close} />
-                      </View>
-                    </>
-                  )}
-                </Pressable>
-              </Pressable>
-            )}
+            <GiftCodeSheetV3
+              code={code}
+              error={error ? t(error) : undefined}
+              pending={pending}
+              redeeming={redeem.isPending}
+              onChangeCode={changeCode}
+              onSubmit={() => void submit()}
+              onClose={close}
+            />
           </KeyboardResizeHost>
         </KeyboardAvoidingView>
       </Modal>
@@ -229,27 +166,6 @@ export function GiftCodeEntry() {
   )
 }
 
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  link: { alignSelf: 'center', paddingVertical: spacing.sm },
-  linkText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
-  pressed: { opacity: 0.5 },
+const useStyles = makeStyles(() => ({
   fill: { flex: 1 },
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: 'flex-end' },
-  // A phone-width column even on a wide web window — see `EchoAboutSheet`.
-  sheet: {
-    alignSelf: 'center',
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    gap: spacing.md,
-    maxWidth: 480,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    width: '100%',
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 20 },
-  body: { ...font.body, color: colors.textMuted, lineHeight: 22 },
-  pending: { ...font.body, color: colors.text, fontWeight: '600', lineHeight: 22 },
-  actions: { gap: spacing.sm },
 }))

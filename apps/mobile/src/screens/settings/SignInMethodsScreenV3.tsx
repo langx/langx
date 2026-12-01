@@ -36,7 +36,7 @@ const PROVIDER_NAMES: Record<LinkedProvider, string> = {
 
 /**
  * What this account can be signed in with, in the redesign's look
- * (`V-SetSignInMethods`), behind `flags.v3Home`. Which providers get a row,
+ * (`V-SetSignInMethods`). Which providers get a row,
  * when Disconnect is withheld, the confirmation and every word are
  * `settings/sign-in-methods.tsx`'s; see it for why.
  */

@@ -76,17 +76,11 @@ import type { ProfileScreenProps } from './ProfileScreen'
 function noop(): void {}
 
 /**
- * Somebody's profile in the redesign, behind `flags.v3Home` — `ProfileScreen`
- * picks it. Drawn from `V-Profile`: the person on their own colour at the
+ * Somebody's profile, through `ProfileScreen`. Drawn from `V-Profile`: the person on their own colour at the
  * top, then their photos, languages, numbers, badges, words and history, and
  * the way to write to them pinned to the foot so it is always in reach.
  *
- * **Only the drawing is new.** Every request, guard and handler is the
- * current screen's, copied rather than shared so the current file stays as it
- * is until the flag goes; `profileScreenV3.test.ts` holds the two together.
- * The data is the same two queries, so nothing here is shown that today's
- * profile does not already show — what a privacy setting hides is absent from
- * the payload, not hidden here.
+ * What a privacy setting hides is absent from the payload, not hidden here.
  */
 export function ProfileScreenV3({ handle, from, embedded = false, onClose }: ProfileScreenProps) {
   useScreenInteractive(!embedded)

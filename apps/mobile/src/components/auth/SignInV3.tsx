@@ -21,7 +21,7 @@ import {
 } from './AuthKitV3'
 
 /**
- * Sign in in the redesign's look (`V-SignIn`), behind `flags.v3Home`.
+ * Sign in in the redesign's look (`V-SignIn`).
  * `app/(auth)/sign-in.tsx` keeps the request, the captcha and the rule for
  * when it may be sent, and hands them here; see that file for why it does
  * nothing after a successful sign-in.

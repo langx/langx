@@ -1,6 +1,5 @@
 import Feather from '@expo/vector-icons/Feather'
 import { Pressable, Text, View, type ViewStyle } from 'react-native'
-import { useV3Home } from '../../hooks/useV3Home'
 import { makeStyles, useTheme, type ThemeColors } from '../../lib/theme'
 
 interface ChipProps {
@@ -57,15 +56,14 @@ export function Chip({
   const { colors, v3 } = useTheme()
   const styles = useStyles()
   /*
-   * Under `flags.v3Home` the default chip takes `FilterChipV3`'s look — the
-   * grey surface at rest, the ink pill with a tick when chosen, 48 tall — so
+   * The default chip takes `FilterChipV3`'s look — the grey surface at rest, the ink pill with a tick when chosen, 48 tall — so
    * the v3 screens that still build their choices from this chip (Echo's
    * languages, Edit profile's interests and gender, a language's level, the
    * language pick) stop drawing the old outline without each forking it.
-   * A toned chip keeps today's look: only the operator panel passes a tone,
+   * A toned chip keeps the outline: only the operator panel passes a tone,
    * and v3 draws no coloured chip to move it to.
    */
-  const v3Look = useV3Home() && tone === 'default'
+  const v3Look = tone === 'default'
 
   const colour = toneColour(colors, tone)
   const container: ViewStyle[] = v3Look
@@ -84,12 +82,8 @@ export function Chip({
       ? v3.colors.pillText
       : v3.colors.fg
     : selected
-      ? tone === 'default'
-        ? colors.bg
-        : colors.textInverse
-      : tone === 'default'
-        ? colors.text
-        : colour
+      ? colors.textInverse
+      : colour
   const text = [v3Look ? styles.v3Label : styles.label, { color: labelColour }]
 
   /*

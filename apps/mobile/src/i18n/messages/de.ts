@@ -31,7 +31,6 @@ export const de: Localized<EnMessages> = {
     enable: 'Aktivieren',
     update: 'Aktualisieren',
     close: 'Schließen',
-    notLoaded: 'Nicht geladen',
   },
 
   tabs: {
@@ -407,16 +406,10 @@ export const de: Localized<EnMessages> = {
     fromYourself: 'Von dir geschrieben',
     seeAllCards: 'Alle Karten ansehen',
     emptyTitle: 'Noch nichts zu üben',
-    emptyBody:
-      'Halte eine Nachricht im Chat gedrückt und wähle „Zu Echo hinzufügen“. Sie kommt morgen wieder, dann in drei Tagen, dann in einer Woche.',
     emptyAction: 'Zu den Chats',
-    readyTitle: 'Bereit, wenn du es bist',
     tileDue: 'Karten fällig',
     readySub: 'Zum Wiederholen tippen',
     nextIn: 'Die nächste Karte kommt in {time} zurück',
-    statToday: 'Heute',
-    statWeek: 'Diese Woche',
-    statCards: 'Karten',
     allCards: 'Alle Karten',
     allCardsSub: 'Aus deinen Chats, aus Beiträgen und von dir selbst',
     leaderboard: 'Bestenliste',
@@ -439,8 +432,6 @@ export const de: Localized<EnMessages> = {
       other: '{count} Karten',
     },
     cardsEmptyTitle: 'Noch keine Karten',
-    cardsEmptyBody:
-      'Sätze, die du aus Chats und Beiträgen behältst, sammeln sich hier — zusammen mit denen, die du selbst schreibst.',
     archiveCard: 'Karte archivieren',
     archiveCards: 'Archivieren',
     unarchive: 'Zurücklegen',
@@ -455,7 +446,6 @@ export const de: Localized<EnMessages> = {
     restoredToast: { one: '{count} Karte ist zurück', other: '{count} Karten sind zurück' },
     searchPlaceholder: 'Deine Karten durchsuchen',
     searchNoneTitle: 'Nichts gefunden',
-    searchNoneBody: 'Keine Karte hat das im Satz, in der Bedeutung oder im Beispiel.',
     dueIn: 'In {time}',
     dueNow: 'Jetzt fällig',
     remove: 'Entfernen',
@@ -1029,8 +1019,6 @@ export const de: Localized<EnMessages> = {
     doneHandle: '@{handle} gehört dir.',
     doneReady: 'Dein Profil ist fertig.',
     whatNext: 'Wie es weitergeht',
-    whatNextBody:
-      'Entdecken zeigt dir Leute, die sprechen, was du lernst. Sag einem von ihnen Hallo.',
     whatNextBodyPeople:
       'Unter Leute siehst du, wer spricht, was du lernst. Sag einem von ihnen Hallo.',
     findSomeone: 'Jemanden zum Reden finden',
@@ -1270,7 +1258,6 @@ export const de: Localized<EnMessages> = {
     tab_all: 'Alle',
     tab_unreplied: 'Unbeantwortet',
     tab_archived: 'Archiv',
-    filterPicker: 'Chat-Filter',
     pin: 'Anheften',
     unpin: 'Loslösen',
     archive: 'Archivieren',
@@ -1279,9 +1266,6 @@ export const de: Localized<EnMessages> = {
     unmute: 'Ton an',
     muted: 'Stummgeschaltet',
     awaitingReply: 'Wartet auf deine Antwort',
-    unrepliedEmptyTitle: 'Nichts wartet auf dich',
-    unrepliedEmptyBody: 'Auf jeden Chat hast du geantwortet.',
-    archivedEmptyTitle: 'Kein archivierter Chat',
     archivedEmptyBody: 'Archivierte Chats bleiben hier, bis du sie zurückholst.',
     pickTitle: 'Keine Unterhaltung geöffnet',
     pickBody: 'Wähle eine aus der Liste, sie öffnet sich hier.',
@@ -1291,7 +1275,6 @@ export const de: Localized<EnMessages> = {
       other:
         'Schreib jemandem aus Entdecken. Im kostenlosen Tarif kannst du {count} neue Chats am Tag beginnen — auf Nachrichten zu antworten ist immer unbegrenzt.',
     },
-    goToDiscover: 'Zu Entdecken',
     youPrefix: 'Du:',
     starredMessages: 'Markierte Nachrichten',
     coachCorrectTitle: 'Korrigiere einen Satz',
@@ -1385,7 +1368,6 @@ export const de: Localized<EnMessages> = {
     pollThanks: 'Danke!',
     stickers: 'Sticker',
     stickersHint: 'Tippe auf einen Sticker, um ihn zu senden.',
-    stickerBuy: 'Für {price} Token freischalten',
     stickerUnlock: 'Für {price} freischalten',
     quizAddOption: 'Option hinzufügen',
     sendQuiz: 'Quizfrage stellen',
@@ -1481,10 +1463,6 @@ export const de: Localized<EnMessages> = {
       other: 'Je {count} Token für dich und {name}: ihr habt beide geschrieben',
     },
     them: 'der anderen Person',
-    tokensPerMessage: {
-      one: '+{count} Token / Nachricht',
-      other: '+{count} Token / Nachricht',
-    },
     voiceMessage: 'Sprachnachricht',
     voiceNeedsEmptyComposer: 'Sende zuerst den Anhang – eine Sprachnachricht geht allein.',
     playbackRate: '{rate}×',
@@ -1699,7 +1677,6 @@ export const de: Localized<EnMessages> = {
   },
 
   activity: {
-    fillInDay: '{day} auffüllen',
     fillInTitle: '{day} auffüllen?',
     fillIt: 'Auffüllen',
     filled: 'Tag aufgefüllt',
@@ -2085,10 +2062,8 @@ export const de: Localized<EnMessages> = {
       other: '{count} Personen haben geschaut — mit {plan} sehen, wer',
     },
     viewersCount: { one: '{count} Person', other: '{count} Leute' },
-    proTitle: '✦ Mehr erreichen',
     proBody:
       'Unbegrenzt neue Chats, erweiterte Filter, wer dich angesehen hat, Inkognito, in der Nähe und mehr.',
-    newChatsLeft: 'Heute noch neue Chats:',
     editProfile: 'Profil bearbeiten',
     settings: 'Einstellungen',
     scan: 'Code scannen',
@@ -2103,7 +2078,6 @@ export const de: Localized<EnMessages> = {
     inviteBody: 'Verdiene Token, wenn sie ein echtes Gespräch auf LangX führen',
     dayStreak: 'Tagesserie',
     followsTitle: 'Follower und wem du folgst',
-    nextBadge: 'Als Nächstes: {label}',
     hiddenFromOthers: 'Für andere verborgen',
     languagesLine: '{speaks} · lernt {learns}',
     newHere: 'Neu hier',
@@ -2213,10 +2187,6 @@ export const de: Localized<EnMessages> = {
       other: 'Du kannst das alle {count} Tage ändern.',
     },
     usernameCooldown: 'Du kannst es am {date} wieder ändern.',
-    pronouns: 'Pronomen',
-    pronounsPlaceholder: 'sie/ihr, er/ihm, dey/demm…',
-    pronounsHint:
-      'Optional, wird in deinem Profil angezeigt. Schreib sie so, wie deine Sprache es tut.',
     genderConfirmTitle: 'Geschlecht festlegen?',
     genderConfirmBody: {
       one: 'In deinem Profil steht dann {gender}. In {count} Tag kannst du es wieder ändern.',
@@ -2518,9 +2488,7 @@ export const de: Localized<EnMessages> = {
       one: 'Um {time} · {count} Aktion',
       other: 'Um {time} · {count} Aktionen',
     },
-    emptyTitle: 'Hier ist noch nichts',
     emptyBody: 'Schreib eine Nachricht oder eine Korrektur — heute wird dein erster Tag.',
-    legendMissed: 'Verpasst · zum Nachholen antippen',
     daysTogether: { one: '{count} Tag zusammen', other: '{count} Tage zusammen' },
     heroUnit: { one: 'Tag in Folge', other: 'Tage in Folge' },
     heroLongest: { one: 'Rekord: {count}', other: 'Rekord: {count}' },
@@ -2864,7 +2832,6 @@ export const de: Localized<EnMessages> = {
     wear: 'Tragen',
     owned: 'Vorhanden',
     wearing: 'Getragen',
-    price: { one: '{count} Token', other: '{count} Token' },
     buyAccessibility: '{title} für {price} kaufen',
   },
 
@@ -3009,7 +2976,6 @@ export const de: Localized<EnMessages> = {
     history: 'Verlauf',
     historyEmpty: 'Noch nichts. Schreib eine Nachricht oder korrigiere jemanden.',
     historyMore: 'Mehr anzeigen',
-    ledgerSpent: '−{count}',
     shareForDay: 'Dein Anteil für {day}',
     todaySoFar: 'Heute bisher',
     activityScore: { one: '{count} Aktivität', other: '{count} Aktivität' },
@@ -3558,9 +3524,6 @@ export const de: Localized<EnMessages> = {
   },
 
   badges: {
-    earned: 'Erhalten · {month}',
-    earnedLabel: 'Erhalten',
-    locked: 'Gesperrt',
     firstCorrection: 'Erste Korrektur',
     streakDays: { one: '{formatted} Tag', other: '{formatted} Tage' },
     messagesSent: { one: '{formatted} Nachricht', other: '{formatted} Nachrichten' },
@@ -3897,7 +3860,6 @@ export const de: Localized<EnMessages> = {
       year: 'Ich bin dieses Jahr Platz {rank} auf LangX. Üb mit mir: {url}',
       all: 'Ich bin insgesamt Platz {rank} auf LangX. Üb mit mir: {url}',
     },
-    badge: 'Abzeichen {label} teilen',
     badgeMessage: 'Ich habe auf LangX das Abzeichen „{label}“ verdient. Üb mit mir: {url}',
     postMessageNoText: 'Ein Moment auf {language} bei LangX: {url}',
   },
@@ -4070,7 +4032,6 @@ export const de: Localized<EnMessages> = {
   testimonials: {
     title: 'Bewertungen',
     sectionTitle: { one: 'Bewertungen · {count}', other: 'Bewertungen · {count}' },
-    seeAll: 'Alle ansehen ›',
     write: 'Bewertung schreiben',
     editMine: 'Deine Bewertung bearbeiten',
     yours: 'Deine Bewertung',

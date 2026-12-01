@@ -26,12 +26,6 @@ export interface RainStyle {
 
 export const RAIN = {
   /**
-   * The Pro welcome's emoji shower, exactly as it was when it lived inside
-   * `ProWelcomeHost`. It runs past `CELEBRATION_MS`: it is the current look
-   * and predates the rule, and it moves to the v3 timing with the screen.
-   */
-  welcome: { delay: [250, 1150], fall: [1900, 3200], size: [22, 36], spin: 300 },
-  /**
    * v3's: everything has landed by `CELEBRATION_MS`. The first piece still
    * waits a beat, which is what keeps the rain off screen while
    * `useReduceMotion` is answering — it starts at "motion is fine", and a

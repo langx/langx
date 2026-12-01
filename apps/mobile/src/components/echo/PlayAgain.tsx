@@ -86,27 +86,6 @@ export function usePlayAgain(): (() => Promise<void>) | undefined {
   return useContext(PlayAgainContext)?.last
 }
 
-/** The button. Absent until something has played, because until then it would do nothing. */
-export function PlayAgainButton() {
-  const styles = useStyles()
-  const { colors } = useTheme()
-  const t = useT()
-  const last = useContext(PlayAgainContext)?.last
-  if (!last) return null
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('echo.playAgain')}
-      hitSlop={8}
-      onPress={() => void last()}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-    >
-      <Feather name="rotate-ccw" size={16} color={colors.accent} />
-      <Text style={styles.label}>{t('echo.playAgain')}</Text>
-    </Pressable>
-  )
-}
-
 /**
  * The same button in the redesign's look (`V-EchoSession`): a pill on the
  * card's block. On a partner's hue it is ink on a soft ink wash, as
@@ -161,9 +140,7 @@ export function useAutoplay(player: AudioPlayer, wanted: boolean): void {
   }, [wanted, status.isLoaded, player])
 }
 
-const useStyles = makeStyles(({ colors, v3 }) => ({
-  button: { alignItems: 'center', flexDirection: 'row', gap: 6 },
-  label: { color: colors.accent, fontSize: 13, fontWeight: '600' },
+const useStyles = makeStyles(({ v3 }) => ({
   pressed: { opacity: 0.6 },
   pillV3: {
     alignItems: 'center',

@@ -59,7 +59,7 @@ export function generatedAvatarUrl(apiBaseUrl: string, seed: string): string {
  * One constant rather than a flag in `/app-config`, because none of these
  * surfaces has a client to latch it: an email that went out with one face
  * cannot be redrawn with the other. Set back to `'notionists'` to undo the
- * switch everywhere at once; the app's own screens follow `flags.v3Home`.
+ * switch everywhere at once; the app always draws the v3 face.
  */
 export const DEFAULT_AVATAR_STYLE: 'notionists' | 'v3' = 'v3'
 

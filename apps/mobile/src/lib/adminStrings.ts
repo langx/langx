@@ -718,7 +718,7 @@ export const ADMIN = {
    */
   flags: {
     title: 'Flags',
-    hint: 'Each switch writes appConfig.flags at once and is recorded in the audit log. Clients pick it up within about ten seconds; v3Home waits for the next cold start.',
+    hint: 'Each switch writes appConfig.flags at once and is recorded in the audit log. Clients pick it up within about ten seconds.',
     captchaElsewhere: 'captchaRequired is switched on the System screen, beside Minimum version.',
     on: 'on',
     off: 'off',
@@ -734,8 +734,6 @@ export const ADMIN = {
         'Calling for everybody. Off, no call can start and no client draws the button; running calls finish.',
       copilotEnabled:
         'Copilot for everybody (with a model key). A consent: the privacy policy and store forms name the provider and a spend limit is set.',
-      v3Home:
-        'The redesign’s Home tab and bar (Home · Chats · Echo · People · Me). Reaches a running app at its next cold start.',
       streakRepairPush:
         'The "Pick your streak back up" push, to anyone with the streak push on. Off, no repair push; the mail is unaffected.',
       discoveryReplyFirst:

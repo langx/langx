@@ -32,7 +32,7 @@ type Item =
 
 /**
  * Every starred message, newest first, in the redesign's look (`V-Starred`),
- * behind `flags.v3Home`. The list, the names and the tap are `starred.tsx`'s:
+ *. The list, the names and the tap are `starred.tsx`'s:
  * a row points at the message and opens its chat through the same `?at=`
  * window. The one structural change is the board's: the day heads a section
  * of rows instead of sitting on every row.

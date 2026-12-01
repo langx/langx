@@ -29,7 +29,6 @@ import { StepList } from '../components/product/StepList'
 import { Avatar } from '../components/ui/Avatar'
 import { useAppConfig } from '../hooks/useAppConfig'
 import { useScreenInteractive } from '../hooks/useScreenInteractive'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT } from '../i18n'
 import { API_URL } from '../lib/apiUrl'
 import { authClient } from '../lib/auth-client'
@@ -73,14 +72,13 @@ const HELP_ICONS = {
 export function CopilotScreenV3() {
   useScreenInteractive()
   const t = useT()
-  const v3 = useV3Home()
   const service = useAppConfig().data?.copilotService
   const user = authClient.useSession().data?.user
   const session = !user ? 'none' : shouldGateGuest(user) ? 'guest' : 'member'
   // Asked only of a member where Copilot is on: for a guest `GET /copilot`
   // answers GUEST_ACCOUNT, and with the service off there is nothing to ask.
-  const status = useCopilotStatus(v3 && session === 'member' && service === true)
-  const action = copilotPageAction({ v3, session, service, status: status.data })
+  const status = useCopilotStatus(session === 'member' && service === true)
+  const action = copilotPageAction({ session, service, status: status.data })
   const allowances = copilotAllowances()
 
   const names = {

@@ -21,8 +21,7 @@ import { tokenButton } from '../../lib/tokenAmount'
 const PACKS = COSMETICS.filter((cosmetic) => cosmetic.kind === 'stickers')
 
 /**
- * The sticker keyboard in the redesign's look (`V-Stickers`), behind
- * `flags.v3Home`. The same packs, the same buy-on-the-spot and the same send
+ * The sticker keyboard in the redesign's look (`V-Stickers`),. The same packs, the same buy-on-the-spot and the same send
  * as `stickers.tsx` — read its comments for why a locked pack is shown and
  * bought here. The board changes the chrome only: the big title and a line
  * under it, each pack's name with an Owned or Locked pill, the stickers on

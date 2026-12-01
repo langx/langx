@@ -2,8 +2,7 @@ import { StyleSheet } from 'react-native'
 import { makeStyles } from '../../lib/theme'
 
 /**
- * `filters.tsx`'s drawing in the v3 look (`V-Filters`), behind
- * `flags.v3Home`.
+ * `filters.tsx`'s drawing in the v3 look (`V-Filters`),.
  *
  * A second sheet with the same names rather than a second screen, for the
  * reason `PostScreenV3.styles.ts` gives: the page is its rules — the last

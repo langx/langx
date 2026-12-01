@@ -17,9 +17,8 @@ import {
   waveformBars,
 } from '../lib/waveform'
 import { ensurePlaybackAudioMode } from '../lib/audioSession'
-import { makeStyles, useTheme } from '../lib/theme'
+import { useTheme } from '../lib/theme'
 import { useLocale, useT } from '../i18n'
-import { useV3Home } from '../hooks/useV3Home'
 import { useMediaStylesV3 } from './MediaBubbleV3.styles'
 import { Skeleton } from './ui/Skeleton'
 import { WaveformProgress } from './thread/WaveformProgress'
@@ -190,10 +189,9 @@ function AudioFace({
   status: AudioStatus
   onFirstPress: ((press: FirstPress) => void) | undefined
 }) {
-  const { colors, v3 } = useTheme()
+  const { v3 } = useTheme()
   const styles = useStyles()
   const v3Sheet = useMediaStylesV3()
-  const v3Look = useV3Home()
   const t = useT()
   const { locale } = useLocale()
 
@@ -227,10 +225,9 @@ function AudioFace({
   // accent on your own progress is the only mark of whose note it is.
   // Under v3 the same three roles from v3's own palette: your blue on the
   // bars (a fill, not text), the ground's ink, and its muted grey.
-  const tint =
-    ink ?? (v3Look ? (mine ? v3.colors.blue : v3.colors.fg) : mine ? colors.accent : colors.text)
-  const strong = ink ?? (v3Look ? v3.colors.fg : colors.text)
-  const faint = ink ?? (v3Look ? v3.colors.muted : colors.textFaint)
+  const tint = ink ?? (mine ? v3.colors.blue : v3.colors.fg)
+  const strong = ink ?? v3.colors.fg
+  const faint = ink ?? v3.colors.muted
   // `unsupported` is a type this platform will not decode; `error` is a load
   // that failed. Both leave nothing to press, and both used to be a button
   // that did nothing at all.
@@ -261,21 +258,13 @@ function AudioFace({
           void toggle()
         }}
       >
-        {v3Look ? (
-          // An outlined disc in the glyph's own colour: it reads on the
-          // ground, on your blue and on a partner's hue alike.
-          <View style={[v3Sheet.playDisc, { borderColor: broken ? faint : strong }]}>
-            <Feather
-              name={loading ? 'more-horizontal' : status.playing ? 'pause' : 'play'}
-              size={v3.icon.sm}
-              color={broken ? faint : strong}
-            />
-          </View>
-        ) : (
-          <Text style={[styles.playIcon, { color: broken ? faint : strong }]}>
-            {loading ? '⋯' : status.playing ? '❚❚' : '▶'}
-          </Text>
-        )}
+        <View style={[v3Sheet.playDisc, { borderColor: broken ? faint : strong }]}>
+          <Feather
+            name={loading ? 'more-horizontal' : status.playing ? 'pause' : 'play'}
+            size={v3.icon.sm}
+            color={broken ? faint : strong}
+          />
+        </View>
       </Pressable>
 
       {broken ? (
@@ -300,7 +289,7 @@ function AudioFace({
             waveform={media.waveform}
             fraction={fraction}
             color={tint}
-            smooth={v3Look}
+            smooth
             playing={status.playing === true}
             secondsLeft={Math.max(0, total - elapsed) / rate}
             onSeek={
@@ -589,93 +578,8 @@ export function ImageBubble({
 const GALLERY_WIDTH = 240
 const GALLERY_GAP = 2
 
-/** This file's sheet, or with `flags.v3Home` on the redesign's (`MediaBubbleV3.styles.ts`). */
-function useStyles() {
-  const current = useCurrentStyles()
-  const v3 = useMediaStylesV3()
-  return useV3Home() ? v3 : current
-}
-
-const useCurrentStyles = makeStyles(({ colors, font, spacing, radius }) => ({
-  audioRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minWidth: 180 },
-  playIcon: { fontSize: 16 },
-  // `space-between` hands the few pixels left after the last whole bar out
-  // between the gaps, so the bars span the row and a touch at either end is
-  // the start or the end of the note.
-  waveform: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-    height: WAVEFORM_HEIGHT,
-    justifyContent: 'space-between',
-  },
-  bar: { borderRadius: WAVEFORM_BAR_WIDTH / 2, width: WAVEFORM_BAR_WIDTH },
-  duration: { ...font.caption, fontSize: 11, fontVariant: ['tabular-nums'] },
-  // Takes the track's place rather than sitting under it: the row is one line
-  // tall in a bubble, and a note that cannot play has no progress to show.
-  unavailable: { ...font.caption, flex: 1, fontSize: 11 },
-  // Same size and tabular figures as the duration beside it, so "0:07" and
-  // "0.5x" sit on one line without the row shifting when either changes.
-  rate: { ...font.caption, fontSize: 11, fontVariant: ['tabular-nums'], fontWeight: '600' },
-  image: {
-    backgroundColor: colors.fill,
-    borderRadius: radius.md,
-    // Clips the skeleton to the corner; the picture used to clip itself.
-    overflow: 'hidden',
-    width: 220,
-  },
-  imageFill: { height: '100%', width: '100%' },
-  // Above the failed picture, which draws nothing but still occupies the box.
-  gone: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    justifyContent: 'center',
-    padding: spacing.sm,
-    zIndex: 1,
-  },
-  goneText: { ...font.caption, color: colors.textFaint, textAlign: 'center' },
-  /** Holds a plausible slot until `onLoad` reports the real shape. */
-  imageUnmeasured: { height: 220 },
-  // `height: 'auto'` undoes the skeleton's own default height, so the four
-  // edges are what size it and it covers whatever box it is put in.
-  placeholder: { bottom: 0, height: 'auto', left: 0, position: 'absolute', right: 0, top: 0 },
-  video: {
-    backgroundColor: colors.fill,
-    borderRadius: radius.md,
-    // Android's VideoView does not clip to the rounded corner on its own.
-    overflow: 'hidden',
-    width: 220,
-  },
-  videoFill: { height: '100%', width: '100%' },
-  gallery: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: GALLERY_GAP,
-    overflow: 'hidden',
-    width: GALLERY_WIDTH,
-  },
-  tile: { backgroundColor: colors.fill, borderRadius: radius.sm, overflow: 'hidden' },
-  fillColumn: { alignSelf: 'stretch' },
-  fillPending: { height: 220 },
-  tileFill: { height: '100%', width: '100%' },
-  tilePlay: {
-    alignItems: 'center',
-    bottom: 0,
-    justifyContent: 'center',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  // White with a shadow rather than a muted grey: it sits on whatever the
-  // first frame happens to be, which is as often bright as dark.
-  tilePlayGlyph: {
-    color: '#fff',
-    fontSize: 18,
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowRadius: 4,
-  },
-}))
+/** This file's sheet, kept in `MediaBubbleV3.styles.ts`. */
+const useStyles = useMediaStylesV3
 
 /**
  * Whether a player has a first frame to draw. Until it does, the box it will
@@ -726,7 +630,6 @@ export function VideoBubble({
 }) {
   const styles = useStyles()
   const v3Sheet = useMediaStylesV3()
-  const v3Look = useV3Home()
   const { v3 } = useTheme()
   const t = useT()
   const preview = mode === 'preview'
@@ -808,13 +711,9 @@ export function VideoBubble({
           */}
           {playing ? null : (
             <View style={styles.tilePlay} pointerEvents="none">
-              {v3Look ? (
-                <View style={v3Sheet.playBadgeLarge}>
-                  <Feather name="play" size={v3.icon.xl} color={v3.colors.onBlue} />
-                </View>
-              ) : (
-                <Text style={styles.tilePlayGlyph}>▶</Text>
-              )}
+              <View style={v3Sheet.playBadgeLarge}>
+                <Feather name="play" size={v3.icon.xl} color={v3.colors.onBlue} />
+              </View>
             </View>
           )}
         </Pressable>
@@ -970,7 +869,6 @@ function GalleryBody({
 }) {
   const styles = useStyles()
   const v3Sheet = useMediaStylesV3()
-  const v3Look = useV3Home()
   const { v3 } = useTheme()
   const t = useT()
 
@@ -1034,16 +932,9 @@ function GalleryBody({
                  * the tile is tapped, so the decoders stay idle.
                  */}
                 <VideoTile url={item.url} />
-                {v3Look ? (
-                  // The board's corner badge, so the frame itself stays seen.
-                  <View style={v3Sheet.playBadge} pointerEvents="none">
-                    <Feather name="play" size={v3.icon.xs} color={v3.colors.onBlue} />
-                  </View>
-                ) : (
-                  <View style={styles.tilePlay} pointerEvents="none">
-                    <Text style={styles.tilePlayGlyph}>▶</Text>
-                  </View>
-                )}
+                <View style={v3Sheet.playBadge} pointerEvents="none">
+                  <Feather name="play" size={v3.icon.xs} color={v3.colors.onBlue} />
+                </View>
               </>
             ) : (
               <ImageTile url={item.url} />

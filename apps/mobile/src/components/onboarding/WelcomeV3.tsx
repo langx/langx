@@ -29,7 +29,7 @@ const PAIR_LOOKS: readonly { hue: PartnerHue; inset: number }[] = [
 
 /**
  * The welcome screen in the redesign's look (`app/(auth)/welcome.tsx` picks
- * it behind `flags.v3Home`). The same three choices in the same order, with
+ * it). The same three choices in the same order, with
  * "look around" still first and yellow because it asks for nothing; the
  * exchanges are colour blocks in the partner hues, ink on colour as every hue
  * is, so the first thing on screen is what the app is for.

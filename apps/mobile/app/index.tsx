@@ -6,7 +6,6 @@ import { LoadFailed } from '../src/components/LoadFailed'
 import { Screen } from '../src/components/ui/Screen'
 import { useSignalAppReady } from '../src/hooks/useAppReady'
 import { takeGuestReturnPage } from '../src/hooks/useGuestSessionReset'
-import { useV3HomeDecision } from '../src/hooks/useV3Home'
 import { useMe } from '../src/api/queries'
 import { getDraft, hydrateDraft, isDraftHydrated } from '../src/hooks/useOnboardingDraft'
 import { authClient } from '../src/lib/auth-client'
@@ -48,16 +47,6 @@ export default function Index() {
   // Taken as this screen mounts, which is the moment after the guest reset
   // that set it: whichever way this visit ends, the next one is not its.
   const [guestReturnPage] = useState(takeGuestReturnPage)
-  /*
-   * Which tab a signed-in launch lands on is `flags.v3Home`'s to say, so the
-   * splash also waits for the config — one attempt of it, which runs beside
-   * the profile request rather than after it, and never longer than
-   * `V3_HOME_WAIT_MS`. Landing first and asking second would put the bar
-   * through a rearrangement a moment after launch.
-   */
-  const v3HomeDecision = useV3HomeDecision()
-  const configSettled = v3HomeDecision !== undefined
-  const v3Home = v3HomeDecision === true
 
   // Reading the stored draft is asynchronous, and redirecting before it lands
   // would send someone who was three screens in back to screen one — the exact
@@ -79,7 +68,7 @@ export default function Index() {
    * screen anyone wanted. Saying so here is what lets the opening animation
    * cover the whole redirect chain instead of ending a beat too early.
    */
-  useSignalAppReady(signedIn ? !isPending && draftReady && configSettled : true)
+  useSignalAppReady(signedIn ? !isPending && draftReady : true)
 
   /*
    * Here because every way into an existing account ends on this screen —
@@ -106,8 +95,7 @@ export default function Index() {
    * this that is a splash with no spinner to end and no button to press — the
    * exact screen the retry below exists to replace.
    */
-  if ((isPending && fetchStatus !== 'paused') || !draftReady || !configSettled)
-    return <SplashFill />
+  if ((isPending && fetchStatus !== 'paused') || !draftReady) return <SplashFill />
 
   /*
    * Before the onboarding branch, because a suspended account has no profile
@@ -164,5 +152,5 @@ export default function Index() {
    */
   if (guestReturnPage && shouldGateGuest(session?.user)) return <Redirect href={guestReturnPage} />
 
-  return <Redirect href={v3Home ? '/(app)/(tabs)/home' : '/(app)/(tabs)/discover'} />
+  return <Redirect href="/(app)/(tabs)/home" />
 }

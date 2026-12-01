@@ -14,11 +14,18 @@ import { describe, expect, it } from 'vitest'
 // Relative to the package root, like `routeLiterals` — vitest runs there.
 const TABS = path.join('app', '(app)', '(tabs)')
 
+/** Tabs whose route only renders a screen kept under `src/screens/`. */
+const DRAWN_ELSEWHERE: Readonly<Record<string, string>> = {
+  'chats.tsx': path.join('src', 'screens', 'ChatsV3Screen.tsx'),
+  'echo.tsx': path.join('src', 'screens', 'EchoV3Screen.tsx'),
+  'me.tsx': path.join('src', 'screens', 'MeScreenV3.tsx'),
+}
+
 describe('tab screens', () => {
   const files = readdirSync(TABS).filter((f) => f.endsWith('.tsx') && f !== '_layout.tsx')
 
   it.each(files)('%s marks every Screen as tabbed', (file) => {
-    const source = readFileSync(path.join(TABS, file), 'utf8')
+    const source = readFileSync(DRAWN_ELSEWHERE[file] ?? path.join(TABS, file), 'utf8')
     const opens = source.match(/<Screen\b[^>]*>/g) ?? []
     expect(opens.length).toBeGreaterThan(0)
     for (const open of opens) expect(open).toMatch(/\btabbed\b/)

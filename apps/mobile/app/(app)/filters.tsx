@@ -12,12 +12,11 @@ import {
 import { router, useLocalSearchParams } from 'expo-router'
 import { useDebounced } from '../../src/hooks/useDebounced'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useCitySearch, useHasFeature, useMe } from '../../src/api/queries'
 import { CountryPicker } from '../../src/components/CountryPicker'
 import { ProWeekTag } from '../../src/components/ProWeekTag'
 import { Button } from '../../src/components/ui/Button'
-import { Chip } from '../../src/components/ui/Chip'
 import { RangeSlider } from '../../src/components/ui/RangeSlider'
 import { Screen } from '../../src/components/ui/Screen'
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl'
@@ -34,12 +33,11 @@ import {
   searchLanguages,
   toParams,
 } from '../../src/lib/discoveryFilters'
-import { makeStyles, useTheme } from '../../src/lib/theme'
+import { useTheme } from '../../src/lib/theme'
 import { genderLabel, genderShortLabel, useDisplayNames, useLocale, useT } from '../../src/i18n'
 import { useScreenInteractive } from '../../src/hooks/useScreenInteractive'
 import { IconButton } from '../../src/components/ui/IconButton'
 import { PressableScale } from '../../src/components/ui/PressableScale'
-import { useV3Home } from '../../src/hooks/useV3Home'
 import { FilterChipV3 } from '../../src/components/people/FilterChipV3'
 import { useFiltersStylesV3 } from '../../src/screens/people/FiltersV3.styles'
 
@@ -56,9 +54,7 @@ type GenderChoice = 'any' | Gender
  * and hiding it makes the paywall feel like a surprise rather than an offer.
  */
 function SectionTitle({ title, locked }: { title: string; locked?: boolean }) {
-  const legacyStyles = useStyles()
-  const v3Styles = useFiltersStylesV3()
-  const styles = useV3Home() ? v3Styles : legacyStyles
+  const styles = useFiltersStylesV3()
   // The one paid plan's mark, from the shared table rather than a typed word.
   const badge = TIER_BADGES.pro
 
@@ -74,18 +70,11 @@ function SectionTitle({ title, locked }: { title: string; locked?: boolean }) {
 
 export default function FiltersScreen() {
   useScreenInteractive()
-  const v3Look = useV3Home()
-  // The redesign's sheet under `flags.v3Home` — same names, same page; see
-  // `FiltersV3.styles.ts` for why it is not a second one.
-  const legacyStyles = useStyles()
-  const v3Styles = useFiltersStylesV3()
-  const styles = v3Look ? v3Styles : legacyStyles
+  const styles = useFiltersStylesV3()
   const theme = useTheme()
-  const colors = v3Look
-    ? { text: theme.v3.colors.fg, textFaint: theme.v3.colors.muted }
-    : theme.colors
+  const colors = { text: theme.v3.colors.fg, textFaint: theme.v3.colors.muted }
   // The language chips, in the look's own drawing; the props are the same.
-  const LanguageChip = v3Look ? FilterChipV3 : Chip
+  const LanguageChip = FilterChipV3
   const t = useT()
   const { locale } = useLocale()
   const names = useDisplayNames()
@@ -265,51 +254,27 @@ export default function FiltersScreen() {
   const count = activeCount(filters)
 
   return (
-    <Screen fluid style={styles.screen} {...(v3Look ? { ground: theme.v3.colors.bg } : {})}>
+    <Screen fluid style={styles.screen} ground={theme.v3.colors.bg}>
       <View style={styles.header}>
-        {v3Look ? (
-          <IconButton
-            icon="x"
-            iconSize={22}
-            accessibilityLabel={t('common.backPlain')}
-            hitSlop={12}
-            onPress={() => goBackTo('/(app)/(tabs)/discover')}
-          />
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.backPlain')}
-            hitSlop={12}
-            onPress={() => goBackTo('/(app)/(tabs)/discover')}
-            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-          >
-            <Feather name="x" size={22} color={colors.text} />
-          </Pressable>
-        )}
+        <IconButton
+          icon="x"
+          iconSize={22}
+          accessibilityLabel={t('common.backPlain')}
+          hitSlop={12}
+          onPress={() => goBackTo('/(app)/(tabs)/discover')}
+        />
         <Text style={styles.title} numberOfLines={1}>
           {t('filters.title')}
         </Text>
-        {v3Look ? (
-          // v3's chips shrink under the finger; the current look's link stays as it was.
-          <PressableScale
-            accessibilityRole="button"
-            onPress={reset}
-            hitSlop={8}
-            style={styles.resetButton}
-          >
-            <Feather name="rotate-ccw" size={18} color={colors.text} />
-            <Text style={styles.reset}>{t('common.reset')}</Text>
-          </PressableScale>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={reset}
-            hitSlop={8}
-            style={styles.resetButton}
-          >
-            <Text style={styles.reset}>{t('common.reset')}</Text>
-          </Pressable>
-        )}
+        <PressableScale
+          accessibilityRole="button"
+          onPress={reset}
+          hitSlop={8}
+          style={styles.resetButton}
+        >
+          <Feather name="rotate-ccw" size={18} color={colors.text} />
+          <Text style={styles.reset}>{t('common.reset')}</Text>
+        </PressableScale>
       </View>
 
       <ScrollView
@@ -549,90 +514,3 @@ export default function FiltersScreen() {
     </Screen>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing, radius }) => ({
-  // The header and footer hairlines run edge to edge, so the screen's gutter
-  // moves onto the three blocks themselves — the same shape as the chat screen.
-  screen: { paddingHorizontal: 0 },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 14,
-    paddingBottom: spacing.md,
-    paddingHorizontal: 20,
-    paddingTop: 6,
-  },
-  // 34 square: the glyph's own hit box, before `hitSlop` widens it.
-  close: { alignItems: 'center', height: 34, justifyContent: 'center', width: 34 },
-  title: { ...font.heading, color: colors.text, flex: 1, fontSize: 24 },
-  resetButton: { height: 40, justifyContent: 'center', paddingHorizontal: 10 },
-  reset: { color: colors.accent, fontSize: 15, fontWeight: '600' },
-  body: { flex: 1 },
-  content: { paddingHorizontal: 20 },
-  section: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    gap: 10,
-    paddingVertical: 22,
-  },
-  first: { paddingTop: spacing.lg },
-  last: { borderBottomWidth: 0, paddingBottom: spacing.xxl },
-  gapMd: { gap: spacing.md },
-  gapLg: { gap: 14 },
-  sectionHead: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  sectionTitle: { ...font.heading, color: colors.text, fontSize: 17 },
-  // Ringed in `pro` at 35%, as the prototype has it. `pro` is a six-digit hex
-  // in both schemes, so the alpha byte can be appended rather than parsed in.
-  proTag: {
-    borderColor: `${colors.pro}59`,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    color: colors.pro,
-    fontSize: 11,
-    fontWeight: '700',
-    overflow: 'hidden',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  hint: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  spread: { alignItems: 'baseline', flexDirection: 'row', justifyContent: 'space-between' },
-  ageValue: { ...font.heading, color: colors.accent, fontSize: 16 },
-  switchRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.lg, paddingTop: 6 },
-  switchText: { flex: 1, gap: 2 },
-  switchLabel: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  switchHint: { color: colors.textMuted, fontSize: 13 },
-  // Radius 14, not the pill: the prototype's one square-ish field. The border
-  // is there from the start so focusing does not shift the text by a pixel.
-  cityInput: {
-    backgroundColor: colors.fill,
-    borderColor: 'transparent',
-    borderRadius: 14,
-    borderWidth: 1,
-    color: colors.text,
-    fontSize: 16,
-    height: 52,
-    paddingHorizontal: 18,
-  },
-  cityInputFocused: { backgroundColor: colors.bg, borderColor: colors.accent },
-  /** Under the field, like the search results on Discover's own row. */
-  cityList: { borderRadius: 14, overflow: 'hidden' },
-  cityOption: {
-    backgroundColor: colors.fill,
-    borderBottomColor: colors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 2,
-    paddingHorizontal: 18,
-    paddingVertical: spacing.sm + 2,
-  },
-  cityOptionName: { color: colors.text, fontSize: 16 },
-  cityOptionWhere: { color: colors.textMuted, fontSize: 13 },
-  pressed: { opacity: 0.7 },
-  footer: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingBottom: 28,
-    paddingHorizontal: 20,
-    paddingTop: spacing.md,
-  },
-}))

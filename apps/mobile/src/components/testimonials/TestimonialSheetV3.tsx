@@ -10,7 +10,7 @@ import { Button } from '../ui/Button'
 import type { TestimonialSubject } from './TestimonialSheet'
 
 /**
- * v3's drawing of the review sheet, behind `flags.v3Home`: the kit's sheet
+ * v3's drawing of the review sheet: the kit's sheet
  * with its handle, the partner's face beside the headline, the redesign's
  * text field, and the two pills — Cancel outlined, Publish the one yellow.
  * "Delete review" is the red outline v3 gives an action that cannot be
@@ -18,7 +18,7 @@ import type { TestimonialSubject } from './TestimonialSheet'
  *
  * Drawing only. What is saved, what the rules say and what a failure reads
  * as are `TestimonialSheet`'s, so the sheet tells the same thing from every
- * door in both looks.
+ * door.
  */
 export function TestimonialFormV3({
   subject,
@@ -49,8 +49,7 @@ export function TestimonialFormV3({
   const { v3 } = useTheme()
   const t = useT()
   const insets = useSafeAreaInsets()
-  // The current look reads a refusal out through a live region on its own
-  // error line; `FieldV3`'s error line has none, so it is said here.
+  // `FieldV3`'s error line has no live region, so a refusal is said here.
   useEffect(() => {
     if (error) AccessibilityInfo.announceForAccessibility(error)
   }, [error])
