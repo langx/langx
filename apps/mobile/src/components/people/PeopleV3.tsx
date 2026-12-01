@@ -106,12 +106,11 @@ export interface PeopleV3Props {
 }
 
 /**
- * People's People segment in the v3 look, behind `flags.v3Home` (`V-People`).
+ * People's People segment in the v3 look (`V-People`).
  *
  * Only the drawing. Every decision about what the list holds — the sort, the
  * filters, Nearby's permission dance, search — stays in `discover.tsx`, which
- * hands this its answers; with the flag off that screen draws its own list
- * exactly as before.
+ * hands this its answers.
  *
  * The list is virtualised, its rows memoised and keyed by id, and nothing
  * animates in or out of it (rule 13).

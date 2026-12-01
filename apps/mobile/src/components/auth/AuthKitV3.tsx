@@ -20,7 +20,7 @@ import { Screen } from '../ui/Screen'
 
 /*
  * The pieces the sign-in screens share in the redesign's look (`V-SignIn`,
- * `V-SignUp`, `V-ForgotPassword`, …), behind `flags.v3Home`.
+ * `V-SignUp`, `V-ForgotPassword`, …).
  *
  * These screens are on the launch path — a stranger reaches sign-up straight
  * from the welcome screen — so, like `WizardV3`, nothing here imports

@@ -20,31 +20,24 @@ const SEED = '64f1c0ffee64f1c0ffee64f1'
 describe('avatarSource', () => {
   const base = { url: undefined, seed: SEED, size: 40, rev: undefined, pixelRatio: 3, apiBase: API }
 
-  it('keeps the photo whatever the flag says', () => {
+  it('keeps the photo', () => {
     const url = 'https://media.example/a.jpg'
-    expect(avatarSource({ ...base, url, v3: true })).toBe(url)
-    expect(avatarSource({ ...base, url, v3: false })).toBe(url)
+    expect(avatarSource({ ...base, url })).toBe(url)
   })
 
-  it('draws today’s face with the flag off', () => {
-    expect(avatarSource({ ...base, v3: false })).toBe(`${API}/public/avatar/${SEED}`)
-  })
-
-  it('asks for the v3 PNG with the flag on, sized for the screen and cut for the size shown', () => {
+  it('asks for the v3 PNG, sized for the screen and cut for the size shown', () => {
     // 40pt on a 3x screen: 120px wanted, 160 is the nearest step up; still the small cut.
-    expect(avatarSource({ ...base, v3: true })).toBe(
-      `${API}/public/avatar/v3/${SEED}?s=160&c=small`,
-    )
-    expect(avatarSource({ ...base, size: 128, pixelRatio: 2, v3: true, rev: '1-W07-3' })).toBe(
+    expect(avatarSource({ ...base })).toBe(`${API}/public/avatar/v3/${SEED}?s=160&c=small`)
+    expect(avatarSource({ ...base, size: 128, pixelRatio: 2, rev: '1-W07-3' })).toBe(
       `${API}/public/avatar/v3/${SEED}?s=480&c=full&v=1-W07-3`,
     )
-    expect(avatarSource({ ...base, size: 76, pixelRatio: 1, v3: true })).toBe(
+    expect(avatarSource({ ...base, size: 76, pixelRatio: 1 })).toBe(
       `${API}/public/avatar/v3/${SEED}?s=96&c=flat`,
     )
   })
 
   it('has nothing to draw without a photo or an id, so the initials show', () => {
-    expect(avatarSource({ ...base, seed: undefined, v3: true })).toBeUndefined()
+    expect(avatarSource({ ...base, seed: undefined })).toBeUndefined()
   })
 })
 
@@ -93,11 +86,11 @@ describe('the picker', () => {
 
   it('fetches no more than a grid needs when told so', () => {
     const base = { url: undefined, seed: SEED, rev: undefined, apiBase: API }
-    expect(avatarSource({ ...base, size: 64, pixelRatio: 3, v3: true, maxPixels: 160 })).toBe(
+    expect(avatarSource({ ...base, size: 64, pixelRatio: 3, maxPixels: 160 })).toBe(
       `${API}/public/avatar/v3/${SEED}?s=160&c=flat`,
     )
     // A cap above what the screen wants changes nothing.
-    expect(avatarSource({ ...base, size: 40, pixelRatio: 1, v3: true, maxPixels: 160 })).toBe(
+    expect(avatarSource({ ...base, size: 40, pixelRatio: 1, maxPixels: 160 })).toBe(
       `${API}/public/avatar/v3/${SEED}?s=48&c=small`,
     )
   })

@@ -42,14 +42,13 @@ export function openCollection(kind: CosmeticKind): void {
 }
 
 /**
- * The redesign's store home, behind `flags.v3Home` (`app/(app)/wallet/store.tsx`
- * picks it). Drawn from `V-Shop`.
+ * The store home (`app/(app)/wallet/store.tsx`), drawn from `V-Shop`.
  *
  * From the top: the featured collections on their own grounds, the one thing
  * the balance buys right now — the screen's only yellow — what is next on
  * each ladder, the three collections, and the streak's freeze and repair,
- * which are today's rows on today's grey block. Every price is today's, from
- * `buildStoreOffers`, and every purchase is today's (`useStoreV3`).
+ * on a grey block. Every price comes from `buildStoreOffers`, and every
+ * purchase goes through `useStoreV3`.
  *
  * The drawing's "New this week" became "Up next": nothing in the catalogue
  * records when an item arrived, so a row that called things new would have

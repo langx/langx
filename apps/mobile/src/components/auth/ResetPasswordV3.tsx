@@ -13,8 +13,7 @@ import {
 } from './AuthKitV3'
 
 /**
- * Setting a new password in the redesign's look (`V-ResetPassword`), behind
- * `flags.v3Home`. `app/(auth)/reset-password.tsx` keeps the token, the
+ * Setting a new password in the redesign's look (`V-ResetPassword`),. `app/(auth)/reset-password.tsx` keeps the token, the
  * request and the pair's rule.
  *
  * No back row, as today: the mailed link is the only way in, so there is

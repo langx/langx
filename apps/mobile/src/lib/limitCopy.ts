@@ -2,7 +2,6 @@ import {
   isPaidTier,
   PLAN_LIMITS,
   QUOTA_WINDOW_MS,
-  TOKEN_RULES,
   type PlanLimits,
   type PlanTier,
 } from '@langx/shared'
@@ -69,11 +68,6 @@ export function chatVoiceLimitText(t: TranslateFn): string {
     count: PLAN_LIMITS.free.chatVoicesPerDay ?? 0,
     window: t('chat.limitWindow', { count: QUOTA_WINDOW_MS / HOUR_MS }),
   })
-}
-
-/** The streak page's note on what a freeze and a repair each cover. */
-export function streakProtectText(t: TranslateFn): string {
-  return t('streak.protectBody', { count: TOKEN_RULES.sinks.dayRepairMaxAgeDays })
 }
 
 /**

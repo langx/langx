@@ -7,7 +7,6 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
-  type ColorValue,
   type PressableProps,
   type StyleProp,
   type ViewStyle,
@@ -25,120 +24,13 @@ import { syncIconBadge } from '../../../src/lib/iconBadge'
 import { TAB_BADGE_SIZE, badgeGrew, v3TabBadgeStyle } from '../../../src/lib/countBadge'
 import { unreadBadge } from '../../../src/lib/unreadBadge'
 import { v3TabBarHeight, v3TabLabelScale } from '../../../src/lib/tabLabelScale'
-import { useV3Home } from '../../../src/hooks/useV3Home'
 import { useReduceMotion } from '../../../src/hooks/useReduceMotion'
 import { PressableScale } from '../../../src/components/ui/PressableScale'
 import { EASE_OUT } from '../../../src/lib/theme/motionAnimated'
 import { DURATION, PRESS_SCALE_GLYPH } from '../../../src/lib/theme/motionValues'
 
 /**
- * Feather rather than Lucide, which is what the design specifies: Lucide is a
- * fork of Feather and draws the same glyphs, but `lucide-react-native` needs
- * `react-native-svg`, and @expo/vector-icons is already a dependency. A whole
- * native module for a set of icons we already have is not a trade worth making.
- */
-function TabIcon({
-  name,
-  color,
-  tour,
-}: {
-  name: keyof typeof Feather.glyphMap
-  color: ColorValue
-  /**
-   * The id the first-run tour points at, on the three tabs it introduces.
-   * Discover has none: it is the tab the tour plays on, so there is nothing to
-   * say about the icon for the screen already filling the screen.
-   */
-  tour?: TourTargetId
-}) {
-  // 26 and no more: the bar lays each icon out in a 31 by 28 slot, and a
-  // glyph taller than that spills onto the word under it.
-  const icon = <Feather name={name} size={26} color={color} />
-  /*
-   * Padded, and a rounded square rather than a circle: a hole that hugs a
-   * 26-point glyph reads as a speck, not as "this tab", and a circle around a
-   * square-ish target reads as a different kind of thing from the hard-edged
-   * holes every other step cuts. The padding is on the measurement, not on the
-   * view — see `TourTarget` — so the bar itself is untouched.
-   */
-  return tour ? (
-    <TourTarget id={tour} pad={14} radius={14}>
-      {icon}
-    </TourTarget>
-  ) : (
-    icon
-  )
-}
-
-/**
- * The bar's own label style, kept as a constant because a screen that sets
- * `tabBarLabelStyle` of its own replaces this one rather than merging with it
- * — and Echo sets one.
- */
-const TAB_LABEL = { fontSize: 11, fontWeight: '600' } as const
-
-/**
- * The raised disc under the Echo tab, and the geometry that keeps the five
- * words on one line.
- *
- * `tabBarIconStyle` overrides the fixed slot the bar lays out for an icon —
- * 31 by 28 — so the disc has to hand back what it borrows: it starts
- * `ECHO_LIFT` above the other glyphs and gives the remainder of the 28 back
- * underneath, which is what `marginBottom` works out to. Get either margin
- * wrong and Echo's label sits off the line the other four share.
- *
- * The lift stops at 20 because the part of the disc that clears the bar's top
- * edge is drawn but not tappable on Android, which delivers no touch outside a
- * view's parent. At 20 the disc's centre and two thirds of its face stay
- * inside the bar; a taller lift would start trading looks for a dead target.
- */
-const ECHO_SIZE = 46
-const ECHO_LIFT = 20
-const ECHO_GLYPH = 26
-const ECHO_ICON_STYLE = {
-  width: ECHO_SIZE,
-  height: ECHO_SIZE,
-  marginTop: -ECHO_LIFT,
-  marginBottom: 28 + ECHO_LIFT - ECHO_SIZE,
-} as const
-
-/**
- * Accent whether the tab is focused or not, which is the whole point: the bar
- * renders every icon twice and cross-fades an active copy against an inactive
- * one, and this one has nothing to fade between. Echo is the habit the app is
- * built around, and a habit that only announces itself once you are already
- * looking at it announces nothing.
- *
- * The tour hole hugs the disc — `pad={6}` and a circle, against the 14-point
- * square the flat glyphs need — because a 46-point disc is already the size of
- * a thing you can point at.
- */
-function EchoTabIcon() {
-  const styles = useStyles()
-  const { colors, radius } = useTheme()
-  return (
-    <TourTarget id="tabEcho" pad={6} radius={radius.pill}>
-      <View style={styles.echoDisc}>
-        <Feather name="repeat" size={ECHO_GLYPH} color={colors.textInverse} />
-      </View>
-    </TourTarget>
-  )
-}
-
-const useStyles = makeStyles(({ cardShadow, colors, radius }) => ({
-  echoDisc: {
-    ...cardShadow,
-    alignItems: 'center',
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    height: ECHO_SIZE,
-    justifyContent: 'center',
-    width: ECHO_SIZE,
-  },
-}))
-
-/**
- * The redesign's bar, behind `flags.v3Home`: Home · Chats · Echo · People ·
+ * The redesign's bar: Home · Chats · Echo · People ·
  * Me, drawn from the design canvas's tab bar.
  *
  * The tab you are on sits in a grey pill; the rest are the muted glyph alone.
@@ -378,11 +270,10 @@ const useV3Styles = makeStyles(({ v3 }) => ({
 }))
 
 /**
- * The five tabs, and only the five tabs — one of two sets of five.
+ * The five tabs, and only the five tabs.
  *
  * The rule the number is standing in for is the one that matters, and adding
- * Echo did not touch it, nor does the second set: nothing that is not a tab
- * may be registered here.
+ * Echo did not touch it: nothing that is not a tab may be registered here.
  *
  * Every other signed-in screen used to be registered here too, as a
  * `Tabs.Screen` with `href: null` and a hidden bar — which made them tabs
@@ -392,21 +283,17 @@ const useV3Styles = makeStyles(({ v3 }) => ({
  * screens now, in the layout above this one; this navigator is the stack's
  * first entry.
  *
- * **Which five is `flags.v3Home`'s** (`useV3Home`, read once per launch).
- * Off — the default, and every build older than the flag — it is today's
- * Discover · Chats · Echo · Feed · Me. On, it is the redesign's Home · Chats ·
- * Echo · People · Me: People is the `discover` route under a new word, with
- * Discover and Feed as its two segments, so every link and push that names
- * `/discover` still lands. Each set registers the other's odd one out with
+ * The five are Home · Chats · Echo · People · Me. People is the `discover`
+ * route under a new word, with Discover and Feed as its two segments, so every
+ * link and push that names `/discover` still lands. `feed` is registered with
  * `href: null` — expo-router makes a tab of every file in this folder, and a
- * hidden one is the only way for a route to exist without a button. They are
- * still tabs, not stack screens, so the rule above holds: `feed` redirects to
- * People's Posts segment when hidden, and `home` to Discover.
+ * hidden one is the only way for a route to exist without a button. It is
+ * still a tab, not a stack screen, so the rule above holds; it redirects to
+ * People's Posts segment.
  */
 export default function TabsLayout() {
-  const { colors, v3 } = useTheme()
+  const { v3 } = useTheme()
   const t = useT()
-  const v3Home = useV3Home()
   const insets = useSafeAreaInsets()
   const { fontScale } = useWindowDimensions()
   /*
@@ -459,224 +346,102 @@ export default function TabsLayout() {
     if (unread.data !== undefined) void syncIconBadge(unread.data)
   }, [unread.data, unread.dataUpdatedAt])
 
-  if (v3Home) {
-    return (
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: v3.colors.fg,
-          tabBarInactiveTintColor: v3.colors.muted,
-          tabBarShowLabel: true,
-          tabBarAllowFontScaling: false,
-          tabBarLabelStyle: v3Label,
-          tabBarLabelPosition: 'below-icon',
-          tabBarIconStyle: V3_PILL,
-          tabBarButton: (props) => <V3TabButton {...props} />,
-          /*
-           * A tab out of sight stops rendering until it is back: every socket
-           * patch used to re-render all five, the four nobody was looking at
-           * included. Updates queued meanwhile land when it is focused again.
-           */
-          freezeOnBlur: true,
-          /*
-           * Taller than the bar's own 49: the pill is 32 and the word under it
-           * 16, which the default height clips. A custom height replaces the
-           * bar's whole sum, so the bottom inset is added back here, and so is
-           * whatever the word's line has grown by. A smaller text size leaves
-           * the bar as it is.
-           */
-          tabBarStyle: {
-            backgroundColor: v3.colors.bg,
-            borderTopColor: v3.colors.line,
-            height: v3TabBarHeight({
-              base: V3_BAR_HEIGHT,
-              lineHeight: v3.type.label.lineHeight,
-              labelScale,
-              bottomInset: insets.bottom,
-            }),
-          },
-        }}
-      >
-        <Tabs.Screen
-          name="home"
-          options={{
-            title: t('tabs.home'),
-            tabBarIcon: ({ focused }) => <V3TabIcon name="home" focused={focused} />,
-          }}
-        />
-        <Tabs.Screen
-          name="chats"
-          options={{
-            title: t('tabs.chats'),
-            // Blue, as the drawing has it: in this bar a count is news, and
-            // red is kept for what went wrong.
-            tabBarIcon: ({ focused }) => (
-              <V3TabIcon
-                name="message-square"
-                focused={focused}
-                badge={{ text: badge, count: unread.data, look: 'blue' }}
-              />
-            ),
-            tabBarButton: (props) => <V3TabButton {...props} tour="tabChats" />,
-          }}
-        />
-        <Tabs.Screen
-          name="echo"
-          options={{
-            title: t('tabs.echo'),
-            tabBarIcon: ({ focused }) => (
-              <V3TabIcon
-                name="repeat"
-                focused={focused}
-                badge={{ text: echoBadge, count: echoDue, look: 'pill' }}
-              />
-            ),
-            tabBarButton: (props) => <V3TabButton {...props} tour="tabEcho" />,
-          }}
-        />
-        <Tabs.Screen
-          name="discover"
-          options={{
-            title: t('tabs.people'),
-            tabBarIcon: ({ focused }) => <V3TabIcon name="users" focused={focused} />,
-          }}
-        />
-        <Tabs.Screen
-          name="me"
-          options={{
-            title: t('tabs.me'),
-            tabBarIcon: ({ focused }) => (
-              <V3TabIcon
-                name="user"
-                focused={focused}
-                badge={{ text: meBadge, count: meCount, look: 'blue' }}
-              />
-            ),
-          }}
-        />
-        {/* People's Posts segment now; reached by a link, it redirects there. */}
-        <Tabs.Screen name="feed" options={{ href: null }} />
-      </Tabs>
-    )
-  }
-
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        // `textFaint`, not `textMuted`: v3's inactive tab is the tertiary
-        // grey, so the active blue is the only thing with weight in the bar.
-        tabBarInactiveTintColor: colors.textFaint,
-        // v3 brings the words back under the icons — 11px, semibold.
+        tabBarActiveTintColor: v3.colors.fg,
+        tabBarInactiveTintColor: v3.colors.muted,
         tabBarShowLabel: true,
-        tabBarLabelStyle: TAB_LABEL,
-        /*
-         * Forced, rather than left to the bar's own rule, which moves the words
-         * beside the icons once the window is 768 points wide — the web build,
-         * on a desktop. Echo's disc is laid out as a column: it borrows space
-         * above the glyph and returns it below the word, and in a row there is
-         * no below.
-         */
+        tabBarAllowFontScaling: false,
+        tabBarLabelStyle: v3Label,
         tabBarLabelPosition: 'below-icon',
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarIconStyle: V3_PILL,
+        tabBarButton: (props) => <V3TabButton {...props} />,
+        /*
+         * A tab out of sight stops rendering until it is back: every socket
+         * patch used to re-render all five, the four nobody was looking at
+         * included. Updates queued meanwhile land when it is focused again.
+         */
+        freezeOnBlur: true,
+        /*
+         * Taller than the bar's own 49: the pill is 32 and the word under it
+         * 16, which the default height clips. A custom height replaces the
+         * bar's whole sum, so the bottom inset is added back here, and so is
+         * whatever the word's line has grown by. A smaller text size leaves
+         * the bar as it is.
+         */
+        tabBarStyle: {
+          backgroundColor: v3.colors.bg,
+          borderTopColor: v3.colors.line,
+          height: v3TabBarHeight({
+            base: V3_BAR_HEIGHT,
+            lineHeight: v3.type.label.lineHeight,
+            labelScale,
+            bottomInset: insets.bottom,
+          }),
+        },
       }}
     >
       <Tabs.Screen
-        name="discover"
+        name="home"
         options={{
-          title: t('tabs.discover'),
-          tabBarIcon: ({ color }) => <TabIcon name="search" color={color} />,
+          title: t('tabs.home'),
+          tabBarIcon: ({ focused }) => <V3TabIcon name="home" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="chats"
         options={{
           title: t('tabs.chats'),
-          tabBarIcon: ({ color }) => (
-            <TabIcon name="message-square" color={color} tour="tabChats" />
+          // Blue, as the drawing has it: in this bar a count is news, and
+          // red is kept for what went wrong.
+          tabBarIcon: ({ focused }) => (
+            <V3TabIcon
+              name="message-square"
+              focused={focused}
+              badge={{ text: badge, count: unread.data, look: 'blue' }}
+            />
           ),
-          /*
-           * A message that arrives while somebody is on another tab was
-           * invisible until they went looking for it. The count comes from
-           * the server rather than from the loaded chat list, which is paged
-           * and would only ever total what had been scrolled to.
-           */
-          ...(badge
-            ? {
-                tabBarBadge: badge,
-                tabBarBadgeStyle: {
-                  backgroundColor: colors.danger,
-                  color: colors.textInverse,
-                  fontSize: 11,
-                  fontWeight: '700',
-                },
-              }
-            : {}),
+          tabBarButton: (props) => <V3TabButton {...props} tour="tabChats" />,
         }}
       />
       <Tabs.Screen
         name="echo"
         options={{
           title: t('tabs.echo'),
-          tabBarIcon: () => <EchoTabIcon />,
-          tabBarIconStyle: ECHO_ICON_STYLE,
-          // The word under the disc is lit for the same reason the disc is.
-          tabBarLabelStyle: { ...TAB_LABEL, color: colors.accent, fontWeight: '700' },
-          /*
-           * `ink`, where this badge used to be `accent` and the other two are
-           * `danger`. Red in this bar means somebody is waiting for you, and a
-           * due count is an invitation you made to yourself — that part has
-           * not changed. What changed is that accent is now the disc the badge
-           * sits on, so the old colour would have gone missing over exactly
-           * the half of the badge that overlaps it. Ink reads on both.
-           */
-          ...(echoBadge
-            ? {
-                tabBarBadge: echoBadge,
-                tabBarBadgeStyle: {
-                  backgroundColor: colors.ink,
-                  color: colors.bg,
-                  fontSize: 11,
-                  fontWeight: '700',
-                },
-              }
-            : {}),
+          tabBarIcon: ({ focused }) => (
+            <V3TabIcon
+              name="repeat"
+              focused={focused}
+              badge={{ text: echoBadge, count: echoDue, look: 'pill' }}
+            />
+          ),
+          tabBarButton: (props) => <V3TabButton {...props} tour="tabEcho" />,
         }}
       />
       <Tabs.Screen
-        name="feed"
+        name="discover"
         options={{
-          title: t('tabs.feed'),
-          tabBarIcon: ({ color }) => <TabIcon name="align-left" color={color} tour="tabFeed" />,
+          title: t('tabs.people'),
+          tabBarIcon: ({ focused }) => <V3TabIcon name="users" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="me"
         options={{
           title: t('tabs.me'),
-          tabBarIcon: ({ color }) => <TabIcon name="user" color={color} />,
-          /*
-           * The notification centre lives behind the bell in this tab's
-           * header, so the tab is where its count has to show — somebody on
-           * Chats has no other way of learning there is anything to read.
-           * Spread rather than passed as `undefined`, like the badge above.
-           */
-          ...(meBadge
-            ? {
-                tabBarBadge: meBadge,
-                tabBarBadgeStyle: {
-                  backgroundColor: colors.danger,
-                  color: colors.textInverse,
-                  fontSize: 11,
-                  fontWeight: '700',
-                },
-              }
-            : {}),
+          tabBarIcon: ({ focused }) => (
+            <V3TabIcon
+              name="user"
+              focused={focused}
+              badge={{ text: meBadge, count: meCount, look: 'blue' }}
+            />
+          ),
         }}
       />
-      {/* The redesign's Home, behind `flags.v3Home`; reached by a link, it redirects to Discover. */}
-      <Tabs.Screen name="home" options={{ href: null }} />
+      {/* People's Posts segment now; reached by a link, it redirects there. */}
+      <Tabs.Screen name="feed" options={{ href: null }} />
     </Tabs>
   )
 }

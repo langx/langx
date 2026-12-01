@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { Animated, type ViewStyle } from 'react-native'
 import { useReduceMotion } from '../../hooks/useReduceMotion'
-import { useV3Home } from '../../hooks/useV3Home'
 import { sharedLoop } from '../../lib/sharedLoop'
 // `radius` stays a direct import: it is scheme-independent, and `corner`
 // defaults from it before any hook could have run.
@@ -57,7 +56,6 @@ export function Skeleton({
 }) {
   const styles = useStyles()
   const reduceMotion = useReduceMotion()
-  const v3Look = useV3Home()
 
   useEffect(() => {
     // Reduced motion: a still block, a little stronger than the pulse's low
@@ -74,7 +72,7 @@ export function Skeleton({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[
-        v3Look ? styles.blockV3 : styles.block,
+        styles.blockV3,
         { borderRadius: corner, height, opacity: reduceMotion ? STILL_OPACITY : pulse },
         width ? { width } : null,
         style,
@@ -83,10 +81,9 @@ export function Skeleton({
   )
 }
 
-const useStyles = makeStyles(({ colors, v3 }) => ({
-  block: { backgroundColor: colors.border },
+const useStyles = makeStyles(({ v3 }) => ({
   /*
-   * Under `flags.v3Home`: the `track` grey, v3's colour for a thing not yet
+   * The `track` grey, v3's colour for a thing not yet
    * filled in (the progress bar's empty part). `surface` would vanish on the
    * grey cards the v3 screens put their placeholders on.
    */

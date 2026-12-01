@@ -30,7 +30,7 @@ function isFeedbackKind(value: string | undefined): value is FeedbackKind {
 
 /**
  * Reporting a bug or asking for a feature, in the redesign's look
- * (`V-SetFeedback`), behind `flags.v3Home`. The upload-then-send order, the
+ * (`V-SetFeedback`). The upload-then-send order, the
  * refusals told apart and every word are `settings/feedback.tsx`'s — and,
  * as there, no amount appears and none is promised.
  */

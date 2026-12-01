@@ -30,13 +30,12 @@ export function GiftCodeLinkV3({ onPress }: { onPress: () => void }) {
 }
 
 /**
- * v3's drawing of the gift-code sheet, behind `flags.v3Home`: the kit's sheet
+ * v3's drawing of the gift-code sheet: the kit's sheet
  * with a handle and a ✕, the redesign's text field, and Redeem as the sheet's
- * one yellow. The ✕ is Close — the current look's second button — so the
- * field and its answer keep the room.
+ * one yellow. The ✕ is Close, so the field and its answer keep the room.
  *
  * Drawing only. What a code does, what each refusal reads as and when `me`
- * is refetched stay in `GiftCodeEntry`, in both looks.
+ * is refetched stay in `GiftCodeEntry`.
  */
 export function GiftCodeSheetV3({
   code,

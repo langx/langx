@@ -1,11 +1,10 @@
 import { router } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useT, type MessageKey } from '../i18n'
 import { useProfileCache } from '../hooks/useProfileCache'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import {
   dismissMessageBanner,
   MESSAGE_BANNER_DURATION_MS,
@@ -37,10 +36,7 @@ import { PressableScale } from './ui/PressableScale'
  */
 export function MessageBannerHost() {
   const { spacing } = useTheme()
-  const v3Look = useV3Home()
-  const currentStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const styles = v3Look ? v3Styles : currentStyles
+  const styles = useStylesV3()
   const t = useT()
   const insets = useSafeAreaInsets()
   const reduce = useReduceMotion()
@@ -54,8 +50,8 @@ export function MessageBannerHost() {
   // up neither replays its entrance nor restarts its clock.
   const reduceRef = useRef(reduce)
   reduceRef.current = reduce
-  const v3LookRef = useRef(v3Look)
-  v3LookRef.current = v3Look
+  const v3LookRef = useRef(true)
+  v3LookRef.current = true
   /*
    * Fresh values for every banner, not one pair reused. After a v3 exit the
    * old pair is native and sits at 0; `setValue(1)` on a native value is not
@@ -77,7 +73,7 @@ export function MessageBannerHost() {
     [bannerId],
   )
   // The v3 look leaves the way it came; the current one still vanishes.
-  const animateExit = v3Look && !reduce
+  const animateExit = !reduce
 
   useEffect(() => subscribeToMessageBanner(setHead), [])
 
@@ -160,7 +156,7 @@ export function MessageBannerHost() {
   }
   const face = (
     <>
-      <Avatar url={sender?.avatarUrl} name={name} seed={banner.senderId} size={v3Look ? 44 : 36} />
+      <Avatar url={sender?.avatarUrl} name={name} seed={banner.senderId} size={44} />
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
           {name}
@@ -188,67 +184,19 @@ export function MessageBannerHost() {
         },
       ]}
     >
-      {v3Look ? (
-        // A card that opens a chat: the card press, not the button one.
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('chats.bannerA11y', { name })}
-          onPress={open}
-          scaleTo={PRESS_SCALE_CARD}
-          style={styles.card}
-          touchStyle={v3Styles.touch}
-        >
-          {face}
-        </PressableScale>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('chats.bannerA11y', { name })}
-          onPress={open}
-          style={styles.card}
-        >
-          {face}
-        </Pressable>
-      )}
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={t('chats.bannerA11y', { name })}
+        onPress={open}
+        scaleTo={PRESS_SCALE_CARD}
+        style={styles.card}
+        touchStyle={styles.touch}
+      >
+        {face}
+      </PressableScale>
     </Animated.View>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing, radius }) => ({
-  // Top, like the toast, and for the same reason: the bottom of every
-  // signed-in screen is where the tab bar is, and this one is tappable.
-  layer: {
-    alignItems: 'center',
-    // Not decoration: without it this layer paints *behind* the navigator's
-    // screens on native, whatever order the tree puts it in. See
-    // `overlayLayers.ts` — this is the bug the first iOS device test hit.
-    elevation: OVERLAY_LAYER.messageBanner,
-    left: 0,
-    paddingHorizontal: spacing.lg,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: OVERLAY_LAYER.messageBanner,
-  },
-  // A surface card rather than the toast's solid yellow: this is somebody
-  // else's message, not the app reporting on itself, and it carries a face.
-  card: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    maxWidth: 420,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    width: '100%',
-  },
-  text: { flex: 1 },
-  name: { ...font.body, color: colors.text, fontWeight: '600' },
-  preview: { ...font.caption, color: colors.textMuted },
-}))
 
 /*
  * No board draws the banner. It is a v3 row lifted off the screen: the grey

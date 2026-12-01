@@ -22,7 +22,7 @@ import { showToast } from '../../lib/toast'
 
 /**
  * Approving a sign-in elsewhere, and where you are signed in, in the
- * redesign's look (`V-LinkDevice`), behind `flags.v3Home`.
+ * redesign's look (`V-LinkDevice`).
  *
  * **Scanning a code still signs nothing in.** The claim-then-decide order,
  * the one message for every failure, the emptied field, the wait for the new

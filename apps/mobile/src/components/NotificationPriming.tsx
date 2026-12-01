@@ -25,7 +25,7 @@ export function NotificationPriming({
   look,
 }: {
   /**
-   * The redesign's panel (`flags.v3Home`): Echo's tint, and the two answers
+   * The redesign's panel : Echo's tint, and the two answers
    * as pills — Enable in the blue, since it is the main action that does not
    * commit, so the screen's one yellow stays on its own button.
    */

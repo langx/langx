@@ -122,8 +122,6 @@ export type BurstTrigger =
 export interface BurstMoment {
   trigger: BurstTrigger
   body: string
-  /** The v3 look. The current look never bursts. */
-  v3: boolean
   reduceMotion: boolean
   /** This thread is the screen in front. */
   focused: boolean
@@ -153,7 +151,7 @@ export interface BurstMoment {
  * looks like a glitch.
  */
 export function shouldPlayBurst(moment: BurstMoment): boolean {
-  if (!moment.v3 || moment.reduceMotion || moment.playing || !moment.hero) return false
+  if (moment.reduceMotion || moment.playing || !moment.hero) return false
   if (burstEmoji(moment.body).length === 0) return false
   switch (moment.trigger) {
     case 'history':

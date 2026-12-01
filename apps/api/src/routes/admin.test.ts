@@ -2207,13 +2207,19 @@ describe('the operator panel', () => {
       const admin = await newUser()
       await makeAdmin(admin)
 
-      const on = await post(admin, '/admin/app-config/flags', { flag: 'v3Home', value: true })
+      const on = await post(admin, '/admin/app-config/flags', {
+        flag: 'streakRepairPush',
+        value: true,
+      })
       expect(on.statusCode).toBe(200)
-      expect(on.json<AppConfig>().flags.v3Home).toBe(true)
+      expect(on.json<AppConfig>().flags.streakRepairPush).toBe(true)
       const flags = (await get(admin, '/admin/stats')).json<AdminStats>().system.config.flags
-      expect(flags).toEqual({ ...DEFAULT_APP_CONFIG.flags, v3Home: true })
+      expect(flags).toEqual({ ...DEFAULT_APP_CONFIG.flags, streakRepairPush: true })
 
-      const off = await post(admin, '/admin/app-config/flags', { flag: 'v3Home', value: false })
+      const off = await post(admin, '/admin/app-config/flags', {
+        flag: 'streakRepairPush',
+        value: false,
+      })
       expect(off.json<AppConfig>().flags).toEqual(DEFAULT_APP_CONFIG.flags)
     })
 
@@ -2258,10 +2264,10 @@ describe('the operator panel', () => {
       await makeAdmin(admin)
 
       for (const body of [
-        { flag: 'v3Home', value: 'true' },
-        { flag: 'v3Home', value: 1 },
-        { flag: 'v3Home' },
-        { flag: 'v3Home', value: true, maintenance: { enabled: true } },
+        { flag: 'streakRepairPush', value: 'true' },
+        { flag: 'streakRepairPush', value: 1 },
+        { flag: 'streakRepairPush' },
+        { flag: 'streakRepairPush', value: true, maintenance: { enabled: true } },
       ]) {
         const response = await post(admin, '/admin/app-config/flags', body)
         expect(response.statusCode, JSON.stringify(body)).toBe(400)
@@ -2292,7 +2298,7 @@ describe('the operator panel', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/admin/app-config/flags',
-        payload: { flag: 'v3Home', value: true },
+        payload: { flag: 'streakRepairPush', value: true },
       })
       expect(response.statusCode).toBe(401)
     })
@@ -2300,7 +2306,7 @@ describe('the operator panel', () => {
     it('is not something an ordinary member can do', async () => {
       const member = await newUser()
       const response = await post(member, '/admin/app-config/flags', {
-        flag: 'v3Home',
+        flag: 'streakRepairPush',
         value: true,
       })
       expect(response.statusCode).toBe(403)

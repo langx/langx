@@ -1,20 +1,6 @@
 import { LANGUAGES, SUPPORTED_LOCALES } from '@langx/shared'
 import { useMemo, useState } from 'react'
-import Feather from '@expo/vector-icons/Feather'
-import { Pressable, ScrollView, TextInput, View } from 'react-native'
-import { makeStyles, useTheme } from '../lib/theme'
-import { useDisplayNames, useT } from '../i18n'
-import { Chip } from './ui/Chip'
-
-interface LanguagePickerProps {
-  selected: string[]
-  onToggle: (code: string) => void
-  /** Codes that cannot be picked here because they are already used elsewhere. */
-  disabledCodes?: string[]
-  /** What a disabled chip says after its name — "Learning" on the native tab. */
-  disabledLabel?: string
-  max?: number
-}
+import { useDisplayNames } from '../i18n'
 
 /**
  * The interface locales, as speakable languages, in the catalogue's own order.
@@ -26,112 +12,6 @@ interface LanguagePickerProps {
  * v3 picker, which heads the long tail after them with a title of its own.
  */
 export const PINNED_CODES = SUPPORTED_LOCALES.map((locale) => locale.split('-')[0] as string)
-
-/**
- * 180-odd languages is too many to scroll and exactly right to search. The
- * filter matches English name, native name and code, because a Turkish user
- * looking for German may type "Almanca", "Deutsch", "German" or "de" — and one
- * of those failing looks like the language is missing.
- */
-export function LanguagePicker({
-  selected,
-  onToggle,
-  disabledCodes = [],
-  disabledLabel,
-  max,
-}: LanguagePickerProps) {
-  const { colors } = useTheme()
-  const t = useT()
-  const names = useDisplayNames()
-  const styles = useStyles()
-
-  const { query, setQuery, results, atLimit, toggle } = useLanguageSearch({
-    selected,
-    onToggle,
-    max,
-  })
-
-  return (
-    <View style={styles.root}>
-      <View style={styles.searchRow}>
-        <Feather name="search" size={17} color={colors.textFaint} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('pickers.searchLanguages', { count: LANGUAGES.length })}
-          placeholderTextColor={colors.textFaint}
-          style={styles.search}
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-        {query ? (
-          <Pressable
-            accessibilityLabel={t('common.clear')}
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => setQuery('')}
-          >
-            <Feather name="x" size={17} color={colors.textFaint} />
-          </Pressable>
-        ) : null}
-      </View>
-      <ScrollView
-        contentContainerStyle={styles.chips}
-        keyboardShouldPersistTaps="handled"
-        style={styles.list}
-      >
-        {results.map((item) => {
-          const isSelected = selected.includes(item.code)
-          const isTaken = disabledCodes.includes(item.code)
-          const isDisabled = isTaken || (atLimit && !isSelected)
-          const label = names.language(item.code)
-          /*
-           * `Chip` has no disabled state, so a chip that cannot be picked is
-           * drawn without an `onPress` — which makes it a plain view — and
-           * dimmed by its wrapper. The suffix says why: the other tab has it.
-           */
-          if (isDisabled) {
-            return (
-              <View
-                key={item.code}
-                accessible
-                accessibilityState={{ disabled: true }}
-                style={styles.disabled}
-              >
-                <Chip label={isTaken && disabledLabel ? `${label} · ${disabledLabel}` : label} />
-              </View>
-            )
-          }
-          return (
-            <Chip
-              key={item.code}
-              label={label}
-              selected={isSelected}
-              onPress={() => toggle(item.code)}
-            />
-          )
-        })}
-      </ScrollView>
-    </View>
-  )
-}
-
-const useStyles = makeStyles(({ colors, spacing, radius }) => ({
-  root: { flex: 1 },
-  searchRow: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: spacing.sm + 2,
-    marginBottom: spacing.sm,
-    paddingHorizontal: spacing.lg + 2,
-  },
-  search: { color: colors.text, flex: 1, fontSize: 15, paddingVertical: 13 },
-  list: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.xs },
-  disabled: { opacity: 0.45 },
-}))
 
 /**
  * The search behind both pickers — today's chips and the redesign's rows

@@ -8,7 +8,6 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT } from '../i18n'
 import { LIFT_AFTER_MS } from '../lib/dragReorder'
 import { nearestSlot, offsetTo, shiftedIndex, type Slot } from '../lib/gridReorder'
@@ -129,9 +128,7 @@ function DraggablePhoto({
   onHold: (index: number) => void
   onMove: (from: number, to: number) => void
 }) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const styles = useV3Home() ? redesigned : current
+  const styles = useStylesV3()
   const t = useT()
 
   const lift = (): void => void impact('light')
@@ -239,10 +236,6 @@ function DraggablePhoto({
     </GestureDetector>
   )
 }
-
-const useStyles = makeStyles(({ colors }) => ({
-  photo: { backgroundColor: colors.fill, borderRadius: 14 },
-}))
 
 /**
  * V-EditProfile's tile: the 16pt corner the "+" beside it already has, and

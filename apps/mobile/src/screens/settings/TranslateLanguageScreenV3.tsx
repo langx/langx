@@ -12,7 +12,7 @@ import { sentenceDirection, translateExampleLocales } from '../../lib/translateE
 
 /**
  * Which native language a translated message is shown in, in the redesign's
- * look (`V-TranslateLanguage`), behind `flags.v3Home`: one grey block of
+ * look (`V-TranslateLanguage`): one grey block of
  * radio rows that save on the tap, as `translate-language.tsx`'s do, with
  * the same request, the same refusal and the same count of what is left
  * today on a plan that has one. Under the list, the drawing's example: one

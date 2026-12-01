@@ -1,7 +1,7 @@
 import { makeStyles } from '../lib/theme'
 
 /**
- * `AttachmentBar`'s drawing in the v3 look, behind `flags.v3Home`: the
+ * `AttachmentBar`'s drawing in the v3 look: the
  * picker and the microphone as outlined pills with their word in Nunito, as
  * `V-SetFeedback` draws "Photo or video", and while recording the stop in the
  * ink disc with the timer beside it.

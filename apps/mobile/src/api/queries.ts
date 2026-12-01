@@ -1108,7 +1108,7 @@ export interface ConversationPartnerDto {
   accountStatus: 'active' | 'suspended' | 'deleted'
   /**
    * The worn frame's tone, absent for no frame and from an API that predates
-   * it. Drawn only under the redesign (`flags.v3Home`).
+   * it. Drawn only under the redesign .
    */
   frame?: string
   /** ISO country code, absent when unset and from an API that predates it. */
@@ -2303,15 +2303,6 @@ export function useDeletePost() {
       client.removeQueries({ queryKey: ['commentReplies', postId] })
       client.removeQueries({ queryKey: keys.postAnswers(postId) })
     },
-  })
-}
-
-export function useBadges(enabled = true) {
-  return useQuery({
-    queryKey: keys.badges,
-    queryFn: () => api.get<BadgeSummary>('/me/badges'),
-    // The badges screen reads either yours or somebody else's, never both.
-    enabled,
   })
 }
 

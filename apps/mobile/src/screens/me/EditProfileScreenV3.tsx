@@ -68,8 +68,7 @@ const PHOTO_TILE = 58
 const ME = '/(app)/(tabs)/me'
 
 /**
- * Edit profile in the redesign's look (`V-EditProfile`), behind
- * `flags.v3Home`.
+ * Edit profile in the redesign's look (`V-EditProfile`),.
  *
  * Every handler here is `edit-profile.tsx`'s, copied rather than shared so
  * the current screen's diff stays a switch: the Save button writes the typed

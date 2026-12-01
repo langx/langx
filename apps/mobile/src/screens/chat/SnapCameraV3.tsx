@@ -40,8 +40,7 @@ const RING_RECORDING = 'rgba(255, 255, 255, 0.35)'
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
 /*
- * The camera's states before the shutter, in the redesign's look, behind
- * `flags.v3Home`: the viewfinder, the permission screen and the web's
+ * The camera's states before the shutter, in the redesign's look,: the viewfinder, the permission screen and the web's
  * library-only screen. `V-ChatCamera` draws the step after the shutter
  * (`SnapPreviewV3`); these are drawn in its language — the kit's dark discs
  * for the corner controls, `V-ViewOnce`'s scrim pill for words over the

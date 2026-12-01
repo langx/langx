@@ -56,8 +56,7 @@ const ACTIVITY_WEEKS = 20
 const HOME = '/(app)/(tabs)/home'
 
 /**
- * The redesign's streak screen, behind `flags.v3Home` (`app/(app)/streak`
- * picks it). Drawn from `V-Streak`.
+ * The streak screen (`app/(app)/streak`), drawn from `V-Streak`.
  *
  * The streak and this week on the streak's colour, the freezes and the one
  * button that adds one, then the milestones: the one just reached, the one

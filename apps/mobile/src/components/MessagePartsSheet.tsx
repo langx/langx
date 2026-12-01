@@ -3,7 +3,6 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button } from './ui/Button'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT } from '../i18n'
 import { makeStyles, useTheme } from '../lib/theme'
 
@@ -41,10 +40,7 @@ export function MessagePartsSheet({
   detail?: ReactNode
 }) {
   const reduce = useReduceMotion()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
+  const styles = useStylesV3()
   const { v3 } = useTheme()
   const insets = useSafeAreaInsets()
   const t = useT()
@@ -92,7 +88,7 @@ export function MessagePartsSheet({
             style={[
               styles.footer,
               // v3 keeps Cancel clear of the home indicator; the current look is unchanged.
-              v3Look && { paddingBottom: Math.max(v3.space[32], insets.bottom + v3.space[16]) },
+              { paddingBottom: Math.max(v3.space[32], insets.bottom + v3.space[16]) },
             ]}
           >
             <Button label={t('common.cancel')} variant="neutral" onPress={onClose} />
@@ -103,62 +99,8 @@ export function MessagePartsSheet({
   )
 }
 
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: 'flex-end' },
-  // A phone-width column even on the web, as `EchoAboutSheet` explains.
-  sheet: {
-    alignSelf: 'center',
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    maxHeight: '80%',
-    maxWidth: 480,
-    width: '100%',
-  },
-  content: {
-    gap: spacing.sm,
-    paddingBottom: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 18, paddingBottom: spacing.xs },
-  sentences: { gap: spacing.sm },
-  words: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  /*
-   * Chip-shaped rather than the `Chip` itself: that one is a pill sized for a
-   * word, and a sentence has to be free to wrap onto a second line.
-   */
-  part: {
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  /** A word never wraps, so it can be as tight as a chip. */
-  word: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  pressed: { backgroundColor: colors.fill },
-  selected: { backgroundColor: colors.accentBg, borderColor: colors.accent },
-  partText: { ...font.body, color: colors.text, lineHeight: 22 },
-  selectedText: { color: colors.accent },
-  detail: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  footer: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-  },
-}))
-
 /**
- * v3's look for the same sheet, behind `flags.v3Home` with the rest of the
- * thread. No board draws it; it follows `WhatsProSheet` for the sheet and
+ * The sheet's look. No board draws it; it follows `WhatsProSheet` for the sheet and
  * V-Corrections for the pieces: grey blocks on the ground, no outlines, and
  * the chosen piece as the ink pill v3 draws every chosen chip in. A word is a
  * pill at the 44pt target; a sentence keeps the block's corner so it can wrap.

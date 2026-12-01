@@ -41,7 +41,7 @@ describe('setAppConfigFlag', () => {
   // write through this, so this is where a stale cache must not undo a switch
   // another machine made inside its ten seconds. The captcha route has its
   // own test in `admin.test.ts`; the script, which runs at import, has none.
-  it.each<AppConfigFlagName>(['captchaRequired', 'v3Home', 'translationEnabled'])(
+  it.each<AppConfigFlagName>(['captchaRequired', 'streakRepairPush', 'translationEnabled'])(
     'setting %s keeps a switch made behind a warm cache',
     async (flag) => {
       await setAppConfigFlag(handle.db, 'proWeek', false)

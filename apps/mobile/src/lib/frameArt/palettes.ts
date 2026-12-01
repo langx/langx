@@ -5,7 +5,7 @@ import type { CosmeticTone } from '@langx/shared'
  *
  * Its own table rather than `frameColors`: a frame drawn as art has three to
  * nine colours, and `frameColors` is the one ring colour per tone that a build
- * without the art (or with the flag off) draws. The tone is still each frame's
+ * without the art draws. The tone is still each frame's
  * main colour, so the two tell the same story.
  *
  * Dark mode has no white grounds — porcelain, paper and the glass's backlight

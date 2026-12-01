@@ -6,7 +6,6 @@ import { FLAG_KEYS, readJsonFlag, writeJsonFlag } from '../../lib/localFlags'
 import { makeStyles, useTheme } from '../../lib/theme'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
-import { useV3Home } from '../../hooks/useV3Home'
 
 /** Enough threads that nobody reaches the end; the oldest closes fall off first. */
 const MAX_REMEMBERED = 200
@@ -53,11 +52,9 @@ export function ThreadTestimonialCard({
   onWrite: () => void
   onEdit: () => void
 }) {
-  const styles = useStyles()
-  const redesigned = useStylesV3()
-  const { colors, v3 } = useTheme()
+  const styles = useStylesV3()
+  const { v3 } = useTheme()
   const t = useT()
-  const v3Look = useV3Home()
   // `null` while the device is still being asked, so a closed card does not
   // flash up for a frame first.
   const [dismissed, setDismissed] = useState<boolean | null>(null)
@@ -84,137 +81,55 @@ export function ThreadTestimonialCard({
    * `CoachCard` itself, whose ✕ says "Dismiss this tip"; this one is no tip.
    * The done line is the correction's green, the colour v3 gives what landed.
    */
-  if (v3Look) {
-    if (done) {
-      return (
-        <View style={redesigned.done}>
-          <Feather name="check-circle" size={v3.icon.xs} color={v3.colors.correction} />
-          <Text style={redesigned.doneText}>{t('testimonials.cardDone')}</Text>
-          <Text style={redesigned.doneText}>·</Text>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={{ left: 12, right: 12 }}
-            onPress={onEdit}
-            style={redesigned.linkTarget}
-          >
-            <Text style={redesigned.link}>{t('common.edit')}</Text>
-          </Pressable>
-        </View>
-      )
-    }
-    if (dismissed !== false) return null
-    return (
-      <View style={redesigned.card}>
-        <View style={redesigned.row}>
-          <View style={redesigned.disc}>
-            <Feather name="message-square" size={v3.icon.lg} color={v3.colors.ink} />
-          </View>
-          <View style={redesigned.words}>
-            <Text accessibilityRole="header" style={redesigned.title}>
-              {t('testimonials.cardTitle', { name })}
-            </Text>
-            <Text style={redesigned.body}>{t('testimonials.cardBody')}</Text>
-          </View>
-          <IconButton
-            icon="x"
-            iconSize={v3.icon.lg}
-            accessibilityLabel={t('testimonials.cardDismiss')}
-            hitSlop={10}
-            onPress={dismiss}
-          />
-        </View>
-        <Button
-          variant="ink"
-          size="small"
-          icon="edit-3"
-          label={t('testimonials.write')}
-          onPress={onWrite}
-          style={redesigned.action}
-        />
-      </View>
-    )
-  }
-
   if (done) {
     return (
       <View style={styles.done}>
-        <Feather name="check-circle" size={14} color={colors.success} />
+        <Feather name="check-circle" size={v3.icon.xs} color={v3.colors.correction} />
         <Text style={styles.doneText}>{t('testimonials.cardDone')}</Text>
         <Text style={styles.doneText}>·</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={onEdit}>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={{ left: 12, right: 12 }}
+          onPress={onEdit}
+          style={styles.linkTarget}
+        >
           <Text style={styles.link}>{t('common.edit')}</Text>
         </Pressable>
       </View>
     )
   }
   if (dismissed !== false) return null
-
   return (
     <View style={styles.card}>
-      <View style={styles.icon}>
-        <Feather name="message-square" size={18} color={colors.accent} />
-      </View>
-      <View style={styles.body}>
-        <Text style={styles.title}>{t('testimonials.cardTitle', { name })}</Text>
-        <Text style={styles.text}>{t('testimonials.cardBody')}</Text>
-        <Button
-          label={t('testimonials.write')}
-          size="small"
-          onPress={onWrite}
-          style={styles.button}
+      <View style={styles.row}>
+        <View style={styles.disc}>
+          <Feather name="message-square" size={v3.icon.lg} color={v3.colors.ink} />
+        </View>
+        <View style={styles.words}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {t('testimonials.cardTitle', { name })}
+          </Text>
+          <Text style={styles.body}>{t('testimonials.cardBody')}</Text>
+        </View>
+        <IconButton
+          icon="x"
+          iconSize={v3.icon.lg}
+          accessibilityLabel={t('testimonials.cardDismiss')}
+          hitSlop={10}
+          onPress={dismiss}
         />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('testimonials.cardDismiss')}
-        hitSlop={10}
-        onPress={dismiss}
-        style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-      >
-        <Feather name="x" size={18} color={colors.textFaint} />
-      </Pressable>
+      <Button
+        variant="ink"
+        size="small"
+        icon="edit-3"
+        label={t('testimonials.write')}
+        onPress={onWrite}
+        style={styles.action}
+      />
     </View>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  card: {
-    alignItems: 'flex-start',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginVertical: spacing.md,
-    padding: spacing.lg,
-  },
-  icon: {
-    alignItems: 'center',
-    backgroundColor: colors.accentBg,
-    borderRadius: radius.pill,
-    height: 36,
-    justifyContent: 'center',
-    width: 36,
-  },
-  body: { flex: 1, gap: spacing.xs },
-  title: { ...font.heading, color: colors.text, fontSize: 15 },
-  text: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
-  button: { alignSelf: 'flex-start', marginTop: spacing.sm, width: 'auto' },
-  close: { alignItems: 'center', height: 28, justifyContent: 'center', width: 28 },
-  pressed: { opacity: 0.5 },
-  done: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    justifyContent: 'center',
-    marginVertical: spacing.md,
-  },
-  doneText: { color: colors.textMuted, fontSize: 13 },
-  link: { color: colors.accent, fontSize: 13, fontWeight: '600' },
-}))
 
 /** `CoachCard`'s measures, so the two suggestions in a thread read as one kind. */
 const useStylesV3 = makeStyles(({ v3 }) => ({

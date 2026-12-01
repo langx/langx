@@ -43,17 +43,16 @@ const MAP_WEEKS = 9
 const LIST_DAYS = 60
 
 /**
- * The redesign's streak history, behind `flags.v3Home`
- * (`app/(app)/streak/history` picks it). Drawn from `V-StreakHistory`.
+ * The streak history (`app/(app)/streak/history`), drawn from
+ * `V-StreakHistory`.
  *
- * The activity map comes back here. #1818's streak screen left it out
- * because the board moves it to this page; until this page existed, the flag
- * hid the map altogether. With it: the map, the missed day a repair can still
- * reach, and the days one by one.
+ * The activity map lives here: #1818's streak screen left it out because the
+ * board moves it to this page. With it: the map, the missed day a repair can
+ * still reach, and the days one by one.
  *
  * Every day on this page is the streak's own: `today` and every row come
  * from `/me/activity`, keyed by the day in the profile's time zone — the one
- * the streak is kept on — exactly as today's map reads them. Nothing here is
+ * the streak is kept on. Nothing here is
  * placed by the ledger's UTC day.
  */
 export function StreakHistoryScreenV3() {

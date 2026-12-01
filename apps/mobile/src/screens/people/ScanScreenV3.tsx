@@ -29,7 +29,7 @@ const ON_STAGE_MUTED = 'rgba(255, 255, 255, 0.78)'
 const ON_STAGE_EDGE = 'rgba(255, 255, 255, 0.55)'
 
 /**
- * The camera, in the v3 look (`V-Scan`), behind `flags.v3Home`. What a scan
+ * The camera, in the v3 look (`V-Scan`). What a scan
  * does is `scan.tsx`'s: a sign-in code lands on Devices with the code filled
  * in — a scan never approves anything — a profile or invite code lands on
  * that profile, anything else is a toast and the camera keeps looking, and

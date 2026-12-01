@@ -16,7 +16,6 @@ import {
   chatVoiceLimitText,
   isTranslationFairUse,
   offersPlansAtTranslationLimit,
-  streakProtectText,
   translationQuotaText,
 } from './limitCopy'
 
@@ -89,12 +88,6 @@ describe.each(SUPPORTED_LOCALES)('%s', (locale) => {
     expect(fairUse).not.toMatch(/\bPro\b|LangX/)
   })
 
-  it('quotes the repair window the server enforces', () => {
-    const text = streakProtectText(t)
-    expect(text).toContain(String(TOKEN_RULES.sinks.dayRepairMaxAgeDays))
-    expect(text).not.toMatch(/[{}]/)
-  })
-
   it('quotes the read-aloud allowance and the window it comes back in', () => {
     const text = chatVoiceLimitText(t)
     expect(text).toContain(String(PLAN_LIMITS.free.chatVoicesPerDay))
@@ -141,14 +134,10 @@ describe('the numbers are the ones that are enforced', () => {
 describe('english', () => {
   const t = createTranslate('en')
 
-  it('says Pro is unlimited, and the window is not a month', () => {
+  it('says Pro is unlimited', () => {
     expect(translationQuotaText(t, false)).toBe(
       'You’ve reached today’s translation limit. Pro has unlimited translations.',
     )
-    expect(streakProtectText(t)).toContain(
-      `up to ${TOKEN_RULES.sinks.dayRepairMaxAgeDays} days after you miss it`,
-    )
-    expect(streakProtectText(t)).not.toMatch(/month/i)
   })
 
   it('says when the read-aloud allowance comes back', () => {

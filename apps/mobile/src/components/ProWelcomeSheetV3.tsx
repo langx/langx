@@ -25,7 +25,7 @@ import { IconButton } from './ui/IconButton'
 type Welcome = NonNullable<MeProfile['proWelcome']>
 
 /**
- * "You're Pro now" under `flags.v3Home`: the celebration sheet's shape
+ * "You're Pro now": the celebration sheet's shape
  * (`CelebrationSheet`) with the welcome's own words and what Pro opens.
  *
  * Not `CelebrationSheet` itself, for two reasons. It has nowhere for the list

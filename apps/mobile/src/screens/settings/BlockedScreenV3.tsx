@@ -18,8 +18,7 @@ import { showToast } from '../../lib/toast'
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e']
 
 /**
- * The people you have blocked, in the redesign's look (`V-Blocked`), behind
- * `flags.v3Home`. The list, the paging, the confirmation and the unblock are
+ * The people you have blocked, in the redesign's look (`V-Blocked`),. The list, the paging, the confirmation and the unblock are
  * `blocked.tsx`'s — and, as there, no face: a blocked person's picture is the
  * last thing this list should fetch.
  */

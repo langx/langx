@@ -40,22 +40,16 @@ export const COPILOT_PAGE_HELPS = [
  * - `signUp` — a guest, on a deployment where Copilot is on: a quota and a
  *   consent need an account, so the way to it is an account. Drawn once, in
  *   the hero, as the other action is (`CopilotScreenV3` says why).
- * - `null` — Copilot is off for this person, or the thread they would land in
- *   draws none of it. The page still describes it; it only has no button.
- *
- * `v3` is `flags.v3Home`: only the redesign's thread draws Copilot
- * (`ChatScreen` passes `enabled: v3Thread && !readOnly`), so sending somebody
- * on the current look to a chat to try it would send them to a chat without it.
+ * - `null` — Copilot is off for this person. The page still describes it; it
+ *   only has no button.
  */
 export type CopilotPageAction = 'tryInChat' | 'signUp' | null
 
 export function copilotPageAction({
-  v3,
   session,
   service,
   status,
 }: {
-  v3: boolean
   /** A signed-in account, a guest, or not known yet. */
   session: 'member' | 'guest' | 'none'
   /** `/app-config`'s `copilotService`: the deployment has a key and the switch is on. */
@@ -63,7 +57,6 @@ export function copilotPageAction({
   /** `GET /copilot`, asked only for a member. */
   status: Pick<CopilotStatus, 'available' | 'consented'> | undefined
 }): CopilotPageAction {
-  if (!v3) return null
   if (session === 'member') return copilotGate(service, status) === 'off' ? null : 'tryInChat'
   if (session === 'guest') return service === true ? 'signUp' : null
   return null

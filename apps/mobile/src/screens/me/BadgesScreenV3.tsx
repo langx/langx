@@ -48,8 +48,7 @@ function go(action: BadgeAction): void {
 /**
  * Badges in the v3 look (`V-BadgesV3`): every family a shelf of embroidered
  * patches, its whole ladder in a row — earned, the next one stitched as far
- * as you have got, and the rest as a pencil pattern on paper. Behind
- * `flags.v3Home`; the route switches at its top, as before.
+ * as you have got, and the rest as a pencil pattern on paper.
  *
  * The same two requests as `badges.tsx` and the same share sheet. What v3
  * adds on top of them:

@@ -2,14 +2,9 @@ import { ERROR_CODES } from '@langx/shared'
 import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { api, ApiRequestError } from '../../src/api/client'
 import { keys } from '../../src/api/queries'
-import { StepProgress } from '../../src/components/StepProgress'
 import { HandleV3 } from '../../src/components/onboarding/HandleV3'
-import { Button } from '../../src/components/ui/Button'
-import { FormField } from '../../src/components/ui/FormField'
-import { Screen } from '../../src/components/ui/Screen'
 import {
   getDraft,
   resetDraft,
@@ -23,11 +18,9 @@ import { secondsSinceInstall } from '../../src/lib/installedAt'
 import { normalizeInviteCode } from '../../src/lib/inviteLink'
 import { readSignupOrigin } from '../../src/lib/signupOrigin'
 import { goBackTo } from '../../src/lib/navigation'
-import { makeStyles, useTheme } from '../../src/lib/theme'
 import { useT } from '../../src/i18n'
 import { useHandleAvailability, useHandleStatus } from '../../src/hooks/useHandleAvailability'
 import { useScreenInteractive } from '../../src/hooks/useScreenInteractive'
-import { useV3LaunchLook } from '../../src/hooks/useV3LaunchLook'
 
 /**
  * The step that creates the profile: pick a handle, claim it, and the photo
@@ -41,8 +34,6 @@ import { useV3LaunchLook } from '../../src/hooks/useV3LaunchLook'
  */
 export default function HandleStep() {
   useScreenInteractive()
-  const styles = useStyles()
-  const { colors } = useTheme()
   const t = useT()
 
   const draft = useOnboardingDraft()
@@ -196,191 +187,32 @@ export default function HandleStep() {
       referralDeclined: referredByHandle === '',
     })
   }
-
-  // The redesign's look behind `flags.v3Home`; see `latchV3LaunchLook`.
-  const v3 = useV3LaunchLook()
-  if (v3) {
-    return (
-      <HandleV3
-        onBack={() => goBackTo('/(onboarding)/about-you')}
-        reserved={reserved}
-        handle={draft.handle}
-        onHandle={setHandle}
-        status={status}
-        onRetry={availability.refetch}
-        submitError={submitError}
-        inviteOpen={inviteOpen}
-        onOpenInvite={() => setInviteOpenedByHand(true)}
-        inviteCode={draft.referredByHandle}
-        onInviteCode={setInviteCode}
-        inviter={
-          draft.referredByHandle
-            ? inviter.data
-              ? {
-                  found: true,
-                  text: t('onboarding.inviteCodeFound', { name: inviter.data.displayName }),
-                }
-              : { found: false, text: t('onboarding.inviteCodeUnknown') }
-            : undefined
-        }
-        canSubmit={canSubmit}
-        submitting={submitting}
-        onSubmit={() => void submit()}
-      />
-    )
-  }
-
   return (
-    <Screen fluid>
-      {/*
-        Own scroll view rather than `Screen scroll`: the content grows to the
-        height, which is what pins the invite link and the button to the
-        bottom while the form is shorter than the screen, and the keyboard
-        inset is the same one `Screen` documents.
-      */}
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        <StepProgress step="handle" onBack={() => goBackTo('/(onboarding)/about-you')} />
-        <Text style={styles.title}>{t('onboarding.handleTitle')}</Text>
-
-        {reserved ? (
-          <View style={styles.reserved}>
-            <Text style={styles.reservedTitle}>
-              {t('onboarding.handleReserved', { handle: reserved })}
-            </Text>
-            <Text style={styles.reservedBody}>{t('onboarding.handleReservedBody')}</Text>
-          </View>
-        ) : null}
-
-        {/*
-          Not a FormField: v3 draws the handle in the display face with a fixed
-          "@" ahead of it, so the pill is assembled here. No focus ring — the
-          prototype gives this field none.
-        */}
-        <View style={styles.pill}>
-          <Text style={styles.at}>@</Text>
-          <TextInput
-            accessibilityLabel={t('onboarding.username')}
-            autoCapitalize="none"
-            autoCorrect={false}
-            onChangeText={setHandle}
-            placeholder={t('onboarding.handlePlaceholder')}
-            placeholderTextColor={colors.textFaint}
-            style={styles.input}
-            value={draft.handle}
-          />
-        </View>
-        {'retry' in status ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={availability.refetch}
-            style={({ pressed }) => pressed && styles.pressed}
-          >
-            <Text style={[styles.status, { color: status.color }]}>{status.text}</Text>
-          </Pressable>
-        ) : (
-          <Text style={[styles.status, { color: status.color }]}>{status.text}</Text>
-        )}
-
-        {submitError ? <Text style={styles.error}>{submitError}</Text> : null}
-
-        <View style={styles.spacer} />
-
-        {/*
-          Not a wizard step of its own. Lengthening the flow for everybody to
-          serve the minority who arrived on somebody's link is the wrong trade,
-          so it collapses to one line until it is wanted — and expands by
-          itself when a link already put a handle there.
-
-          Advisory only: an unresolvable code shows a note and Continue stays
-          enabled, matching the server, which silently ignores a code that
-          resolves to nobody rather than failing the sign-up.
-        */}
-        {inviteOpen ? (
-          <>
-            <FormField
-              value={draft.referredByHandle}
-              onChangeText={setInviteCode}
-              placeholder={t('onboarding.inviteCodePlaceholder')}
-              accessibilityLabel={t('onboarding.inviteCodeLabel')}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            {draft.referredByHandle ? (
-              <Text style={inviter.data ? styles.ok : styles.hint}>
-                {inviter.data
-                  ? t('onboarding.inviteCodeFound', { name: inviter.data.displayName })
-                  : t('onboarding.inviteCodeUnknown')}
-              </Text>
-            ) : null}
-          </>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setInviteOpenedByHand(true)}
-            style={({ pressed }) => [styles.inviteToggle, pressed && styles.pressed]}
-          >
-            <Text style={styles.inviteToggleText}>{t('onboarding.inviteCodeToggle')}</Text>
-          </Pressable>
-        )}
-
-        <Button
-          label={t('common.continue')}
-          disabled={!canSubmit}
-          loading={submitting}
-          onPress={submit}
-        />
-      </ScrollView>
-    </Screen>
+    <HandleV3
+      onBack={() => goBackTo('/(onboarding)/about-you')}
+      reserved={reserved}
+      handle={draft.handle}
+      onHandle={setHandle}
+      status={status}
+      onRetry={availability.refetch}
+      submitError={submitError}
+      inviteOpen={inviteOpen}
+      onOpenInvite={() => setInviteOpenedByHand(true)}
+      inviteCode={draft.referredByHandle}
+      onInviteCode={setInviteCode}
+      inviter={
+        draft.referredByHandle
+          ? inviter.data
+            ? {
+                found: true,
+                text: t('onboarding.inviteCodeFound', { name: inviter.data.displayName }),
+              }
+            : { found: false, text: t('onboarding.inviteCodeUnknown') }
+          : undefined
+      }
+      canSubmit={canSubmit}
+      submitting={submitting}
+      onSubmit={() => void submit()}
+    />
   )
 }
-
-const useStyles = makeStyles(({ colors, font, spacing, radius }) => ({
-  scroll: { flex: 1 },
-  // v3's wizard column: 8 above the progress block, 18 between blocks, 28
-  // under the button so it is not sitting on the home indicator.
-  content: { flexGrow: 1, gap: 18, paddingBottom: 28, paddingTop: spacing.sm },
-  title: { ...font.title, color: colors.text, lineHeight: 38, marginTop: 10 },
-  // The blue tint carries information from the app's side — same voice as
-  // Copilot and the info callouts, never a grey box.
-  reserved: {
-    backgroundColor: colors.accentBg,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-  },
-  reservedTitle: { color: colors.accent, fontSize: 15, fontWeight: '700' },
-  reservedBody: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: 2 },
-  pill: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: 2,
-    height: 56,
-    marginTop: 6,
-    paddingHorizontal: 20,
-  },
-  at: { ...font.heading, color: colors.textFaint, fontSize: 18 },
-  // `paddingVertical: 0`: Android gives a TextInput its own padding, which
-  // would push the text off the "@" beside it.
-  input: {
-    ...font.heading,
-    color: colors.text,
-    flex: 1,
-    fontSize: 18,
-    height: '100%',
-    paddingVertical: 0,
-  },
-  status: { fontSize: 15, fontWeight: '600', paddingHorizontal: 20 },
-  error: { color: colors.danger, fontSize: 14, paddingHorizontal: 20 },
-  spacer: { flex: 1 },
-  inviteToggle: { alignSelf: 'flex-start', height: 40, justifyContent: 'center' },
-  inviteToggleText: { color: colors.accent, fontSize: 15, fontWeight: '600' },
-  pressed: { opacity: 0.6 },
-  hint: { color: colors.textMuted, fontSize: 14, paddingHorizontal: 20 },
-  ok: { color: colors.success, fontSize: 14, paddingHorizontal: 20 },
-}))

@@ -42,7 +42,7 @@ The demo viewer is **Sofia (@sofia)**. Her partners are fixture accounts
 (`demo_*` handles on `test.langx.invalid`) whose ids are drawn so each keeps
 the board's hue: Anna lilac, George tangerine, Yuki mint.
 
-The stack runs with the flags production runs with (`v3Home`, `copilotEnabled`,
+The stack runs with the flags production runs with (`copilotEnabled`,
 `venusStories`, `whatsappStickers`; the rest off), and on one clock: the seed,
 the API and the browser all keep a fixed-offset zone where the run starts at
 about 20:00 (`TIMEZONE` in `stack.mjs`), so every locale shows the same day

@@ -82,8 +82,7 @@ import { unreadBadge } from '../lib/unreadBadge'
 const HERE = '/(app)/(tabs)/me'
 
 /**
- * The redesign's Me tab, behind `flags.v3Home` (`app/(app)/(tabs)/me.tsx`
- * picks it). Drawn from `V-Me`, and from `V-MeNew` for an account in its
+ * The Me tab (`app/(app)/(tabs)/me.tsx`), drawn from `V-Me`, and from `V-MeNew` for an account in its
  * first week.
  *
  * The person on their own colour at the top, then what they have done —

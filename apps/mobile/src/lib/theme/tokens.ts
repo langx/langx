@@ -550,10 +550,11 @@ const v3Hues: Record<ColorScheme, Readonly<Record<PartnerHue, string>>> = {
 /**
  * The heaviest Nunito, for v3's Numeral, Display and Title.
  *
- * **Not loaded at the root.** The root layout's `useFonts` holds the splash
- * until every font in it arrives, so loading it there would make every cold
- * start wait for a font most launches never show — with `flags.v3Home` off,
- * all of them. A screen that draws it loads it for itself: the design gallery
+ * **Not waited for at the root.** The root layout's `useFonts` holds the
+ * splash until every font in it arrives, so naming it there would make every
+ * cold start wait for a font the first screen may not draw; the root starts
+ * loading it without waiting instead. A screen that draws it loads it for
+ * itself: the design gallery
  * does, and the paywall waits for it under the second it already waits for
  * the store (_The paywall in v3_ in `docs/decisions.md`). The redesign's
  * launch path — welcome, intro, onboarding — asks for it through

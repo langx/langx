@@ -61,12 +61,9 @@ describe('activityRange', () => {
 
 describe('activity range callers', () => {
   const callers = [
-    'src/components/ActivityMap.tsx',
     'src/components/ActivityMapV3.tsx',
     'src/hooks/useCompanionSnapshot.ts',
     'src/hooks/useStoreV3.ts',
-    'app/(app)/wallet/store.tsx',
-    'app/(app)/streak/history.tsx',
   ]
 
   it.each(callers)('%s asks for its range through activityRange', (file) => {

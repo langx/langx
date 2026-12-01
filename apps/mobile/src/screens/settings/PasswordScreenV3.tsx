@@ -27,7 +27,7 @@ const BACK_TO = '/(app)/settings/sign-in-methods' as const
 
 /**
  * Adding or replacing the password in the redesign's look (`V-SetPassword`),
- * behind `flags.v3Home`. The two jobs, the two endpoints and every word are
+ *. The two jobs, the two endpoints and every word are
  * `settings/password.tsx`'s; see it for why adding and replacing take
  * different routes.
  */

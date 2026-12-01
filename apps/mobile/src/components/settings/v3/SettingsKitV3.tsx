@@ -13,7 +13,7 @@ import { Screen } from '../../ui/Screen'
 export type Glyph = keyof typeof Feather.glyphMap
 
 /**
- * The pieces every Settings page draws under `flags.v3Home` (`V-Settings`,
+ * The pieces every Settings page draws (`V-Settings`,
  * `V-Set*`): a back button over a big title, grey blocks of rows, each row a
  * glyph on its square, a line or two, and one thing at the end.
  *

@@ -33,16 +33,15 @@ import { askCallFeedback, CAN_FLIP, goToCallFeedback, useCallScreen } from './us
 type IconName = ComponentProps<typeof Feather>['name']
 
 /**
- * The call screen in v3's look, behind `flags.v3Home`.
+ * The call screen in v3's look.
  *
- * Everything it does is `useCallScreen`'s, shared with the current look: the
- * same presses, the same stage, the same line under the name. Only the drawing
- * is new. A voice call — and a video call whose picture is not up yet — sits
+ * Everything it does is `useCallScreen`'s: the presses, the stage, the line
+ * under the name. A voice call — and a video call whose picture is not up yet — sits
  * on the partner's hue, the block that heads their thread, so the call reads
  * as part of that conversation. A picture gets the dark stage it needs, with
  * the controls in a dark panel under it. Controls are labelled tiles; the
  * state that needs noticing (a muted mic, the camera off, the speaker on) is
- * drawn inverted, as the current look's `lit` disc is. Red ends a call, and
+ * drawn inverted. Red ends a call, and
  * yellow appears only on Answer.
  */
 export function CallScreenV3({ call }: { call: CallState }) {
@@ -430,7 +429,6 @@ function Chip({
 
 /**
  * Calls are new, and the screen says so — with the way to tell us beside it.
- * The same pill and the same question as the current look's.
  */
 function BetaFeedback({ onStage, hue }: { onStage: boolean; hue: string }) {
   const t = useT()
@@ -481,7 +479,7 @@ function Note({ icon, text, onStage }: { icon: IconName; text: string; onStage: 
 
 /**
  * One switch, as a labelled tile. `lit` is a switch in the state that needs
- * noticing — drawn inverted, the current look's rule. `caption` is the short
+ * noticing — drawn inverted. `caption` is the short
  * word under the glyph when the full label would not fit a quarter of the
  * row; the full label is what a screen reader hears either way.
  */

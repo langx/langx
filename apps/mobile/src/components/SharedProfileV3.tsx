@@ -16,7 +16,7 @@ import { Skeleton } from './ui/Skeleton'
 
 /**
  * `/<handle>` for somebody signed out, in the redesign's look
- * (`V-PublicProfile`), behind `flags.v3Home`. `app/[username].tsx` keeps the
+ * (`V-PublicProfile`). `app/[username].tsx` keeps the
  * request, the invite flag, the redirect for a member and where the button
  * goes; this draws what the public DTO carries and nothing else — no age,
  * streak, online dot, numbers, reviews or activity, because the DTO has none.

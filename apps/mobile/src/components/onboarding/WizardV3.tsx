@@ -29,8 +29,8 @@ import { IconButton } from '../ui/IconButton'
 
 /**
  * Whether Nunito Black has arrived, for the titles. The root does not load it
- * (`DISPLAY_FONT_BLACK`): it would hold every cold start, flag off included,
- * for a face only these screens draw. So each screen asks for it itself and
+ * (`DISPLAY_FONT_BLACK`): it would hold every cold start for a face only
+ * these screens draw. So each screen asks for it itself and
  * nothing waits — until it lands the title is set in the ExtraBold the root
  * did load, as Home's and Chats' titles are. On a phone the face is in the
  * bundle and arrives under the splash.
@@ -76,8 +76,7 @@ export function WizardTitle({ title, body }: { title: string; body?: string | un
 
 /**
  * "Step 1 of 5" over one bar per step, as `StepProgress` draws it, with the
- * back arrow as an `IconButton`: the platform's minimum target, where the
- * current look's arrow was a 34pt square widened by `hitSlop`.
+ * back arrow as an `IconButton`: the platform's minimum target.
  */
 export function WizardHeaderV3({
   step,

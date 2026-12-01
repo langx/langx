@@ -22,7 +22,7 @@ const HUES: Partial<Record<string, PartnerHue>> = {
 }
 
 /**
- * The legal links in the redesign's look (`V-Legal`), behind `flags.v3Home`.
+ * The legal links in the redesign's look (`V-Legal`).
  * The same six links, word for word and in the same order, as `legal.tsx`;
  * the community guidelines stand apart as the one row somebody might read by
  * choice, the five the stores and the law expect under them. Every row

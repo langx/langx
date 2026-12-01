@@ -32,8 +32,7 @@ const WEEKS = PRO_GIFT_RULES.giveAWeek
 const BACK = '/(app)/settings/share'
 
 /**
- * Your invite link in the redesign's look (`V-Invite`), behind
- * `flags.v3Home`. The requests, the events, the give-a-week hero and every
+ * Your invite link in the redesign's look (`V-Invite`),. The requests, the events, the give-a-week hero and every
  * sentence are `invite.tsx`'s — every amount still comes from `TOKEN_RULES`,
  * and nothing is promised for a sign-up alone.
  *

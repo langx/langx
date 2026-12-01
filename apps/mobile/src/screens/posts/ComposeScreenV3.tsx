@@ -46,7 +46,7 @@ const ASK_COPY = {
 } as const
 
 /**
- * Posting, in the v3 look (`V-Compose`), behind `flags.v3Home`: the cross over
+ * Posting, in the v3 look (`V-Compose`): the cross over
  * "New post", the language, the photo or video, the words, the two asks as
  * big rows, and Post — the page's one yellow — at the foot.
  *

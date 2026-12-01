@@ -48,7 +48,6 @@ import { TwoPane } from '../../../src/components/TwoPane'
 import { ProfileScreen } from '../../../src/screens/ProfileScreen'
 import { PeopleSegments } from '../../../src/components/PeopleSegments'
 import { PeopleV3 } from '../../../src/components/people/PeopleV3'
-import { useV3Home } from '../../../src/hooks/useV3Home'
 import { FeedScreen } from './feed'
 
 const SORTS: { key: DiscoverySort; label: MessageKey }[] = [
@@ -100,18 +99,15 @@ function LanguageLine({ item }: { item: DiscoveryItem }) {
 const FOCUS_REFRESH_DEBOUNCE_MS = 60_000
 
 /**
- * Discover, or — with `flags.v3Home` on — the redesign's People tab, whose
- * two segments are this list and the Feed.
+ * The People tab, whose two segments are this list and the Feed.
  *
- * The route keeps its name either way, so every link and push that says
+ * The route keeps the name `discover`, so every link and push that says
  * `/discover` lands on the same tab it always did. Which segment is showing
  * is a route param (`?segment=posts`) rather than state, so the Feed's own
  * route can redirect here and a web URL says what is on screen.
  */
 export default function DiscoverRoute() {
-  const v3Home = useV3Home()
   const { segment } = useLocalSearchParams<{ segment?: string }>()
-  if (!v3Home) return <DiscoverScreen />
 
   const posts = segment === 'posts'
   const segments = (

@@ -26,7 +26,7 @@ import { useNewChat, WAVE_STICKER } from './useNewChat'
 
 /**
  * A conversation that does not exist yet, in the redesign's look
- * (`V-NewChat`), behind `flags.v3Home`: the v3 thread's own band and
+ * (`V-NewChat`): the v3 thread's own band and
  * composer over an empty thread. Everything it does is `useNewChat`'s, the
  * hook the current page shares, so only the drawing differs.
  *
@@ -219,7 +219,6 @@ export function NewChatScreenV3() {
                 onJumpTo={ignore}
                 onOpenMedia={ignore}
                 onOpenViewOnce={ignore}
-                v3
                 partnerHue={partner ? v3.hues[partnerHueFor(partner._id)] : undefined}
               />
             </View>

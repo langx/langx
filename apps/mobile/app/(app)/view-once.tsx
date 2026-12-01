@@ -24,7 +24,6 @@ import { makeStyles, spacing } from '../../src/lib/theme'
 import { showToast } from '../../src/lib/toast'
 import { withoutViewOnceFallback } from '../../src/lib/viewOnce'
 import { IconButton } from '../../src/components/ui/IconButton'
-import { useV3Home } from '../../src/hooks/useV3Home'
 import { ViewOnceHintV3 } from '../../src/screens/chat/ViewOnceHintV3'
 
 /* Literal colours: the viewer is black in both schemes, like `chat-camera.tsx`. */
@@ -51,7 +50,6 @@ const STALL_MS = 15_000
 export default function ViewOnceScreen() {
   useScreenInteractive()
   const t = useT()
-  const v3Look = useV3Home()
   const styles = useStyles()
   const insets = useSafeAreaInsets()
   const queryClient = useQueryClient()
@@ -162,7 +160,7 @@ export default function ViewOnceScreen() {
         </Pressable>
       )}
       {/* The redesign's foot pill, a drawing only — see `ViewOnceHintV3`. */}
-      {v3Look && media !== null && !media.contentType.startsWith('video/') ? (
+      {media !== null && !media.contentType.startsWith('video/') ? (
         <ViewOnceHintV3 bottomInset={insets.bottom} replay={replay} />
       ) : null}
       <View style={[styles.topBar, { top: insets.top + spacing.lg }]} pointerEvents="box-none">
@@ -170,46 +168,22 @@ export default function ViewOnceScreen() {
           On the photo, the kit's dark disc that stays dark in both schemes —
           the `hue` look — where the current look draws a 40pt scrim.
         */}
-        {v3Look ? (
-          <IconButton
-            icon="flag"
-            iconSize={18}
-            look="hue"
-            accessibilityLabel={t('viewOnce.report')}
-            onPress={report}
-            hitSlop={10}
-          />
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.report')}
-            onPress={report}
-            hitSlop={10}
-            style={({ pressed }) => [styles.roundIcon, pressed && styles.pressed]}
-          >
-            <Feather name="flag" size={18} color={ON_STAGE} />
-          </Pressable>
-        )}
-        {v3Look ? (
-          <IconButton
-            icon="x"
-            iconSize={22}
-            look="hue"
-            accessibilityLabel={t('viewOnce.close')}
-            onPress={close}
-            hitSlop={10}
-          />
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.close')}
-            onPress={close}
-            hitSlop={10}
-            style={({ pressed }) => [styles.roundIcon, pressed && styles.pressed]}
-          >
-            <Feather name="x" size={22} color={ON_STAGE} />
-          </Pressable>
-        )}
+        <IconButton
+          icon="flag"
+          iconSize={18}
+          look="hue"
+          accessibilityLabel={t('viewOnce.report')}
+          onPress={report}
+          hitSlop={10}
+        />
+        <IconButton
+          icon="x"
+          iconSize={22}
+          look="hue"
+          accessibilityLabel={t('viewOnce.close')}
+          onPress={close}
+          hitSlop={10}
+        />
       </View>
     </View>
   )
@@ -356,15 +330,6 @@ const useStyles = makeStyles(({ radius }) => ({
     position: 'absolute',
     right: spacing.lg,
   },
-  roundIcon: {
-    alignItems: 'center',
-    backgroundColor: SCRIM,
-    borderRadius: radius.pill,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-  },
-  pressed: { opacity: 0.6 },
   track: {
     backgroundColor: TRACK,
     borderRadius: 2,

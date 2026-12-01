@@ -20,7 +20,6 @@ import { DISPLAY_FONT, palettes, useTheme } from '../../src/lib/theme'
 import { partnerHueFor } from '../../src/lib/theme/partnerHue'
 import { useScreenInteractive } from '../../src/hooks/useScreenInteractive'
 import { IconButton } from '../../src/components/ui/IconButton'
-import { useV3Home } from '../../src/hooks/useV3Home'
 
 /**
  * A finished month, told as a story: "Your Month" — or, with `?year=`, the
@@ -66,11 +65,8 @@ export default function RecapScreen() {
       : ''
   const year = !yearKey && month ? headlineYear(month) : ''
   const close = (): void => goBackTo('/(app)/(tabs)/me')
-  // v3 (`V-Recap`) tells the story on the reader's own colour rather than the
-  // brand's; until the profile has arrived, the first slide's yellow stands in.
-  const v3Look = useV3Home()
   const { v3 } = useTheme()
-  const hue = v3Look && me.data ? v3.hues[partnerHueFor(me.data._id)] : undefined
+  const hue = me.data ? v3.hues[partnerHueFor(me.data._id)] : undefined
 
   const profile = me.data
   const native = profile?.nativeLanguages[0]?.code
@@ -185,7 +181,6 @@ function Plain({
   ground?: string | undefined
 }) {
   const insets = useSafeAreaInsets()
-  const v3Look = useV3Home()
   const ink = palettes.light.colors.primaryText
   return (
     <View
@@ -200,7 +195,7 @@ function Plain({
       }}
     >
       <StatusBar style="dark" />
-      {onClose && closeLabel && v3Look ? (
+      {onClose && closeLabel ? (
         // The bare glyph on the yellow, as the kit draws a corner control,
         // where the current look sits a smaller cross in a 36pt tint.
         <IconButton

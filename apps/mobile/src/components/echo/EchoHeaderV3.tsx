@@ -7,7 +7,7 @@ import { DISPLAY_FONT, makeStyles } from '../../lib/theme'
 import { IconButton } from '../ui/IconButton'
 
 /**
- * The top of every Echo page under `flags.v3Home` (`V-EchoCards`, `V-EchoCard`,
+ * The top of every Echo page (`V-EchoCards`, `V-EchoCard`,
  * `V-EchoEdit` and the rest): the back chevron with the page's own controls
  * at the far end of its row, the big title under them, and a quiet line after
  * the title where the drawing has one — "214 cards", "Who has answered the

@@ -77,7 +77,6 @@ describe('burstEmoji', () => {
 const base: BurstMoment = {
   trigger: 'live',
   body: '🎉',
-  v3: true,
   reduceMotion: false,
   focused: true,
   playing: false,
@@ -149,9 +148,8 @@ describe('shouldPlayBurst', () => {
     }
   })
 
-  it('stays out of the current look and of reduced motion', () => {
+  it('stays out of reduced motion', () => {
     for (const trigger of ['sent', 'live', 'tap'] as const) {
-      expect(shouldPlayBurst({ ...base, trigger, v3: false })).toBe(false)
       expect(shouldPlayBurst({ ...base, trigger, reduceMotion: true })).toBe(false)
     }
   })

@@ -123,9 +123,8 @@ interface EmptyStateV3Props {
 /**
  * v3's empty list: a drawn picture, one line, one button.
  *
- * Beside `EmptyState`, which keeps the current look's glyph, title and body
- * until each screen migrates; when the last one has, this takes its name.
- * One line is the rule, because the picture already says which list this
+ * Beside `EmptyState`, which draws a glyph, a title and a body
+ * (`EmptyNoteV3`). One line is the rule, because the picture already says which list this
  * is; a quieter `body` under it and the button are there only where a board
  * draws them — how to fill the list, and a way to go and do it.
  */
@@ -156,9 +155,8 @@ export function EmptyStateV3({
 }
 
 /**
- * The empty list on a page whose current look says it in a title and a body
- * under a glyph — likes, followers, notifications — moved to v3's faces
- * with the same words. `EmptyStateV3`'s one line and one button need copy and
+ * The empty list on a page that says it in a title and a body under a glyph
+ * — likes, followers, notifications — in v3's faces. `EmptyStateV3`'s one line and one button need copy and
  * an action those pages do not have yet; this keeps what they say today.
  */
 export function EmptyNoteV3({

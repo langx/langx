@@ -35,7 +35,6 @@ import {
 } from '@langx/shared'
 import { bigEmojiClusters, isBigEmoji } from '../lib/singleEmoji'
 import { internalTarget } from '../lib/internalLink'
-import { diffCorrection } from '../lib/correctionDiff'
 import type { AnchorRect } from '../lib/messageMenu'
 import {
   SWIPE_ACTIVATE_PX,
@@ -186,45 +185,10 @@ export interface MessageBubbleProps {
    */
   onBurst?: ((message: MessageDto) => void) | undefined
   /**
-   * The redesign's look (`bubbleLookV3`), which the thread picks behind
-   * `flags.v3Home`. Only the drawing changes: every branch, gesture and
-   * handler below is the same in both looks.
-   */
-  v3?: boolean
-  /**
    * Their side's fill in the v3 look: the partner's hue, as a colour.
    * Absent until the partner is known, and then their side is the surface grey.
    */
   partnerHue?: string | undefined
-}
-
-/**
- * The two lines of a correction card, with only the words that changed marked:
- * struck and red on the original, green on the rewrite. Striking the whole
- * original said "this was wrong" about a sentence that was mostly right and
- * left the reader to spot the difference themselves.
- */
-function CorrectionLines({ original, corrected }: { original: string; corrected: string }) {
-  const styles = useStyles()
-  const diff = useMemo(() => diffCorrection(original, corrected), [original, corrected])
-  return (
-    <>
-      <Text style={styles.correctionOriginal}>
-        {diff.original.map((segment, index) => (
-          <Text key={index} style={segment.changed ? styles.correctionRemoved : null}>
-            {segment.text}
-          </Text>
-        ))}
-      </Text>
-      <Text style={styles.correctionText}>
-        {diff.corrected.map((segment, index) => (
-          <Text key={index} style={segment.changed ? styles.correctionAdded : null}>
-            {segment.text}
-          </Text>
-        ))}
-      </Text>
-    </>
-  )
 }
 
 type BubbleStyles = ReturnType<typeof useStyles>
@@ -381,26 +345,22 @@ export const MessageBubble = memo(function MessageBubble({
   onOpenMedia,
   onOpenViewOnce,
   onBurst,
-  v3 = false,
   partnerHue,
 }: MessageBubbleProps) {
   const { colors, v3: tokens } = useTheme()
   const current = useStyles()
-  const redesigned = useBubbleStylesV3(current)
-  const styles = v3 ? redesigned : current
+  const styles = useBubbleStylesV3(current)
   /**
    * What is drawn on a v3 bubble's fill — white on your blue, ink on their
    * hue, the ground's text on the grey a partner not yet known gets — and
-   * that fill. Undefined in the current look, whose sheet already has both.
+   * that fill.
    */
-  const onFill = v3
-    ? mine
-      ? tokens.colors.onBlue
-      : partnerHue !== undefined
-        ? tokens.colors.ink
-        : tokens.colors.fg
-    : undefined
-  const fill = v3 && !mine && partnerHue !== undefined ? { backgroundColor: partnerHue } : null
+  const onFill = mine
+    ? tokens.colors.onBlue
+    : partnerHue !== undefined
+      ? tokens.colors.ink
+      : tokens.colors.fg
+  const fill = !mine && partnerHue !== undefined ? { backgroundColor: partnerHue } : null
   const textOnFill = onFill !== undefined ? { color: onFill } : null
   const t = useT()
   /**
@@ -524,18 +484,15 @@ export const MessageBubble = memo(function MessageBubble({
       if (crossing === null) return
       if (crossing === 'armed') {
         runOnJS(impact)('light')
-        if (v3)
-          arrowPop.set(
-            withSequence(withTiming(1.15, { duration: 0 }), withSpring(1, SPRING.select)),
-          )
+        arrowPop.set(withSequence(withTiming(1.15, { duration: 0 }), withSpring(1, SPRING.select)))
       }
-      if (v3) armed.set(withTiming(crossing === 'armed' ? 1 : 0, TIMING.press))
+      armed.set(withTiming(crossing === 'armed' ? 1 : 0, TIMING.press))
     },
-    [v3],
+    [true],
   )
   /** Only the v3 boxes ring through `HighlightRing`; the call and gift rows keep the border. */
   const recordFlash = highlighted ? styles.highlighted : null
-  const flash = v3 ? null : recordFlash
+  const flash = null
 
   /**
    * A bounce on arrival that a tap can replay.
@@ -584,7 +541,6 @@ export const MessageBubble = memo(function MessageBubble({
    */
   const arrowStyle = useAnimatedStyle(() => {
     const opacity = interpolate(translateX.get(), [0, SWIPE_ACTIVATE_PX], [0, 1], 'clamp')
-    if (!v3) return { opacity }
     // v3 grows it as well, 0.6 to full size at the line, and `arrowPop` is
     // the pop on the frame it is reached.
     const grow = interpolate(translateX.get(), [0, SWIPE_ACTIVATE_PX], [0.6, 1], 'clamp')
@@ -604,8 +560,9 @@ export const MessageBubble = memo(function MessageBubble({
   }, [])
 
   /** The v3 jump ring, laid over a box in that box's own shape. */
-  const ring = (shape: StyleProp<ViewStyle>): ReactNode =>
-    v3 ? <HighlightRing on={highlighted} style={shape} /> : null
+  const ring = (shape: StyleProp<ViewStyle>): ReactNode => (
+    <HighlightRing on={highlighted} style={shape} />
+  )
   const sliderStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.get() }],
   }))
@@ -618,11 +575,9 @@ export const MessageBubble = memo(function MessageBubble({
     <View style={styles.row}>
       <Reanimated.View style={[styles.arrow, arrowStyle]} pointerEvents="none">
         <Feather name="corner-up-left" size={15} color={colors.textMuted} />
-        {v3 ? (
-          <Reanimated.View style={[styles.arrowArmed, armedArrowStyle]}>
-            <Feather name="corner-up-left" size={15} color={tokens.colors.fg} />
-          </Reanimated.View>
-        ) : null}
+        <Reanimated.View style={[styles.arrowArmed, armedArrowStyle]}>
+          <Feather name="corner-up-left" size={15} color={tokens.colors.fg} />
+        </Reanimated.View>
       </Reanimated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={styles.slider}>
@@ -651,22 +606,15 @@ export const MessageBubble = memo(function MessageBubble({
   const reactionBadge = (overlap: boolean): ReactNode =>
     reactions.length > 0 ? (
       <View style={[styles.reactions, overlap && styles.reactionsOverlap]}>
-        {reactions.map(([emoji, users]) =>
-          v3 ? (
-            <ReactionChipV3
-              key={emoji}
-              emoji={emoji}
-              count={users.length}
-              arrived={settled.current}
-              styles={styles}
-            />
-          ) : (
-            <View key={emoji} style={styles.reaction}>
-              <Text style={styles.reactionGlyph}>{emoji}</Text>
-              {users.length > 1 ? <Text style={styles.reactionCount}>{users.length}</Text> : null}
-            </View>
-          ),
-        )}
+        {reactions.map(([emoji, users]) => (
+          <ReactionChipV3
+            key={emoji}
+            emoji={emoji}
+            count={users.length}
+            arrived={settled.current}
+            styles={styles}
+          />
+        ))}
       </View>
     ) : null
   const badge = reactionBadge(false)
@@ -706,7 +654,7 @@ export const MessageBubble = memo(function MessageBubble({
    * rounded shape, and the side is the only thing that says whose it is.
    */
   const column = [styles.column, mine ? styles.columnMine : styles.columnTheirs]
-  const meta = <MessageMeta message={message} mine={mine} pending={pending} v3={v3} />
+  const meta = <MessageMeta message={message} mine={mine} pending={pending} />
 
   /**
    * A withdrawal keeps its place in the thread rather than closing the gap.
@@ -718,7 +666,7 @@ export const MessageBubble = memo(function MessageBubble({
       <Pressable onPress={tap} onLongPress={press} style={column}>
         <View ref={box} style={[styles.bubble, styles.tombstone, flash]}>
           <View style={styles.tombstoneRow}>
-            <Feather name="slash" size={13} color={v3 ? tokens.colors.muted : colors.textMuted} />
+            <Feather name="slash" size={13} color={tokens.colors.muted} />
             <Text style={styles.tombstoneText}>{t('chat.deleted')}</Text>
           </View>
           {ring(styles.ring)}
@@ -734,41 +682,28 @@ export const MessageBubble = memo(function MessageBubble({
         ref={box}
         onPress={tap}
         onLongPress={press}
-        style={[styles.correction, v3 && mine && AT_END, flash]}
+        style={[styles.correction, mine && AT_END, flash]}
       >
-        {v3 ? (
-          <CorrectionCardV3
-            mine={mine}
-            partnerName={partnerName}
-            body={message.body}
-            original={correction?.original}
-            note={correction?.note}
-            echoed={message.echoed === true}
-          />
-        ) : null}
+        <CorrectionCardV3
+          mine={mine}
+          partnerName={partnerName}
+          body={message.body}
+          original={correction?.original}
+          note={correction?.note}
+          echoed={message.echoed === true}
+        />
         {/*
           The success pair, and only ever the success pair. A correction is
           another person changing your sentence; the info pair belongs to
           Copilot, which proposes one you have not sent. The two must never be
           confusable — see `Callout`.
         */}
-        {v3 ? null : (
-          <Text style={styles.correctionLabel}>
-            {mine ? t('chat.yourCorrection') : t('chat.correctionFrom', { name: partnerName })}
-          </Text>
-        )}
+
         {/*
           Colour marks what changed, and the strike and the weight carry the
           same news for anyone who cannot tell the red from the green.
         */}
-        {v3 ? null : correction ? (
-          <CorrectionLines original={correction.original} corrected={message.body} />
-        ) : (
-          <Text style={styles.correctionText}>{message.body}</Text>
-        )}
-        {!v3 && correction?.note ? (
-          <Text style={styles.correctionNote}>{correction.note}</Text>
-        ) : null}
+
         {badge}
         <View style={styles.correctionMeta}>{meta}</View>
         {ring(styles.ringCorrection)}
@@ -840,7 +775,7 @@ export const MessageBubble = memo(function MessageBubble({
                 v3 makes it a pill at the in-row size, as the call row's Call
                 back is: it places a call, and a 13pt link was its whole target.
               */}
-              {onMeetingCall && v3 ? (
+              {onMeetingCall ? (
                 <Button
                   label={t('calls.callNow')}
                   onPress={() => onMeetingCall(message)}
@@ -849,17 +784,6 @@ export const MessageBubble = memo(function MessageBubble({
                   icon="phone"
                   style={styles.meetingCallNow}
                 />
-              ) : onMeetingCall ? (
-                <Pressable
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  onLongPress={press}
-                  onPress={() => onMeetingCall(message)}
-                  style={styles.meetingCallRow}
-                >
-                  <Feather name="phone" size={13} color={colors.success} />
-                  <Text style={styles.meetingAccept}>{t('calls.callNow')}</Text>
-                </Pressable>
               ) : null}
             </View>
           ) : (
@@ -1036,7 +960,7 @@ export const MessageBubble = memo(function MessageBubble({
    * whoever placed the call, and the words are chosen for whoever is reading:
    * see `callRowLabel`.
    */
-  if (message.type === 'call' && message.call && v3) {
+  if (message.type === 'call' && message.call) {
     return shell(
       <CallRowV3
         call={message.call}
@@ -1044,7 +968,7 @@ export const MessageBubble = memo(function MessageBubble({
         box={box}
         column={column}
         flash={recordFlash}
-        meta={<MessageMeta message={message} mine={false} v3={v3} />}
+        meta={<MessageMeta message={message} mine={false} />}
         onLongPress={press}
         onCallBack={onCallBack ? () => onCallBack(message) : undefined}
       />,
@@ -1090,7 +1014,7 @@ export const MessageBubble = memo(function MessageBubble({
           </View>
         </View>
         <View style={styles.cardMeta}>
-          <MessageMeta message={message} mine={false} v3={v3} />
+          <MessageMeta message={message} mine={false} />
         </View>
       </Pressable>,
     )
@@ -1106,7 +1030,7 @@ export const MessageBubble = memo(function MessageBubble({
         box={box}
         column={column}
         flash={recordFlash}
-        meta={<MessageMeta message={message} mine={false} v3={v3} />}
+        meta={<MessageMeta message={message} mine={false} />}
         onLongPress={press}
       />,
     )
@@ -1172,15 +1096,7 @@ export const MessageBubble = memo(function MessageBubble({
             <Feather
               name={view.kind === 'video' ? 'video' : 'camera'}
               size={17}
-              color={
-                v3
-                  ? label.opens
-                    ? tokens.colors.onBlue
-                    : tokens.colors.muted
-                  : label.opens
-                    ? colors.textInverse
-                    : colors.textMuted
-              }
+              color={label.opens ? tokens.colors.onBlue : tokens.colors.muted}
             />
           </View>
           <View style={styles.callText}>
@@ -1529,7 +1445,7 @@ export const MessageBubble = memo(function MessageBubble({
  */
 const WEB_PAN_Y = { touchAction: 'pan-y' } as unknown as ViewStyle
 
-/** A v3 correction you wrote sits on your side; the current look's spans the thread. */
+/** A correction you wrote sits on your side. */
 const AT_END: ViewStyle = { alignSelf: 'flex-end' }
 
 const useStyles = makeStyles(({ colors, font, spacing, radius, cardShadow }) => ({
@@ -1644,7 +1560,7 @@ const useStyles = makeStyles(({ colors, font, spacing, radius, cardShadow }) => 
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  /** The v3 badge hung over the box's edge; the current look keeps it under. */
+  /** The badge hung over the box's edge. */
   reactionsOverlap: {},
   reaction: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   reactionGlyph: { fontSize: 13, lineHeight: 18 },

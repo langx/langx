@@ -1,17 +1,13 @@
-import Feather from '@expo/vector-icons/Feather'
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black'
 import { useFonts } from 'expo-font'
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, ScrollView, Text, View } from 'react-native'
+import { Animated } from 'react-native'
 import { PRO_WEEK_RULES } from '@langx/shared'
 import { useMe } from '../../src/api/queries'
-import { NotificationPriming } from '../../src/components/NotificationPriming'
 import { DoneV3 } from '../../src/components/onboarding/DoneV3'
 import { ProMark } from '../../src/components/ProMark'
-import { Button } from '../../src/components/ui/Button'
 import { CelebrationSheet } from '../../src/components/ui/CelebrationSheet'
-import { Screen } from '../../src/components/ui/Screen'
 import { useProfileCache } from '../../src/hooks/useProfileCache'
 import { useReduceMotion } from '../../src/hooks/useReduceMotion'
 import { authClient } from '../../src/lib/auth-client'
@@ -21,10 +17,9 @@ import { openPaywall } from '../../src/lib/paywall'
 import { proWeekStarted, proWeekUntil } from '../../src/lib/proWeek'
 import { takePendingIntent, type PendingIntent } from '../../src/lib/pendingIntent'
 import { getOffers } from '../../src/lib/purchases'
-import { makeStyles, useTheme } from '../../src/lib/theme'
+import { makeStyles } from '../../src/lib/theme'
 import { useLocale, useT } from '../../src/i18n'
 import { useScreenInteractive } from '../../src/hooks/useScreenInteractive'
-import { useV3LaunchLook } from '../../src/hooks/useV3LaunchLook'
 
 /**
  * The end of the wizard, and three things at once: the moment of arrival, the
@@ -65,8 +60,6 @@ import { useV3LaunchLook } from '../../src/hooks/useV3LaunchLook'
  */
 export default function DoneStep() {
   useScreenInteractive()
-  const { colors } = useTheme()
-  const styles = useStyles()
   const t = useT()
   const { locale } = useLocale()
 
@@ -180,80 +173,14 @@ export default function DoneStep() {
       onClose={() => setMoment(false)}
     />
   ) : null
-
-  // The redesign's look behind `flags.v3Home` (see `latchV3LaunchLook`), and
-  // only the look: the button's label, its press and the week's sheet are
-  // this screen's, exactly as below.
-  const v3 = useV3LaunchLook()
-  if (v3) {
-    return (
-      <DoneV3 handle={handle} nextLabel={nextLabel} onNext={finish}>
-        {weekMoment}
-      </DoneV3>
-    )
-  }
-
   return (
-    <Screen fluid>
-      {/* Centred in the height when it fits; scrolls when the notification panel makes it not. */}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Animated.View
-          style={[
-            styles.check,
-            {
-              opacity: pop,
-              transform: [
-                { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
-              ],
-            },
-          ]}
-        >
-          <Feather name="check" size={32} color={colors.success} />
-        </Animated.View>
-        <Text style={styles.title}>{t('onboarding.doneTitle')}</Text>
-        <Text style={styles.subtitle}>
-          {handle
-            ? `${t('onboarding.doneHandle', { handle })} ${t('onboarding.doneReady')}`
-            : t('onboarding.doneReady')}
-        </Text>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('onboarding.whatNext')}</Text>
-          <Text style={styles.sectionBody}>{t('onboarding.whatNextBody')}</Text>
-        </View>
-
-        <NotificationPriming />
-
-        <Button label={nextLabel} onPress={finish} style={styles.cta} />
-      </ScrollView>
+    <DoneV3 handle={handle} nextLabel={nextLabel} onNext={finish}>
       {weekMoment}
-    </Screen>
+    </DoneV3>
   )
 }
 
-const useStyles = makeStyles(({ colors, font, spacing, radius }) => ({
-  scroll: { flex: 1 },
-  content: { flexGrow: 1, gap: 20, justifyContent: 'center', paddingVertical: spacing.xl },
-  check: {
-    alignItems: 'center',
-    backgroundColor: colors.successBg,
-    borderRadius: radius.pill,
-    height: 72,
-    justifyContent: 'center',
-    width: 72,
-  },
-  title: { ...font.title, color: colors.text, fontSize: 34, lineHeight: 39 },
-  subtitle: { color: colors.textMuted, fontSize: 17, lineHeight: 26 },
-  section: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    paddingTop: 20,
-  },
-  sectionTitle: { ...font.heading, color: colors.text, fontSize: 18 },
-  sectionBody: { color: colors.textMuted, fontSize: 16, lineHeight: 25 },
-  cta: { marginTop: spacing.lg },
+const useStyles = makeStyles(() => ({
   mark: { alignSelf: 'flex-start' },
 }))
 

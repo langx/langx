@@ -15,7 +15,7 @@ export type QrSignInState = 'starting' | 'waiting' | 'approved' | 'expired' | 'e
 
 /**
  * Signing in by approving it on a phone, in the redesign's look
- * (`V-QrSignIn`), behind `flags.v3Home`. `app/(auth)/qr.tsx` keeps the
+ * (`V-QrSignIn`). `app/(auth)/qr.tsx` keeps the
  * device flow — the codes, the poll, the countdown and the wait for the
  * session — and hands its state here.
  *

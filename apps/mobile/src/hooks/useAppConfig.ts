@@ -36,8 +36,8 @@ export function useAppConfig() {
  * layout rather than once per caller.
  *
  * Every mounted caller used to register this listener itself, so a return to
- * the foreground ran one invalidation per caller — and with `useV3Home` among
- * them that was a hundred listeners, each waking its own component. The query
+ * the foreground ran one invalidation per caller, each waking its own
+ * component. The query
  * is shared, so one invalidation refreshes every reader. `cancelRefetch:
  * false` still matters: a request already out (a screen mounting just then)
  * is joined rather than cancelled and sent again.

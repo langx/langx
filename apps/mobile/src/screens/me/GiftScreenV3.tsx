@@ -49,7 +49,7 @@ const RING_SPREAD_SCALE = 1.25
 const WALLET = '/(app)/wallet'
 
 /**
- * The hourly gift in the redesign's look (`V-Gift`), behind `flags.v3Home`.
+ * The hourly gift in the redesign's look (`V-Gift`).
  *
  * Everything that happens is `gift.tsx`'s: the box is always a button and a
  * shake is a second way in, never the only one; the server decides what is
