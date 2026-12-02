@@ -1290,11 +1290,10 @@ export const fr: Localized<EnMessages> = {
   presence: {
     online: 'En ligne',
     lastSeenNow: 'Vu à l’instant',
+    lastSeenLongAgo: 'Vu il y a un moment',
     lastSeenMinutes: { one: 'Vu il y a {count} minute', other: 'Vu il y a {count} minutes' },
     lastSeenHours: { one: 'Vu il y a {count} heure', other: 'Vu il y a {count} heures' },
     lastSeenDays: { one: 'Vu il y a {count} jour', other: 'Vu il y a {count} jours' },
-    lastSeenMonths: { one: 'Vu il y a {count} mois', other: 'Vu il y a {count} mois' },
-    lastSeenYears: { one: 'Vu il y a {count} an', other: 'Vu il y a {count} ans' },
     theirTime: 'heure locale {time}',
     withTheirTimeAccessibility: '{presence}. Heure locale {time}.',
   },

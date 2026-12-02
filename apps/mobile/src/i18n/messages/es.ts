@@ -1272,14 +1272,13 @@ export const es: Localized<EnMessages> = {
   presence: {
     online: 'En línea',
     lastSeenNow: 'Visto hace un momento',
+    lastSeenLongAgo: 'Visto hace tiempo',
     lastSeenMinutes: {
       one: 'Visto hace {count} minuto',
       other: 'Visto hace {count} minutos',
     },
     lastSeenHours: { one: 'Visto hace {count} hora', other: 'Visto hace {count} horas' },
     lastSeenDays: { one: 'Visto hace {count} día', other: 'Visto hace {count} días' },
-    lastSeenMonths: { one: 'Visto hace {count} mes', other: 'Visto hace {count} meses' },
-    lastSeenYears: { one: 'Visto hace {count} año', other: 'Visto hace {count} años' },
     theirTime: 'hora local {time}',
     withTheirTimeAccessibility: '{presence}. Hora local {time}.',
   },

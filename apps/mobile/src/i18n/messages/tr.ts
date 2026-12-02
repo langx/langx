@@ -1257,14 +1257,13 @@ export const tr: Localized<EnMessages> = {
   presence: {
     online: 'Çevrimiçi',
     lastSeenNow: 'Az önce görüldü',
+    lastSeenLongAgo: 'Bir süre önce görüldü',
     lastSeenMinutes: {
       one: '{count} dakika önce görüldü',
       other: '{count} dakika önce görüldü',
     },
     lastSeenHours: { one: '{count} saat önce görüldü', other: '{count} saat önce görüldü' },
     lastSeenDays: { one: '{count} gün önce görüldü', other: '{count} gün önce görüldü' },
-    lastSeenMonths: { one: '{count} ay önce görüldü', other: '{count} ay önce görüldü' },
-    lastSeenYears: { one: '{count} yıl önce görüldü', other: '{count} yıl önce görüldü' },
     theirTime: 'yerel saat {time}',
     withTheirTimeAccessibility: '{presence}. Yerel saat {time}.',
   },

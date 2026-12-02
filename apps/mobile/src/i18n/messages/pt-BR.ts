@@ -1271,11 +1271,10 @@ export const ptBR: Localized<EnMessages> = {
   presence: {
     online: 'On-line',
     lastSeenNow: 'Visto agora mesmo',
+    lastSeenLongAgo: 'Visto há algum tempo',
     lastSeenMinutes: { one: 'Visto há {count} minuto', other: 'Visto há {count} minutos' },
     lastSeenHours: { one: 'Visto há {count} hora', other: 'Visto há {count} horas' },
     lastSeenDays: { one: 'Visto há {count} dia', other: 'Visto há {count} dias' },
-    lastSeenMonths: { one: 'Visto há {count} mês', other: 'Visto há {count} meses' },
-    lastSeenYears: { one: 'Visto há {count} ano', other: 'Visto há {count} anos' },
     theirTime: 'horário local {time}',
     withTheirTimeAccessibility: '{presence}. Horário local {time}.',
   },

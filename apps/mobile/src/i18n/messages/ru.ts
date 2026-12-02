@@ -1460,6 +1460,7 @@ export const ru: Localized<EnMessages> = {
   presence: {
     online: 'В сети',
     lastSeenNow: 'Был(а) в сети только что',
+    lastSeenLongAgo: 'Был(а) в сети давно',
     lastSeenMinutes: {
       one: 'Был(а) в сети {count} минуту назад',
       few: 'Был(а) в сети {count} минуты назад',
@@ -1477,18 +1478,6 @@ export const ru: Localized<EnMessages> = {
       few: 'Был(а) в сети {count} дня назад',
       many: 'Был(а) в сети {count} дней назад',
       other: 'Был(а) в сети {count} дня назад',
-    },
-    lastSeenMonths: {
-      one: 'Был(а) в сети {count} месяц назад',
-      few: 'Был(а) в сети {count} месяца назад',
-      many: 'Был(а) в сети {count} месяцев назад',
-      other: 'Был(а) в сети {count} месяца назад',
-    },
-    lastSeenYears: {
-      one: 'Был(а) в сети {count} год назад',
-      few: 'Был(а) в сети {count} года назад',
-      many: 'Был(а) в сети {count} лет назад',
-      other: 'Был(а) в сети {count} года назад',
     },
     theirTime: 'местное время {time}',
     withTheirTimeAccessibility: '{presence}. Местное время {time}.',

@@ -167,6 +167,7 @@ export function accountAgeLabel(t: TranslateFn, createdAt: Date, now?: Date): st
 export function lastSeenLabel(t: TranslateFn, at: Date, now?: Date): string {
   const { unit, count } = lastSeen(at, now)
   if (unit === 'now') return t('presence.lastSeenNow')
+  if (unit === 'longAgo') return t('presence.lastSeenLongAgo')
   const key = `presence.lastSeen${unit.charAt(0).toUpperCase()}${unit.slice(1)}s` as MessageKey
   return t(key, { count })
 }
