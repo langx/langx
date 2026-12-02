@@ -1437,14 +1437,13 @@ export const en = {
   presence: {
     online: 'Online',
     lastSeenNow: 'Last seen just now',
+    lastSeenLongAgo: 'Last seen a while ago',
     lastSeenMinutes: {
       one: 'Last seen {count} minute ago',
       other: 'Last seen {count} minutes ago',
     },
     lastSeenHours: { one: 'Last seen {count} hour ago', other: 'Last seen {count} hours ago' },
     lastSeenDays: { one: 'Last seen {count} day ago', other: 'Last seen {count} days ago' },
-    lastSeenMonths: { one: 'Last seen {count} month ago', other: 'Last seen {count} months ago' },
-    lastSeenYears: { one: 'Last seen {count} year ago', other: 'Last seen {count} years ago' },
     /** After the presence in a chat header: the other person's clock, when it is not the reader's. */
     theirTime: '{time} local time',
     /** The same line read aloud, where the "·" between the halves would be spoken as a symbol. */

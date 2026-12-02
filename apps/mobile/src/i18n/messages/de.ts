@@ -1290,6 +1290,7 @@ export const de: Localized<EnMessages> = {
   presence: {
     online: 'Online',
     lastSeenNow: 'Gerade eben zuletzt gesehen',
+    lastSeenLongAgo: 'Zuletzt vor einer Weile gesehen',
     lastSeenMinutes: {
       one: 'Zuletzt vor {count} Minute gesehen',
       other: 'Zuletzt vor {count} Minuten gesehen',
@@ -1301,14 +1302,6 @@ export const de: Localized<EnMessages> = {
     lastSeenDays: {
       one: 'Zuletzt vor {count} Tag gesehen',
       other: 'Zuletzt vor {count} Tagen gesehen',
-    },
-    lastSeenMonths: {
-      one: 'Zuletzt vor {count} Monat gesehen',
-      other: 'Zuletzt vor {count} Monaten gesehen',
-    },
-    lastSeenYears: {
-      one: 'Zuletzt vor {count} Jahr gesehen',
-      other: 'Zuletzt vor {count} Jahren gesehen',
     },
     theirTime: 'Ortszeit {time}',
     withTheirTimeAccessibility: '{presence}. Ortszeit {time}.',

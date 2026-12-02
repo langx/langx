@@ -1526,6 +1526,7 @@ export const ar: Localized<EnMessages> = {
   presence: {
     online: 'متصل',
     lastSeenNow: 'شوهد للتو',
+    lastSeenLongAgo: 'شوهد منذ فترة',
     lastSeenMinutes: {
       zero: 'شوهد قبل {count} دقيقة',
       one: 'شوهد قبل دقيقة',
@@ -1549,22 +1550,6 @@ export const ar: Localized<EnMessages> = {
       few: 'شوهد قبل {count} أيام',
       many: 'شوهد قبل {count} يومًا',
       other: 'شوهد قبل {count} يوم',
-    },
-    lastSeenMonths: {
-      zero: 'شوهد قبل {count} شهر',
-      one: 'شوهد قبل شهر',
-      two: 'شوهد قبل شهرين',
-      few: 'شوهد قبل {count} أشهر',
-      many: 'شوهد قبل {count} شهرًا',
-      other: 'شوهد قبل {count} شهر',
-    },
-    lastSeenYears: {
-      zero: 'شوهد قبل {count} سنة',
-      one: 'شوهد قبل سنة',
-      two: 'شوهد قبل سنتين',
-      few: 'شوهد قبل {count} سنوات',
-      many: 'شوهد قبل {count} سنة',
-      other: 'شوهد قبل {count} سنة',
     },
     theirTime: '{time} بالتوقيت المحلي',
     withTheirTimeAccessibility: '{presence}. {time} بالتوقيت المحلي.',
