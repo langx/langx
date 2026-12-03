@@ -5,6 +5,7 @@ import { runBroadcastQueuePass } from '../admin/broadcastQueue'
 import { runPaymentFailedPass } from '../billing/paymentFailed'
 import { runPlanEndedPass } from '../billing/planEnded'
 import { runProGiftPass, type ProGiftDeps } from '../billing/proGifts'
+import { runProMonthlyTokensPass } from '../billing/proMonthlyTokens'
 import { runTrialEndingPass } from '../billing/trialEnding'
 import { withJobHealth } from '../admin/jobHealth'
 import { runSuspensionEndedPass } from '../moderation/suspensionEnded'
@@ -191,6 +192,13 @@ export function startNotificationScheduler(
                 ),
             ]
           : []),
+        /*
+         * Not a notification: it writes tokens and sends nothing. It rides
+         * this timer because a month's payment is a question the clock asks,
+         * like a gift's end, and the timer is already here. Off until
+         * `flags.proPerks` is on.
+         */
+        () => run('pro monthly tokens', () => runProMonthlyTokensPass(db, now)),
         () => run('pool payout', () => runPoolPayoutPass(db, senders.push, now)),
         () => run('gift ready', () => runGiftReadyPass(db, senders.push, now)),
         () => run('likes round-up', () => runLikesRoundUpPass(db, senders.push, now)),

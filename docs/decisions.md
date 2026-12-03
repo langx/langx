@@ -2402,6 +2402,8 @@ Turks & Caicos Islands and nothing else.
 
 ## A new account starts with tokens, and grants do not rank you
 
+> **Amended 1 December 2026 — see _Paying for Pro brings tokens each month, and a week of Pro to give_ below.**
+>
 > **Amended 20 October 2026 — see _A sticker pack can be given to a chat partner, behind a switch_ below.**
 
 A brand-new account had a balance of zero, which made the token store inert on
@@ -9909,6 +9911,60 @@ written; this entry is what changed since.
 DSA Article 28 asks for streak pushes to be off by default for them. That is a
 rule about what is pushed at a minor rather than about who can reach one, so
 it is a separate decision and this change leaves it as it was.
+
+## Paying for Pro brings tokens each month, and a week of Pro to give
+
+_1 December 2026._ Behic decided two things a paid Pro plan adds, both behind
+`flags.proPerks`, which starts off:
+
+- **1,500 tokens each calendar month** (`TOKEN_RULES.proMonthly`, kind
+  `proMonthly`). Paid by a pass on the notification timer, keyed on the month
+  in the ledger, so a month is paid once however often the pass runs.
+- **One week of Pro a month to give** somebody the subscriber talks to
+  (`proPartnerGift.ts`, `source: 'partner'` on a `proGifts` row). Granted,
+  announced and ended by the same path as every other gift of Pro.
+
+**This amends the oldest promise about tokens.** Until now money never put a
+token in the payer's own wallet: _A new account starts with tokens, and grants
+do not rank you_, `welcomePack.ts` and every public page said tokens "cannot be
+bought". The monthly tokens make that false for a subscriber, and that is the
+decision, not an accident of it. Two things keep what the promise protected:
+
+- **They do not rank.** `proMonthly` is in `TOKEN_GRANT_KINDS`, so it credits
+  the all-time total (a balance comes from there) and never the week, month or
+  year tables. Money still moves nobody up a board other people climb by
+  writing corrections.
+- **Tokens still buy no Pro.** The direction that would make farming a
+  substitute for subscribing is unchanged.
+
+**"Paying" means `isPaidPurchase`**: a paid tier, bought in a real store,
+past its free week. A store trial, a gift of Pro (streak, invite, code,
+operator, the Pro Week) and the v1 lifetime grant earn neither perk. For the
+gift that is the whole guard against a chain: a week given this way cannot
+be given on, because the person holding it is not paying.
+
+**Why 1,500.** Seven and a half streak freezes, three of the cheapest frame,
+a pack of stickers; about a week and a half of days at the message cap.
+Enough to feel each month, not enough that a subscriber's wallet outgrows
+what talking earns.
+
+**The partner gift takes the sticker gift's gate.** The thread must have
+passed `stickerGiftThreadOpen` (50 messages each, 3 days), "keep talking" is
+answered before anything about the other person, and a report between the
+two, a suspension or a shared network or device is `unavailable`, never
+explained. Somebody who already holds Pro by any road is refused
+(`alreadyPro`): a promotional grant beside a plan they have would change
+nothing. The cap is the key space — `partner:<giver>:<month>:<slot>` — so a
+double tap is answered with the gift it already made.
+
+**No row in the thread.** A new message type would draw as a broken row in
+every app released before this one. The recipient hears from @langx, in
+their language, with the giver's name; the giver's sheet says it landed.
+
+**Before the flag goes on:** the website, the GitBook docs, token.langx.io
+and the Terms must stop saying tokens cannot be bought. The website and
+GitBook changes are drafted beside this one; token.langx.io and the Terms are
+not.
 
 ## The redesign is the only look, and `v3Home` is no longer a switch
 

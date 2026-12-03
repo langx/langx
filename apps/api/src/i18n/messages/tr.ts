@@ -628,6 +628,11 @@ export const tr: Localized<ServerMessages> = {
       other:
         '🔥 {days} gün üst üste, harikasın! Bu emeğe küçük bir teşekkür: {count} hafta Pro bizden.',
     },
+    introPartner: {
+      one: '🎁 {name} sana {count} hafta LangX Pro hediye etti. Sohbetinizde teşekkür etmeyi unutma!',
+      other:
+        '🎁 {name} sana {count} hafta LangX Pro hediye etti. Sohbetinizde teşekkür etmeyi unutma!',
+    },
     introCode: {
       one: '🎟️ {code} kodu işe yaradı: {count} ay LangX Pro senin.',
       other: '🎟️ {code} kodu işe yaradı: {count} ay LangX Pro senin.',

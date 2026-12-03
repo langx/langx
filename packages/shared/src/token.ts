@@ -61,7 +61,7 @@ export const TOKEN_KINDS = [
    * referrer. Never paid at sign-up — see `settleReferral`.
    *
    * Earned, so it ranks: this and every other reward below credit all four
-   * period buckets. Only the three account-lifecycle credits in
+   * period buckets. Only the grants in
    * `TOKEN_GRANT_KINDS` stay off the week, month and year tables.
    */
   'referral',
@@ -129,6 +129,20 @@ export const TOKEN_KINDS = [
    */
   'adminGift',
   /**
+   * What a paying Pro subscriber is given each calendar month (UTC):
+   * `TOKEN_RULES.proMonthly`, behind `flags.proPerks`. `refId` is the month
+   * key, so the ledger's unique index pays one month once however often the
+   * pass runs. Only for a plan bought in a store and past its free week
+   * (`isPaidPurchase`): a gift of Pro, a store trial and the v1 lifetime grant
+   * earn nothing here.
+   *
+   * This is the one place money puts tokens in the payer's own wallet, and
+   * it was decided as that — see `docs/decisions.md` → _Paying for Pro
+   * brings tokens each month_. A grant (`TOKEN_GRANT_KINDS`), so it is
+   * spendable but moves nobody up the week, month or year tables.
+   */
+  'proMonthly',
+  /**
    * The only kind with a negative `amount`. Spends are recorded in the ledger
    * for audit but deliberately do **not** touch `tokenAggregates`: the
    * leaderboard ranks token *earned*, so buying a frame must never drop someone
@@ -139,9 +153,11 @@ export const TOKEN_KINDS = [
 export type TokenKind = (typeof TOKEN_KINDS)[number]
 
 /**
- * The three credits that mark an account's arrival rather than anything done
- * in a period: a sign-up, a return from v1, and the v1 balance that comes with
- * it.
+ * The credits that are not a reward for anything done in a period: the three
+ * that mark an account's arrival (a sign-up, a return from v1, and the v1
+ * balance that comes with it) and the month a Pro subscription pays for
+ * (`proMonthly`). Ranking that last one would let money buy a place on a
+ * table other people climb by writing corrections.
  *
  * These credit the all-time total — which is where a spendable balance comes
  * from — but deliberately not the week, month or year buckets the leaderboard
@@ -150,7 +166,7 @@ export type TokenKind = (typeof TOKEN_KINDS)[number]
  * is not a hypothetical: a returning user's converted v1 balance would top the
  * weekly table with tokens earned in 2023.
  *
- * Nothing else is here. The hourly gift, a bounty, a report reward and the
+ * Nothing earned is here. The hourly gift, a bounty, a report reward and the
  * referral payouts used to be, on the argument that the ranked periods should
  * show practising only; that left the leaderboard disagreeing with the wallet
  * about how many tokens a person had received this week, and the table now
@@ -162,6 +178,7 @@ export const TOKEN_GRANT_KINDS = [
   'legacyTokenConversion',
   'welcomeBack',
   'signupBonus',
+  'proMonthly',
 ] as const satisfies readonly TokenKind[]
 
 export function isGrantKind(kind: TokenKind): boolean {
@@ -402,6 +419,12 @@ export interface TokenRules {
     maxActivationsPerMonth: number
   }
   /**
+   * Tokens a paying Pro subscriber is given each calendar month — see the
+   * `proMonthly` kind. Seven and a half freezes, three of the cheapest
+   * frame; about a week and a half of days at the message cap.
+   */
+  proMonthly: number
+  /**
    * The hourly gift in the wallet's store. Free, on request, and random: the
    * server rolls the amount from `tiers` and refuses a second claim inside
    * `cooldownMs`. The weights are shaped so that most opens give a handful
@@ -540,6 +563,7 @@ export const TOKEN_RULES: TokenRules = {
     maxPerInvitee: 5000,
     maxActivationsPerMonth: 10,
   },
+  proMonthly: 1500,
   gift: {
     cooldownMs: 60 * 60 * 1000,
     /*

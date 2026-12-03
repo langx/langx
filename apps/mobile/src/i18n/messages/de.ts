@@ -3170,6 +3170,7 @@ export const de: Localized<EnMessages> = {
     reportReward: 'Meldeprämie',
     moderatorReward: 'Moderationsprämie',
     adminGift: 'Geschenk von LangX',
+    proMonthly: 'Monatliches Pro-Geschenk',
     echo: 'Echo-Einheit',
   },
 
@@ -3212,6 +3213,39 @@ export const de: Localized<EnMessages> = {
     addToWhatsAppFailed: 'WhatsApp hat sich nicht geöffnet. Versuch es gleich noch einmal.',
     addToTelegram: 'Zu Telegram hinzufügen',
     seePack: 'Paket ansehen',
+  },
+
+  proPerks: {
+    monthlyTitle: { one: '{amount} Token jeden Monat', other: '{amount} Token jeden Monat' },
+    monthlyBody:
+      'Wird zu Beginn jedes Monats deiner Wallet gutgeschrieben, solange du für Pro bezahlst.',
+    giftTitle: 'Eine Woche Pro verschenken',
+    giftBody:
+      'Einmal im Monat kannst du jemandem, mit dem du schreibst, Pro schenken. Dich kostet das nichts.',
+    giftUsed: 'Das Geschenk dieses Monats ist vergeben. Das nächste gibt es ab {date}.',
+    giftButton: 'Partner wählen',
+    pickTitle: 'Wer bekommt Pro?',
+    pickNote: 'Menschen, mit denen du schreibst. Dein eigener Plan ändert sich nicht.',
+    empty: 'Noch niemand zum Beschenken. Ein Geschenk geht an jemanden, mit dem du schreibst.',
+    stateKeepTalking: 'Schreibt noch etwas länger',
+    stateAlreadyPro: 'Hat schon Pro',
+    stateUnavailable: 'Kann nichts geschenkt bekommen',
+    rowAccessibility: '{name}, {state}',
+    confirmTitle: {
+      one: '{name} {count} Woche Pro schenken?',
+      other: '{name} {count} Wochen Pro schenken?',
+    },
+    confirmBody: 'Wir sagen, dass es von dir kommt. Weder dir noch ihnen wird etwas berechnet.',
+    confirm: 'Pro schenken',
+    sent: '{name} hat jetzt Pro. Wir haben gesagt, dass es von dir ist.',
+    sentPending: 'Dein Geschenk an {name} ist unterwegs.',
+    failedTitle: 'Geschenk nicht möglich',
+    refusalKeepTalking: 'Schreibt erst noch etwas länger und versuch es dann erneut.',
+    refusalAlreadyPro: 'Diese Person hat schon Pro.',
+    refusalMonthly: 'Das Geschenk dieses Monats ist schon vergeben.',
+    refusalNotPaying: 'Nur ein bezahlter Pro-Plan kann Pro verschenken.',
+    refusalUnavailable: 'Dieser Person kann nichts geschenkt werden.',
+    refusalGeneric: 'Etwas ist schiefgelaufen. Versuch es gleich noch einmal.',
   },
 
   stickerGift: {

@@ -769,6 +769,11 @@ export const en = {
         '🔥 {days} days in a row, we love to see it! Here’s {count} weeks of Pro on us, to say thanks.',
     },
     /** A gift code typed into the paywall; `{code}` is the code as stored, upper case. */
+    /** A paying subscriber's gift to somebody they talk to; `{name}` is the giver's short name. */
+    introPartner: {
+      one: '🎁 {name} gave you {count} week of LangX Pro. Say thanks in your chat!',
+      other: '🎁 {name} gave you {count} weeks of LangX Pro. Say thanks in your chat!',
+    },
     introCode: {
       one: '🎟️ Code {code} worked: {count} month of LangX Pro is yours.',
       other: '🎟️ Code {code} worked: {count} months of LangX Pro are yours.',

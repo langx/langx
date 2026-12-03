@@ -35,7 +35,18 @@ export type ProGiftWeeks = (typeof PRO_GIFT_WEEKS)[number]
  * whose app can show it, and a second for a seven-day streak inside it. It is
  * the one source with no letter — the app's own first moment is the news.
  */
-export const PRO_GIFT_SOURCES = ['admin', 'referral', 'streak', 'code', 'welcome'] as const
+/**
+ * `partner` is a week a paying subscriber gave somebody they talk to
+ * (`proPartnerGift.ts`); the row's `giverId` says who.
+ */
+export const PRO_GIFT_SOURCES = [
+  'admin',
+  'referral',
+  'streak',
+  'code',
+  'welcome',
+  'partner',
+] as const
 export type ProGiftSource = (typeof PRO_GIFT_SOURCES)[number]
 
 export const PRO_GIFT_RULES = {

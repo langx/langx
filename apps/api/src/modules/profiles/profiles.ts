@@ -445,6 +445,12 @@ export interface Profile {
    * difference is `scripts/merge-pro-tiers.ts`'s to give.
    */
   welcomePackAt?: Partial<Record<'pro' | 'pro_plus', Date>>
+  /**
+   * The last calendar month (`YYYY-MM`, UTC) whose `proMonthly` tokens were
+   * paid. Only a filter for the pass, so it skips the people it has done:
+   * the ledger's unique index on the month is what pays a month once.
+   */
+  proMonthlyTokensMonth?: string
   /** Set when token earning is suspended pending review (report/block). Clears by unsetting. */
   tokenFrozenAt?: Date
   stats: {

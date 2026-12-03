@@ -28,6 +28,7 @@ import {
   type ColorScheme,
   type PartnerHue,
 } from '../../../lib/theme'
+import { ProPerksBlock } from '../../ProPerksBlock'
 import { Button } from '../../ui/Button'
 import { Toggle } from '../../ui/Toggle'
 import { BENEFIT_TITLE, ICON_PREVIEWS, THEME_LABELS } from '../SettingsRow'
@@ -421,6 +422,8 @@ function PlanPage({ model }: { model: SettingsModel }) {
           ) : null}
         </SettingsGroupV3>
       ) : null}
+      {/* What paying brings beyond the plan; draws nothing for anybody else. */}
+      <ProPerksBlock />
       {benefits.length > 0 ? (
         <>
           <SettingsHeadingV3 title={t('settings.whatYouHave')} />

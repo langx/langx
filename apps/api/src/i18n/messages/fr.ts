@@ -659,6 +659,10 @@ export const fr: Localized<ServerMessages> = {
       other:
         '🔥 {days} jours d’affilée, bravo ! Pour te remercier, on t’offre {count} semaines de Pro.',
     },
+    introPartner: {
+      one: '🎁 {name} t’a offert {count} semaine de LangX Pro. Dis-lui merci dans le chat !',
+      other: '🎁 {name} t’a offert {count} semaines de LangX Pro. Dis-lui merci dans le chat !',
+    },
     introCode: {
       one: '🎟️ Le code {code} a marché : {count} mois de LangX Pro pour toi.',
       other: '🎟️ Le code {code} a marché : {count} mois de LangX Pro pour toi.',

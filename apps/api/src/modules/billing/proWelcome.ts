@@ -139,6 +139,8 @@ export const GIFT_WELCOME_SOURCE: Record<ProGiftSource, ProWelcomeSource | null>
   // Somebody else's generosity, like the operator's: the gift title.
   code: 'gift',
   welcome: null,
+  // A partner's generosity, like the operator's and a code's.
+  partner: 'gift',
 }
 
 /**
