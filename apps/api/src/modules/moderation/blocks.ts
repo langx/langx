@@ -12,6 +12,7 @@ import { ApiError } from '../../lib/ApiError'
 import { decodeDateIdCursor, encodeDateIdCursor } from '../../lib/dateIdCursor'
 import { pairKeyFor, type Conversation, type Message } from '../chat/conversations'
 import type { Post, PostCommentDoc } from '../feed/documents'
+import type { Profile } from '../profiles/profiles'
 import { findTestimonialById } from '../testimonials/testimonials'
 
 export interface Block {
@@ -113,8 +114,19 @@ export async function unblockUser(db: Db, blockerId: string, blockedId: string):
   await db.collection<Block>(COLLECTIONS.blocks).deleteOne({ blockerId, blockedId })
 }
 
+/**
+ * Who a block is against, as the blocker's own list shows them. Everywhere
+ * else a blocked profile is a 404, so without this the list could only show an
+ * id's tail — and nobody can tell whom they are about to unblock from that.
+ * Name and handle only: no picture, no languages, nothing a block is meant to
+ * stop the blocker from browsing.
+ */
+export interface BlockedListItem extends Block {
+  blocked?: { handle: string; displayName: string }
+}
+
 export interface BlockedPage {
-  items: Block[]
+  items: BlockedListItem[]
   /** Everyone blocked, not the page: the number the settings row shows. */
   total: number
   nextCursor: string | null
@@ -150,8 +162,25 @@ export async function listBlocked(
   ])
 
   const hasMore = page.length > query.limit
-  const items = hasMore ? page.slice(0, query.limit) : page
-  const last = items.at(-1)
+  const rows = hasMore ? page.slice(0, query.limit) : page
+  const last = rows.at(-1)
+
+  // A deleted account has no one left to name; its row keeps the id's tail.
+  const people = await db
+    .collection<Pick<Profile, '_id' | 'handle' | 'displayName' | 'deletedAt'>>(COLLECTIONS.profiles)
+    .find(
+      { _id: { $in: rows.map((row) => row.blockedId) }, deletedAt: { $exists: false } },
+      { projection: { handle: 1, displayName: 1 } },
+    )
+    .toArray()
+  const byId = new Map(people.map((p) => [p._id, p]))
+  const items = rows.map((row): BlockedListItem => {
+    const person = byId.get(row.blockedId)
+    return person
+      ? { ...row, blocked: { handle: person.handle, displayName: person.displayName } }
+      : row
+  })
+
   return {
     items,
     total,
