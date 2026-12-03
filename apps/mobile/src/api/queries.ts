@@ -3177,6 +3177,11 @@ export interface BlockDto {
   blockerId: string
   blockedId: string
   createdAt: string
+  /**
+   * Who it is, for this list only — their profile is a 404 everywhere else.
+   * Absent for a deleted account and from an older API.
+   */
+  blocked?: { handle: string; displayName: string }
 }
 
 export interface BlockPageDto {

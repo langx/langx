@@ -5,7 +5,6 @@ import { SettingsHeaderV3 } from '../../components/settings/v3/SettingsKitV3'
 import { Button } from '../../components/ui/Button'
 import { Screen } from '../../components/ui/Screen'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { useProfileCache } from '../../hooks/useProfileCache'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 import { useScreenInteractive } from '../../hooks/useScreenInteractive'
 import { useT } from '../../i18n'
@@ -20,7 +19,8 @@ const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e']
 /**
  * The people you have blocked, in the redesign's look (`V-Blocked`),. The list, the paging, the confirmation and the unblock are
  * `blocked.tsx`'s — and, as there, no face: a blocked person's picture is the
- * last thing this list should fetch.
+ * last thing this list should fetch. Name and handle come with the list
+ * itself, since the profile endpoint answers 404 for anyone blocked.
  */
 export function BlockedScreenV3() {
   useScreenInteractive()
@@ -33,7 +33,6 @@ export function BlockedScreenV3() {
   const unblock = useUnblockUser()
 
   const items = dedupeById(blocks.data?.pages.flatMap((page) => page.items) ?? [])
-  const profiles = useProfileCache(items.map((b) => b.blockedId))
   const back = () => goBackTo('/(app)/settings')
 
   return (
@@ -64,10 +63,9 @@ export function BlockedScreenV3() {
           }
           ListEmptyComponent={<Text style={styles.empty}>{t('blocked.emptyText')}</Text>}
           renderItem={({ item, index }) => {
-            // A blocked profile is invisible to us by design: the id's tail stands in.
-            const profile = profiles[item.blockedId]
-            const handle = profile?.handle ?? item.blockedId.slice(-6)
-            const name = profile?.displayName ?? `@${handle}`
+            // A deleted account (or an older API) has no name: the id's tail stands in.
+            const handle = item.blocked?.handle ?? item.blockedId.slice(-6)
+            const name = item.blocked?.displayName ?? `@${handle}`
             // One grey block drawn row by row: the first and last carry its corners.
             return (
               <View
@@ -82,9 +80,16 @@ export function BlockedScreenV3() {
                 <View style={styles.mark}>
                   <Feather name="user" size={v3.icon.lg} color={v3.colors.muted} />
                 </View>
-                <Text style={styles.handle} numberOfLines={1}>
-                  @{handle}
-                </Text>
+                <View style={styles.who}>
+                  {item.blocked ? (
+                    <Text style={styles.name} numberOfLines={1}>
+                      {item.blocked.displayName}
+                    </Text>
+                  ) : null}
+                  <Text style={item.blocked ? styles.sub : styles.name} numberOfLines={1}>
+                    @{handle}
+                  </Text>
+                </View>
                 <Button
                   label={t('blocked.unblock')}
                   variant="secondary"
@@ -135,7 +140,9 @@ const useStyles = makeStyles(({ v3 }) => ({
     justifyContent: 'center',
     width: 48,
   },
-  handle: { ...v3.type.button, color: v3.colors.fg, flex: 1 },
+  who: { flex: 1 },
+  name: { ...v3.type.button, color: v3.colors.fg },
+  sub: { ...v3.type.callout, color: v3.colors.muted },
   handleSkeleton: { flex: 1 },
   footer: { paddingVertical: v3.space[16] },
   empty: {
