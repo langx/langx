@@ -20,8 +20,7 @@ const SPLIT_HUES: readonly (readonly [PartnerHue, PartnerHue])[] = [
 ]
 
 /**
- * The intro in the redesign's look — Settings' "Show intro again", behind
- * `flags.v3Home`. The same three slides, the same words and the same way
+ * The intro in the redesign's look — Settings' "Show intro again",. The same three slides, the same words and the same way
  * through them as `IntroCarousel`, which says why it is not a paged scroll
  * view; what changes is the picture, now colour blocks in the partner hues,
  * and the title, set large.

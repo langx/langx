@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useConversations, useMe, type ConversationDto } from '../api/queries'
 import { useConversationPartners } from '../hooks/useConversationPartners'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT } from '../i18n'
 import { dedupeById } from '../lib/dedupeById'
 import { pickableConversations } from '../lib/conversationPicker'
@@ -41,12 +40,9 @@ export function ConversationPicker({
   onClose: () => void
 }) {
   const reduce = useReduceMotion()
-  const { colors, v3 } = useTheme()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
-  const faint = v3Look ? v3.colors.muted : colors.textFaint
+  const { v3 } = useTheme()
+  const styles = useStylesV3()
+  const faint = v3.colors.muted
   const insets = useSafeAreaInsets()
   const t = useT()
   const me = useMe()
@@ -88,8 +84,8 @@ export function ConversationPicker({
         <Pressable style={styles.sheet} onPress={() => undefined}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
-            <View style={[styles.field, v3Look && focused && { borderColor: v3.colors.fg }]}>
-              <Feather name="search" size={v3Look ? v3.icon.md : 18} color={faint} />
+            <View style={[styles.field, focused && { borderColor: v3.colors.fg }]}>
+              <Feather name="search" size={v3.icon.md} color={faint} />
               <TextInput
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
@@ -169,7 +165,7 @@ export function ConversationPicker({
             style={[
               styles.footer,
               // v3 keeps Cancel clear of the home indicator; the current look is unchanged.
-              v3Look && { paddingBottom: Math.max(v3.space[32], insets.bottom + v3.space[16]) },
+              { paddingBottom: Math.max(v3.space[32], insets.bottom + v3.space[16]) },
             ]}
           >
             <Button label={t('common.cancel')} variant="neutral" onPress={close} />
@@ -180,57 +176,9 @@ export function ConversationPicker({
   )
 }
 
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: 'flex-end' },
-  // A phone-width column even on the web, as `EchoAboutSheet` explains.
-  sheet: {
-    alignSelf: 'center',
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    height: '80%',
-    maxWidth: 480,
-    width: '100%',
-  },
-  header: {
-    gap: spacing.md,
-    paddingBottom: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 18 },
-  // The pill `PeopleSearch` draws, without its close button: the sheet has one.
-  field: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: 10,
-    height: 44,
-    paddingHorizontal: 18,
-  },
-  input: { color: colors.text, flex: 1, fontSize: 16, padding: 0 },
-  list: { paddingBottom: spacing.md, paddingHorizontal: spacing.lg },
-  spinner: { marginTop: spacing.md },
-  row: { alignItems: 'center', flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm },
-  pressed: { opacity: 0.7 },
-  text: { flex: 1, gap: 1, minWidth: 0 },
-  nameRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
-  name: { ...font.label, color: colors.text, flexShrink: 1, fontSize: 15 },
-  handle: { ...font.caption, color: colors.textMuted },
-  none: { ...font.caption, color: colors.textFaint, marginTop: spacing.md, textAlign: 'center' },
-  footer: {
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-  },
-}))
-
 /**
- * v3's look for the same picker, behind `flags.v3Home` (the thread's Forward
- * and Profile's Send profile both open it). No board draws it; it follows
+ * The picker's look (the thread's Forward and Profile's Send profile both
+ * open it). No board draws it; it follows
  * `WhatsProSheet` for the sheet and the v3 search fields for the pill, with
  * rows at v3's list height and the name in v3's button type, as a person row
  * names someone.

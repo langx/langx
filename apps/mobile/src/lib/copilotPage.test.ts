@@ -27,51 +27,28 @@ describe('copilotPageAction', () => {
   const refused = { available: false, consented: true }
 
   it('sends a member Copilot answers to a chat, whether or not they have agreed yet', () => {
-    expect(copilotPageAction({ v3: true, session: 'member', service: true, status: ready })).toBe(
-      'tryInChat',
-    )
+    expect(copilotPageAction({ session: 'member', service: true, status: ready })).toBe('tryInChat')
     // The consent sheet is the thread's, at the first tap; the page does not ask.
-    expect(copilotPageAction({ v3: true, session: 'member', service: true, status: asking })).toBe(
+    expect(copilotPageAction({ session: 'member', service: true, status: asking })).toBe(
       'tryInChat',
     )
   })
 
   it('offers nothing when Copilot is off for this person', () => {
-    expect(
-      copilotPageAction({ v3: true, session: 'member', service: false, status: ready }),
-    ).toBeNull()
-    expect(
-      copilotPageAction({ v3: true, session: 'member', service: true, status: refused }),
-    ).toBeNull()
+    expect(copilotPageAction({ session: 'member', service: false, status: ready })).toBeNull()
+    expect(copilotPageAction({ session: 'member', service: true, status: refused })).toBeNull()
     // `GET /copilot` has not answered, or answered with an error (an
     // unverified email): no button until it says yes.
-    expect(
-      copilotPageAction({ v3: true, session: 'member', service: true, status: undefined }),
-    ).toBeNull()
+    expect(copilotPageAction({ session: 'member', service: true, status: undefined })).toBeNull()
   })
 
   it('asks a guest to sign up only where Copilot is on', () => {
-    expect(
-      copilotPageAction({ v3: true, session: 'guest', service: true, status: undefined }),
-    ).toBe('signUp')
-    expect(
-      copilotPageAction({ v3: true, session: 'guest', service: false, status: undefined }),
-    ).toBeNull()
-  })
-
-  it('offers nothing on the current look, whose thread draws no Copilot', () => {
-    expect(
-      copilotPageAction({ v3: false, session: 'member', service: true, status: ready }),
-    ).toBeNull()
-    expect(
-      copilotPageAction({ v3: false, session: 'guest', service: true, status: undefined }),
-    ).toBeNull()
+    expect(copilotPageAction({ session: 'guest', service: true, status: undefined })).toBe('signUp')
+    expect(copilotPageAction({ session: 'guest', service: false, status: undefined })).toBeNull()
   })
 
   it('offers nothing before the session is known', () => {
-    expect(
-      copilotPageAction({ v3: true, session: 'none', service: true, status: ready }),
-    ).toBeNull()
+    expect(copilotPageAction({ session: 'none', service: true, status: ready })).toBeNull()
   })
 })
 

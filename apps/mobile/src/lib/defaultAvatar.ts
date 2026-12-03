@@ -4,7 +4,6 @@ import {
   DEFAULT_AVATAR_POOLS,
   defaultAvatarRev,
   defaultAvatarUrl,
-  generatedAvatarUrl,
   hashFallback,
   parseDefaultAvatarRev,
   type DefaultAvatar,
@@ -13,10 +12,9 @@ import {
 /**
  * Where an avatar's picture comes from: the photo, else the drawn face.
  *
- * Under `flags.v3Home` the face is the v3 PNG, asked for at the nearest size
- * that covers `size × pixelRatio` and in the cut for `size` as displayed;
- * otherwise today's Notionists SVG. `rev`, when known, names the face so the
- * picture is cached for good.
+ * The face is the v3 PNG, asked for at the nearest size that covers
+ * `size × pixelRatio` and in the cut for `size` as displayed. `rev`, when
+ * known, names the face so the picture is cached for good.
  *
  * Pure, with the pixel ratio and the API base passed in, so vitest can run it
  * without react-native.
@@ -26,7 +24,6 @@ export function avatarSource({
   seed,
   size,
   rev,
-  v3,
   pixelRatio,
   apiBase,
   maxPixels,
@@ -35,7 +32,6 @@ export function avatarSource({
   seed: string | undefined
   size: number
   rev: string | undefined
-  v3: boolean
   pixelRatio: number
   apiBase: string
   /**
@@ -47,7 +43,7 @@ export function avatarSource({
   if (url) return url
   if (!seed) return undefined
   const ratio = maxPixels ? Math.min(pixelRatio, maxPixels / size) : pixelRatio
-  return v3 ? defaultAvatarUrl(apiBase, seed, size, ratio, rev) : generatedAvatarUrl(apiBase, seed)
+  return defaultAvatarUrl(apiBase, seed, size, ratio, rev)
 }
 
 /**

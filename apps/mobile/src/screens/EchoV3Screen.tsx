@@ -31,7 +31,7 @@ import { DISPLAY_FONT, makeStyles, useTheme } from '../lib/theme'
 import { partnerHueFor } from '../lib/theme/partnerHue'
 
 /**
- * The redesign's Echo tab, from `V-Echo`, behind `flags.v3Home`.
+ * The redesign's Echo tab, from `V-Echo`.
  *
  * The current tab's stage was a 160pt square that was itself the button; here
  * the number is read on a `HeroTile` and the one yellow is pressed, with how

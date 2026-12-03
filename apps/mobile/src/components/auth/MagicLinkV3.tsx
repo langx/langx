@@ -6,7 +6,7 @@ import { AuthNoticeV3, AuthWaitV3 } from './AuthKitV3'
 
 /**
  * Where the mailed sign-in link lands, in the redesign's look
- * (`V-MagicLink`), behind `flags.v3Home`. `app/magic-link.tsx` keeps the
+ * (`V-MagicLink`). `app/magic-link.tsx` keeps the
  * token, when it is spent and where the app goes after; see it for why the
  * web waits for a tap and a phone does not.
  */

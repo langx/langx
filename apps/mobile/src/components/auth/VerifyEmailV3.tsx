@@ -5,7 +5,7 @@ import { AuthNoticeV3, AuthWaitV3 } from './AuthKitV3'
 
 /**
  * Where the mailed verification link lands, in the redesign's look
- * (`V-VerifyEmail`), behind `flags.v3Home`. `app/verify-email.tsx` keeps the
+ * (`V-VerifyEmail`). `app/verify-email.tsx` keeps the
  * token, the request and the count; this is `MagicLinkV3`'s layout with the
  * verification's words.
  */

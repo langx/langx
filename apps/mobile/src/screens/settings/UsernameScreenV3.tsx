@@ -26,8 +26,7 @@ import { showToast } from '../../lib/toast'
 const BACK_TO = '/(app)/settings/account' as const
 
 /**
- * Changing the username in the redesign's look (`V-SetUsername`), behind
- * `flags.v3Home`. Every rule, word and request is `settings/username.tsx`'s:
+ * Changing the username in the redesign's look (`V-SetUsername`),. Every rule, word and request is `settings/username.tsx`'s:
  * the cooldown from `handleChangeFreeAt`, the confirmation that names its
  * price, and the same three refusals told apart. Only the drawing differs.
  */

@@ -28,7 +28,7 @@ const BACK = '/(app)/settings/share'
 
 /**
  * The link, big enough to point a camera at — the redesign's drawing of it
- * (`V-ShareProfile`), behind `flags.v3Home`. Same code, same two actions and
+ * (`V-ShareProfile`). Same code, same two actions and
  * the same events as `share-profile.tsx`.
  *
  * The code sits on your own colour, inside a white card that stays white

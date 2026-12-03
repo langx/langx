@@ -34,7 +34,6 @@ export const es: Localized<EnMessages> = {
     enable: 'Activar',
     update: 'Actualizar',
     close: 'Cerrar',
-    notLoaded: 'No se pudo cargar',
   },
 
   tabs: {
@@ -401,16 +400,10 @@ export const es: Localized<EnMessages> = {
     fromYourself: 'Escrita por ti',
     seeAllCards: 'Ver todas las tarjetas',
     emptyTitle: 'Todavía no hay nada que repasar',
-    emptyBody:
-      'Mantén pulsado un mensaje en un chat y elige Añadir a Echo. Volverá mañana, luego a los tres días y luego a la semana.',
     emptyAction: 'Ir a Chats',
-    readyTitle: 'Cuando quieras',
     tileDue: 'tarjetas pendientes',
     readySub: 'Toca para repasar',
     nextIn: 'La próxima tarjeta vuelve en {time}',
-    statToday: 'Hoy',
-    statWeek: 'Esta semana',
-    statCards: 'Tarjetas',
     allCards: 'Todas las tarjetas',
     allCardsSub: 'De tus chats, de publicaciones y tuyas',
     leaderboard: 'Clasificación',
@@ -433,8 +426,6 @@ export const es: Localized<EnMessages> = {
       other: '{count} tarjetas',
     },
     cardsEmptyTitle: 'Aún no hay tarjetas',
-    cardsEmptyBody:
-      'Las frases que guardas de los chats y las publicaciones se reúnen aquí, junto con las que escribes tú.',
     archiveCard: 'Archivar esta tarjeta',
     archiveCards: 'Archivar',
     unarchive: 'Devolverla',
@@ -449,7 +440,6 @@ export const es: Localized<EnMessages> = {
     restoredToast: { one: '{count} tarjeta ha vuelto', other: '{count} tarjetas han vuelto' },
     searchPlaceholder: 'Busca en tus tarjetas',
     searchNoneTitle: 'No hay coincidencias',
-    searchNoneBody: 'Ninguna tarjeta tiene eso en su frase, su significado ni su ejemplo.',
     dueIn: 'En {time}',
     dueNow: 'Toca ahora',
     remove: 'Quitar',
@@ -1016,7 +1006,6 @@ export const es: Localized<EnMessages> = {
     doneHandle: '@{handle} es tuyo.',
     doneReady: 'Tu perfil está listo.',
     whatNext: 'Qué pasa ahora',
-    whatNextBody: 'Descubrir te muestra a gente que habla lo que aprendes. Saluda a alguien.',
     whatNextBodyPeople: 'En Personas ves quién habla lo que aprendes. Saluda a alguien.',
     findSomeone: 'Buscar con quién hablar',
     sayHelloTo: 'Saluda a {name}',
@@ -1251,7 +1240,6 @@ export const es: Localized<EnMessages> = {
     tab_all: 'Todos',
     tab_unreplied: 'Sin responder',
     tab_archived: 'Archivados',
-    filterPicker: 'Filtro de chats',
     pin: 'Fijar',
     unpin: 'Dejar de fijar',
     archive: 'Archivar',
@@ -1260,9 +1248,6 @@ export const es: Localized<EnMessages> = {
     unmute: 'Activar sonido',
     muted: 'Silenciado',
     awaitingReply: 'Espera tu respuesta',
-    unrepliedEmptyTitle: 'Nada te espera',
-    unrepliedEmptyBody: 'Has respondido a todos los chats.',
-    archivedEmptyTitle: 'Sin chats archivados',
     archivedEmptyBody: 'Los chats archivados se quedan aquí hasta que los recuperes.',
     pickTitle: 'Ninguna conversación abierta',
     pickBody: 'Elige una de la lista y se abrirá aquí.',
@@ -1272,7 +1257,6 @@ export const es: Localized<EnMessages> = {
       other:
         'Escribe a alguien desde Descubrir. En el plan gratuito puedes iniciar {count} chats nuevos al día; responder a lo que recibes es siempre ilimitado.',
     },
-    goToDiscover: 'Ir a Descubrir',
     youPrefix: 'Tú:',
     starredMessages: 'Mensajes destacados',
     coachCorrectTitle: 'Corrige una frase',
@@ -1288,14 +1272,13 @@ export const es: Localized<EnMessages> = {
   presence: {
     online: 'En línea',
     lastSeenNow: 'Visto hace un momento',
+    lastSeenLongAgo: 'Visto hace tiempo',
     lastSeenMinutes: {
       one: 'Visto hace {count} minuto',
       other: 'Visto hace {count} minutos',
     },
     lastSeenHours: { one: 'Visto hace {count} hora', other: 'Visto hace {count} horas' },
     lastSeenDays: { one: 'Visto hace {count} día', other: 'Visto hace {count} días' },
-    lastSeenMonths: { one: 'Visto hace {count} mes', other: 'Visto hace {count} meses' },
-    lastSeenYears: { one: 'Visto hace {count} año', other: 'Visto hace {count} años' },
     theirTime: 'hora local {time}',
     withTheirTimeAccessibility: '{presence}. Hora local {time}.',
   },
@@ -1350,7 +1333,6 @@ export const es: Localized<EnMessages> = {
     pollThanks: '¡Gracias!',
     stickers: 'Stickers',
     stickersHint: 'Toca un sticker para enviarlo.',
-    stickerBuy: 'Desbloquear por {price} tokens',
     stickerUnlock: 'Desbloquear por {price}',
     quizAddOption: 'Añadir una opción',
     sendQuiz: 'Hacer una pregunta',
@@ -1446,10 +1428,6 @@ export const es: Localized<EnMessages> = {
       other: '{count} tokens para ti y otros tantos para {name}: los dos escribieron',
     },
     them: 'la otra persona',
-    tokensPerMessage: {
-      one: '+{count} token / mensaje',
-      other: '+{count} tokens / mensaje',
-    },
     voiceMessage: 'Mensaje de voz',
     voiceNeedsEmptyComposer: 'Envía primero el adjunto: una nota de voz va sola.',
     playbackRate: '{rate}×',
@@ -1662,7 +1640,6 @@ export const es: Localized<EnMessages> = {
   },
 
   activity: {
-    fillInDay: 'Rellenar el {day}',
     fillInTitle: '¿Rellenar el {day}?',
     fillIt: 'Rellenar',
     filled: 'Día rellenado',
@@ -2041,10 +2018,8 @@ export const es: Localized<EnMessages> = {
       other: '{count} personas te vieron — descubre quién con {plan}',
     },
     viewersCount: { one: '{count} persona', other: '{count} personas' },
-    proTitle: '✦ Ve más lejos',
     proBody:
       'Chats nuevos ilimitados, filtros avanzados, quién vio tu perfil, modo incógnito, cerca de ti y más.',
-    newChatsLeft: 'Chats nuevos que te quedan hoy:',
     editProfile: 'Editar perfil',
     settings: 'Ajustes',
     scan: 'Escanear un código',
@@ -2059,7 +2034,6 @@ export const es: Localized<EnMessages> = {
     inviteBody: 'Gana tokens cuando tenga una conversación de verdad en LangX',
     dayStreak: 'Racha diaria',
     followsTitle: 'Seguidores y seguidos',
-    nextBadge: 'Siguiente: {label}',
     hiddenFromOthers: 'Oculto para los demás',
     languagesLine: '{speaks} · aprende {learns}',
     newHere: 'Primeros pasos',
@@ -2173,9 +2147,6 @@ export const es: Localized<EnMessages> = {
       other: 'Puedes cambiarlo una vez cada {count} días.',
     },
     usernameCooldown: 'Podrás cambiarlo de nuevo el {date}.',
-    pronouns: 'Pronombres',
-    pronounsPlaceholder: 'ella, él, elle…',
-    pronounsHint: 'Opcional, y se muestra en tu perfil. Escríbelos como se diga en tu idioma.',
     genderConfirmTitle: '¿Definir tu género?',
     genderConfirmBody: {
       one: 'Tu perfil dirá {gender}. Podrás cambiarlo de nuevo en {count} día.',
@@ -2469,9 +2440,7 @@ export const es: Localized<EnMessages> = {
       one: 'A las {time} · {count} acción',
       other: 'A las {time} · {count} acciones',
     },
-    emptyTitle: 'Aquí todavía no hay nada',
     emptyBody: 'Envía un mensaje o escribe una corrección y hoy será tu primer día.',
-    legendMissed: 'Perdido · toca para rellenarlo',
     daysTogether: { one: '{count} día juntos', other: '{count} días juntos' },
     heroUnit: { one: 'día de racha', other: 'días de racha' },
     heroLongest: { one: 'Récord: {count}', other: 'Récord: {count}' },
@@ -2804,7 +2773,6 @@ export const es: Localized<EnMessages> = {
     wear: 'Llevar',
     owned: 'Ya lo tienes',
     wearing: 'Puesto',
-    price: { one: '{count} token', other: '{count} tokens' },
     buyAccessibility: 'Comprar {title} por {price}',
   },
 
@@ -2952,7 +2920,6 @@ export const es: Localized<EnMessages> = {
     history: 'Historial',
     historyEmpty: 'Todavía nada. Envía un mensaje o corrige a alguien.',
     historyMore: 'Ver más',
-    ledgerSpent: '−{count}',
     shareForDay: 'Tu parte del {day}',
     todaySoFar: 'Hoy hasta ahora',
     activityScore: { one: '{count} de actividad', other: '{count} de actividad' },
@@ -3534,9 +3501,6 @@ export const es: Localized<EnMessages> = {
   },
 
   badges: {
-    earned: 'Conseguida · {month}',
-    earnedLabel: 'Conseguida',
-    locked: 'Bloqueada',
     firstCorrection: 'Primera corrección',
     streakDays: { one: '{formatted} día', other: '{formatted} días' },
     messagesSent: { one: '{formatted} mensaje', other: '{formatted} mensajes' },
@@ -3871,7 +3835,6 @@ export const es: Localized<EnMessages> = {
       year: 'Soy el n.º {rank} en LangX este año. Practica conmigo: {url}',
       all: 'Soy el n.º {rank} en LangX de todos los tiempos. Practica conmigo: {url}',
     },
-    badge: 'Compartir la insignia {label}',
     badgeMessage: 'Gané la insignia “{label}” en LangX. Practica conmigo: {url}',
     postMessageNoText: 'Un momento en {language} en LangX: {url}',
   },
@@ -4040,7 +4003,6 @@ export const es: Localized<EnMessages> = {
   testimonials: {
     title: 'Reseñas',
     sectionTitle: { one: 'Reseñas · {count}', other: 'Reseñas · {count}' },
-    seeAll: 'Ver todas ›',
     write: 'Escribir una reseña',
     editMine: 'Editar tu reseña',
     yours: 'Tu reseña',
@@ -4158,7 +4120,7 @@ export const es: Localized<EnMessages> = {
     legal:
       'Las suscripciones se renuevan automáticamente hasta que se cancelan. Puedes cancelar cuando quieras desde tu cuenta de Apple o Google: la cancelación detiene la siguiente renovación y mantiene el acceso hasta el final del periodo en curso.',
     legalWeb:
-      'Las suscripciones se renuevan automáticamente hasta que se cancelan. Puedes cancelar cuando quieras en Ajustes → Suscripción → Gestionar o cancelar: la cancelación detiene la siguiente renovación y mantiene el acceso hasta el final del periodo en curso.',
+      'Las suscripciones se renuevan automáticamente hasta que se cancelan. Puedes cancelar cuando quieras en Ajustes → Suscripción → Gestionar o cancelar: la cancelación detiene la siguiente renovación y mantiene el acceso hasta el final del periodo en curso. Según dónde vivas, es posible que se añadan impuestos al pagar.',
     trialTerms: {
       one: '{count} día gratis, después {price} {period}',
       other: '{count} días gratis, después {price} {period}',

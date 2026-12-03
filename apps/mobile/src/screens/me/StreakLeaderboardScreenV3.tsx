@@ -15,8 +15,7 @@ import { useV3Fonts } from './useV3Fonts'
 const STREAK_TABS: readonly StreakMetric[] = STREAK_METRICS
 
 /**
- * The streak board in the redesign's look (`V-StreakLeaderboard`), behind
- * `flags.v3Home`: the token board's drawing with v3's flame where today's
+ * The streak board in the redesign's look (`V-StreakLeaderboard`),: the token board's drawing with v3's flame where today's
  * draws a bolt. The request, the two tabs and the pinned row are
  * `streak/leaderboard.tsx`'s.
  */

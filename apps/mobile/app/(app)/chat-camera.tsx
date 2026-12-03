@@ -52,11 +52,9 @@ import { showToast } from '../../src/lib/toast'
 import {
   DEFAULT_SNAP_MODE,
   pickSixteenNineSize,
-  SNAP_MODES,
   viewOnceForMode,
   type SnapMode,
 } from '../../src/lib/viewOnce'
-import { useV3Home } from '../../src/hooks/useV3Home'
 import {
   FILTER_LABEL,
   FilterNameFlash,
@@ -82,7 +80,6 @@ const STAGE_BG = '#000000'
 const ON_STAGE = '#ffffff'
 const ON_STAGE_MUTED = 'rgba(255, 255, 255, 0.75)'
 const SCRIM = 'rgba(0, 0, 0, 0.35)'
-const RECORDING = '#ff3b30'
 
 /** How long a press has to last before it is a video rather than a photo. */
 const HOLD_MS = 260
@@ -157,7 +154,6 @@ export default function SnapScreen() {
   const window = useWindowDimensions()
   const { id } = useLocalSearchParams<{ id: string }>()
   const conversationId = id ?? ''
-  const v3Look = useV3Home()
   const [captured, setCaptured] = useState<PickedMedia | null>(null)
   /** The shot came from the library, which already holds it: no Save. */
   const [fromLibrary, setFromLibrary] = useState(false)
@@ -169,7 +165,7 @@ export default function SnapScreen() {
    * need CanvasKit's WebAssembly for Skia. What was shot is baked with it on
    * the way out (`outgoing`): a photo by Skia, a clip by `filterVideo`.
    */
-  const filtersOn = v3Look && Platform.OS !== 'web'
+  const filtersOn = Platform.OS !== 'web'
   const [filter, setFilter] = useState<CameraFilterId>(DEFAULT_CAMERA_FILTER)
   /** Counts changes, so the name flashes again for each, the same filter included. */
   const [filterToken, setFilterToken] = useState(0)
@@ -394,7 +390,7 @@ export default function SnapScreen() {
       <View
         style={[
           styles.frame,
-          rounded && (v3Look ? styles.frameRoundedV3 : styles.frameRounded),
+          rounded && styles.frameRoundedV3,
           {
             top: insets.top,
             left: (window.width - frame.width) / 2,
@@ -403,7 +399,7 @@ export default function SnapScreen() {
           },
         ]}
       >
-        {captured && v3Look ? (
+        {captured ? (
           // The redesign's drawing of this step only; every handler is this screen's.
           <SnapPreviewV3
             picture={
@@ -446,23 +442,12 @@ export default function SnapScreen() {
             sending={sending}
             onSave={fromLibrary ? undefined : () => void save()}
           />
-        ) : captured ? (
-          <SnapPreview
-            item={captured}
-            mode={mode}
-            bottomInset={rounded ? 0 : insets.bottom}
-            onMode={pickMode}
-            onRetake={retake}
-            onSend={() => void send()}
-          />
-        ) : Platform.OS === 'web' && v3Look ? (
+        ) : Platform.OS === 'web' ? (
           <LibraryOnlyV3
             bottomInset={rounded ? 0 : insets.bottom}
             onLibrary={() => void pickFromLibrary()}
             onClose={close}
           />
-        ) : Platform.OS === 'web' ? (
-          <LibraryOnly onLibrary={() => void pickFromLibrary()} onClose={close} />
         ) : (
           <SnapCamera
             bottomInset={rounded ? 0 : insets.bottom}
@@ -499,7 +484,6 @@ function SnapCamera({
   onFilter?: (next: CameraFilterId) => void
 }) {
   const t = useT()
-  const v3Look = useV3Home()
   const styles = useStyles()
   const [permission, requestPermission, getPermission] = useCameraPermissions()
   const [microphone, requestMicrophone] = useMicrophonePermissions()
@@ -750,7 +734,7 @@ function SnapCamera({
     else void requestPermission().then(() => getPermission())
   }
 
-  if (!permission.granted && v3Look) {
+  if (!permission.granted) {
     return (
       <CameraPermissionV3
         canAskAgain={permission.canAskAgain !== false}
@@ -869,171 +853,22 @@ function SnapCamera({
     </GestureDetector>
   )
 
-  if (v3Look) {
-    return (
-      <SnapViewfinderV3
-        camera={cameraView}
-        recording={recording}
-        elapsed={elapsed}
-        flashOn={flash === 'on'}
-        bottomInset={bottomInset}
-        onClose={onClose}
-        onFlash={() => setFlash((on) => (on === 'on' ? 'off' : 'on'))}
-        onLibrary={onLibrary}
-        onFlip={flip}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
-        onSlide={zoom.slide}
-        filterStrip={onFilter ? <FilterStrip filter={filter} onFilter={onFilter} /> : undefined}
-      />
-    )
-  }
-
   return (
-    <>
-      {cameraView}
-
-      <TopBar onClose={recording ? undefined : onClose}>
-        {recording ? (
-          <View style={styles.timer} accessibilityLabel={t('viewOnce.recording')}>
-            <View style={styles.timerDot} />
-            <Text style={styles.timerText}>
-              {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
-            </Text>
-          </View>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.flash')}
-            accessibilityState={{ selected: flash === 'on' }}
-            onPress={() => setFlash((on) => (on === 'on' ? 'off' : 'on'))}
-            hitSlop={10}
-            style={({ pressed }) => [styles.roundIcon, pressed && styles.pressed]}
-          >
-            <Feather name={flash === 'on' ? 'zap' : 'zap-off'} size={20} color={ON_STAGE} />
-          </Pressable>
-        )}
-      </TopBar>
-
-      <View style={[styles.bottom, { paddingBottom: spacing.xl + bottomInset }]}>
-        {recording ? null : <Text style={styles.hint}>{t('viewOnce.hint')}</Text>}
-        <View style={styles.shutterRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.gallery')}
-            onPress={onLibrary}
-            disabled={recording}
-            hitSlop={10}
-            style={({ pressed }) => [
-              styles.roundIcon,
-              recording && styles.hidden,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Feather name="image" size={22} color={ON_STAGE} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.shutter')}
-            accessibilityHint={t('viewOnce.hint')}
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
-            style={[styles.shutter, recording && styles.shutterRecording]}
-          >
-            <View style={[styles.shutterCore, recording && styles.shutterCoreRecording]} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('viewOnce.flip')}
-            onPress={flip}
-            disabled={recording}
-            hitSlop={10}
-            style={({ pressed }) => [
-              styles.roundIcon,
-              recording && styles.hidden,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Feather name="refresh-cw" size={20} color={ON_STAGE} />
-          </Pressable>
-        </View>
-      </View>
-    </>
-  )
-}
-
-function SnapPreview({
-  item,
-  mode,
-  bottomInset,
-  onMode,
-  onRetake,
-  onSend,
-}: {
-  item: PickedMedia
-  mode: SnapMode
-  bottomInset: number
-  onMode: (mode: SnapMode) => void
-  onRetake: () => void
-  onSend: () => void
-}) {
-  const t = useT()
-  const styles = useStyles()
-  const labels: Record<SnapMode, string> = {
-    once: t('viewOnce.modeOnce'),
-    replay: t('viewOnce.modeReplay'),
-    keep: t('viewOnce.modeKeep'),
-  }
-
-  return (
-    <>
-      <Captured item={item} />
-      <TopBar onClose={onRetake} closeLabel={t('viewOnce.retake')} />
-      <View style={[styles.bottom, { paddingBottom: spacing.xl + bottomInset }]}>
-        {/* All three at once, tapped to pick, rather than one pill tapped to
-            cycle: cycling hid the choice behind taps nobody knew to count.
-            Equal thirds of the width, and a long label (German, French,
-            Turkish) shrinks a little and then takes a second line, so a 360pt
-            phone never pushes a button off the edge. */}
-        <View style={styles.modes}>
-          {SNAP_MODES.map((option) => {
-            const selected = option === mode
-            return (
-              <Pressable
-                key={option}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => onMode(option)}
-                style={({ pressed }) => [
-                  styles.modeOption,
-                  selected && styles.modeOptionOn,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text
-                  style={[styles.modeLabel, selected && styles.modeLabelOn]}
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                >
-                  {labels[option]}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </View>
-        {/* A paper plane and no word, as Instagram's is; the word stays for
-            screen readers. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('viewOnce.send')}
-          onPress={onSend}
-          style={({ pressed }) => [styles.send, pressed && styles.pressed]}
-        >
-          <Feather name="send" size={24} color={styles.sendIcon.color} style={styles.sendIcon} />
-        </Pressable>
-      </View>
-    </>
+    <SnapViewfinderV3
+      camera={cameraView}
+      recording={recording}
+      elapsed={elapsed}
+      flashOn={flash === 'on'}
+      bottomInset={bottomInset}
+      onClose={onClose}
+      onFlash={() => setFlash((on) => (on === 'on' ? 'off' : 'on'))}
+      onLibrary={onLibrary}
+      onFlip={flip}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      onSlide={zoom.slide}
+      filterStrip={onFilter ? <FilterStrip filter={filter} onFilter={onFilter} /> : undefined}
+    />
   )
 }
 
@@ -1059,25 +894,6 @@ function PreviewVideo({ uri }: { uri: string }) {
       contentFit="contain"
       nativeControls={false}
     />
-  )
-}
-
-function LibraryOnly({ onLibrary, onClose }: { onLibrary: () => void; onClose: () => void }) {
-  const t = useT()
-  const styles = useStyles()
-  return (
-    <View style={styles.centre}>
-      <TopBar onClose={onClose} />
-      <Feather name="image" size={40} color={ON_STAGE} />
-      <Text style={styles.permissionBody}>{t('viewOnce.cameraUnavailable')}</Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onLibrary}
-        style={({ pressed }) => [styles.pillButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.pillButtonLabel}>{t('viewOnce.gallery')}</Text>
-      </Pressable>
-    </View>
   )
 }
 
@@ -1116,7 +932,6 @@ function TopBar({
 const useStyles = makeStyles(({ colors, font, radius, v3 }) => ({
   stage: { backgroundColor: STAGE_BG, flex: 1 },
   frame: { backgroundColor: STAGE_BG, overflow: 'hidden', position: 'absolute' },
-  frameRounded: { borderRadius: radius.lg },
   // The preview panel's radius family.
   frameRoundedV3: { borderRadius: v3.radius.card },
   centre: {
@@ -1144,59 +959,9 @@ const useStyles = makeStyles(({ colors, font, radius, v3 }) => ({
     justifyContent: 'center',
     width: 40,
   },
-  hidden: { opacity: 0 },
   pressed: { opacity: 0.6 },
   // Over the picture during a flip; black in both schemes, like the stage.
   flipDim: { backgroundColor: 'rgba(0, 0, 0, 0.6)' },
-  timer: {
-    alignItems: 'center',
-    backgroundColor: SCRIM,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-  },
-  timerDot: { backgroundColor: RECORDING, borderRadius: 5, height: 10, width: 10 },
-  timerText: {
-    color: ON_STAGE,
-    fontSize: 15,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '700',
-  },
-  bottom: {
-    alignItems: 'center',
-    bottom: 0,
-    gap: spacing.lg,
-    left: 0,
-    paddingHorizontal: spacing.lg,
-    position: 'absolute',
-    right: 0,
-  },
-  hint: { color: ON_STAGE_MUTED, fontSize: 13, textAlign: 'center' },
-  shutterRow: {
-    alignItems: 'center',
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  shutter: {
-    alignItems: 'center',
-    borderColor: ON_STAGE,
-    borderRadius: 40,
-    borderWidth: 5,
-    height: 80,
-    justifyContent: 'center',
-    width: 80,
-  },
-  shutterRecording: { borderColor: RECORDING, height: 92, width: 92, borderRadius: 46 },
-  shutterCore: { backgroundColor: ON_STAGE, borderRadius: 31, height: 62, width: 62 },
-  shutterCoreRecording: {
-    backgroundColor: RECORDING,
-    borderRadius: radius.sm,
-    height: 30,
-    width: 30,
-  },
   permissionTitle: { ...font.heading, color: ON_STAGE, textAlign: 'center' },
   permissionBody: {
     color: ON_STAGE_MUTED,
@@ -1215,36 +980,4 @@ const useStyles = makeStyles(({ colors, font, radius, v3 }) => ({
   },
   pillButtonLabel: { ...font.heading, color: colors.primaryText, fontSize: 16 },
   link: { color: ON_STAGE, fontSize: 15, fontWeight: '600', padding: spacing.sm },
-  modes: {
-    alignSelf: 'stretch',
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    gap: 2,
-    padding: 4,
-  },
-  modeOption: {
-    alignItems: 'center',
-    borderRadius: radius.md,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 40,
-    paddingHorizontal: spacing.xs,
-    paddingVertical: 6,
-  },
-  modeOptionOn: { backgroundColor: ON_STAGE },
-  modeLabel: { color: ON_STAGE_MUTED, fontSize: 13, fontWeight: '600', textAlign: 'center' },
-  modeLabelOn: { color: STAGE_BG },
-  send: {
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
-  },
-  // The plane's point is up and to the right, so its box sits off-centre;
-  // nudged back so it reads as centred in the circle.
-  sendIcon: { color: colors.primaryText, marginLeft: -2, marginTop: 2 },
 }))

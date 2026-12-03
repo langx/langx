@@ -56,7 +56,6 @@ import { keepUnwatchedThreadsShort } from '../src/lib/queryLifetimes'
 import { forgetPersistedQueries, usePersistedQueries } from '../src/hooks/usePersistedQueries'
 import { useScreenTracking } from '../src/hooks/useScreenTracking'
 import { useAppConfigForegroundRefresh } from '../src/hooks/useAppConfig'
-import { useV3Home, useV3HomeLatch } from '../src/hooks/useV3Home'
 import { isAccountSwitch } from '../src/lib/sessionSwitch'
 import { clearCompanionDirectory, clearCompanionSnapshot } from '../modules/companion-snapshot'
 import { clearWatch } from '../modules/watch-link'
@@ -204,15 +203,13 @@ function RootLayout() {
 export default ObserveRoot.wrap(RootLayout)
 
 /**
- * The one subscriber to `/app-config` that decides things for everybody: the
- * v3 latch every `useV3Home` reads, and the refetch on each return to the
- * foreground. A component of its own, rendering nothing, so a refetch wakes
- * this and not the whole shell; inside the query provider, outside the
- * readiness branch, so it runs from the first frame.
+ * The refetch of `/app-config` on each return to the foreground. A component
+ * of its own, rendering nothing, so a refetch wakes this and not the whole
+ * shell; inside the query provider, outside the readiness branch, so it runs
+ * from the first frame.
  */
 function AppConfigWatch() {
   useAppConfigForegroundRefresh()
-  useV3HomeLatch()
   return null
 }
 
@@ -223,7 +220,6 @@ function AppConfigWatch() {
  */
 function RootShell() {
   const { colors, scheme, v3 } = useTheme()
-  const v3Home = useV3Home()
   const t = useT()
   const { data: session, isPending, refetch } = authClient.useSession()
   const [queryClient] = useState(createQueryClient)
@@ -386,13 +382,12 @@ function RootShell() {
    * sets its titles in the fallback until it lands — so without this, every
    * tab's first paint swapped the title's face and reflowed under it. Started
    * at the root, it is in by the time the splash has gone, and those
-   * `useFonts` read it as already loaded. Only under v3: with the flag off no
-   * launch shows it, and the root must not hold anything for it (see
-   * `DISPLAY_FONT_BLACK`).
+   * `useFonts` read it as already loaded. The root still holds nothing for it
+   * (see `DISPLAY_FONT_BLACK`).
    */
   useEffect(() => {
-    if (v3Home) void loadAsync({ Nunito_900Black }).catch(() => undefined)
-  }, [v3Home])
+    void loadAsync({ Nunito_900Black }).catch(() => undefined)
+  }, [])
 
   /*
    * The navigator's own colours. Without them expo-router uses its light
@@ -402,25 +397,16 @@ function RootShell() {
    */
   const navigationTheme = useMemo<NavigationTheme>(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme
-    const own = v3Home
-      ? {
-          background: v3.colors.bg,
-          card: v3.colors.bg,
-          border: v3.colors.line,
-          text: v3.colors.fg,
-          primary: v3.colors.blue,
-          notification: v3.colors.danger,
-        }
-      : {
-          background: colors.bg,
-          card: colors.surface,
-          border: colors.border,
-          text: colors.text,
-          primary: colors.accent,
-          notification: colors.danger,
-        }
+    const own = {
+      background: v3.colors.bg,
+      card: v3.colors.bg,
+      border: v3.colors.line,
+      text: v3.colors.fg,
+      primary: v3.colors.blue,
+      notification: v3.colors.danger,
+    }
     return { ...base, colors: { ...base.colors, ...own } }
-  }, [scheme, v3Home, v3, colors])
+  }, [scheme, v3, colors])
   const showSpinner =
     (isPending && !hasResolvedOnce.current) || (!fontsLoaded && !fontError) || resetting
 
@@ -517,7 +503,7 @@ function RootShell() {
                      * along it (see `gestureEnabled` below). A fade under
                      * reduce motion too, which already moves nothing.
                      */
-                    ...(v3Home ? { animation: 'fade' as const } : {}),
+                    animation: 'fade' as const,
                   }}
                 >
                   {/*

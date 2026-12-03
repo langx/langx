@@ -41,7 +41,6 @@ export const ru: Localized<EnMessages> = {
     enable: 'Включить',
     update: 'Обновить',
     close: 'Закрыть',
-    notLoaded: 'Не загрузилось',
   },
 
   tabs: {
@@ -436,16 +435,10 @@ export const ru: Localized<EnMessages> = {
     fromYourself: 'Написано тобой',
     seeAllCards: 'Все карточки',
     emptyTitle: 'Повторять пока нечего',
-    emptyBody:
-      'Задержи палец на сообщении в чате и выбери «Добавить в Эхо». Оно вернётся завтра, потом через три дня, потом через неделю.',
     emptyAction: 'К чатам',
-    readyTitle: 'Когда захочешь',
     tileDue: 'карточек ждут',
     readySub: 'Нажми, чтобы начать',
     nextIn: 'Следующая карточка вернётся через {time}',
-    statToday: 'Сегодня',
-    statWeek: 'За неделю',
-    statCards: 'Карточки',
     allCards: 'Все карточки',
     allCardsSub: 'Из чатов, из постов и твои собственные',
     leaderboard: 'Таблица лидеров',
@@ -470,7 +463,6 @@ export const ru: Localized<EnMessages> = {
       other: '{count} карточки',
     },
     cardsEmptyTitle: 'Карточек пока нет',
-    cardsEmptyBody: 'Здесь собираются фразы из чатов и постов — и те, что ты пишешь.',
     archiveCard: 'Убрать в архив',
     archiveCards: 'В архив',
     unarchive: 'Вернуть',
@@ -500,7 +492,6 @@ export const ru: Localized<EnMessages> = {
     },
     searchPlaceholder: 'Поиск по карточкам',
     searchNoneTitle: 'Ничего не найдено',
-    searchNoneBody: 'Ни в одной карточке этого нет — ни во фразе, ни в значении, ни в примере.',
     dueIn: 'Через {time}',
     dueNow: 'Пора',
     remove: 'Убрать',
@@ -1178,8 +1169,6 @@ export const ru: Localized<EnMessages> = {
     doneHandle: '@{handle} теперь твоё.',
     doneReady: 'Твой профиль готов.',
     whatNext: 'Что дальше',
-    whatNextBody:
-      'В Поиске появляются люди, которые говорят на том, что ты учишь. Поздоровайся с кем-нибудь.',
     whatNextBodyPeople:
       'В разделе «Люди» — те, кто говорит на том, что ты учишь. Поздоровайся с кем-нибудь.',
     findSomeone: 'Найти собеседника',
@@ -1437,7 +1426,6 @@ export const ru: Localized<EnMessages> = {
     tab_all: 'Все',
     tab_unreplied: 'Без ответа',
     tab_archived: 'Архив',
-    filterPicker: 'Фильтр чатов',
     pin: 'Закрепить',
     unpin: 'Открепить',
     archive: 'В архив',
@@ -1446,9 +1434,6 @@ export const ru: Localized<EnMessages> = {
     unmute: 'Включить звук',
     muted: 'Звук выключен',
     awaitingReply: 'Ждёт твоего ответа',
-    unrepliedEmptyTitle: 'Никто не ждёт ответа',
-    unrepliedEmptyBody: 'Во всех чатах уже есть твой ответ.',
-    archivedEmptyTitle: 'В архиве пусто',
     archivedEmptyBody: 'Архивные чаты остаются здесь, пока ты их не вернёшь.',
     pickTitle: 'Разговор не выбран',
     pickBody: 'Выбери его в списке — он откроется здесь.',
@@ -1460,7 +1445,6 @@ export const ru: Localized<EnMessages> = {
       other:
         'Напиши кому-нибудь из Поиска. На бесплатном тарифе можно начинать {count} новых чата в день — отвечать на входящие всегда без ограничений.',
     },
-    goToDiscover: 'Перейти к Поиску',
     youPrefix: 'Ты:',
     starredMessages: 'Избранные сообщения',
     coachCorrectTitle: 'Исправь предложение',
@@ -1476,6 +1460,7 @@ export const ru: Localized<EnMessages> = {
   presence: {
     online: 'В сети',
     lastSeenNow: 'Был(а) в сети только что',
+    lastSeenLongAgo: 'Был(а) в сети давно',
     lastSeenMinutes: {
       one: 'Был(а) в сети {count} минуту назад',
       few: 'Был(а) в сети {count} минуты назад',
@@ -1493,18 +1478,6 @@ export const ru: Localized<EnMessages> = {
       few: 'Был(а) в сети {count} дня назад',
       many: 'Был(а) в сети {count} дней назад',
       other: 'Был(а) в сети {count} дня назад',
-    },
-    lastSeenMonths: {
-      one: 'Был(а) в сети {count} месяц назад',
-      few: 'Был(а) в сети {count} месяца назад',
-      many: 'Был(а) в сети {count} месяцев назад',
-      other: 'Был(а) в сети {count} месяца назад',
-    },
-    lastSeenYears: {
-      one: 'Был(а) в сети {count} год назад',
-      few: 'Был(а) в сети {count} года назад',
-      many: 'Был(а) в сети {count} лет назад',
-      other: 'Был(а) в сети {count} года назад',
     },
     theirTime: 'местное время {time}',
     withTheirTimeAccessibility: '{presence}. Местное время {time}.',
@@ -1565,7 +1538,6 @@ export const ru: Localized<EnMessages> = {
     pollThanks: 'Спасибо!',
     stickers: 'Стикеры',
     stickersHint: 'Нажми на стикер, чтобы отправить его.',
-    stickerBuy: 'Открыть за {price} токенов',
     stickerUnlock: 'Открыть за {price}',
     quizAddOption: 'Добавить вариант',
     sendQuiz: 'Задать вопрос',
@@ -1689,12 +1661,6 @@ export const ru: Localized<EnMessages> = {
       other: 'По {count} токена тебе и {name}: вы оба написали',
     },
     them: 'собеседнику',
-    tokensPerMessage: {
-      one: '+{count} токен / сообщение',
-      few: '+{count} токена / сообщение',
-      many: '+{count} токенов / сообщение',
-      other: '+{count} токена / сообщение',
-    },
     voiceMessage: 'Голосовое сообщение',
     voiceNeedsEmptyComposer: 'Сначала отправь вложение — голосовое идёт отдельно.',
     playbackRate: '{rate}×',
@@ -1918,7 +1884,6 @@ export const ru: Localized<EnMessages> = {
   },
 
   activity: {
-    fillInDay: 'Закрыть {day}',
     fillInTitle: 'Закрыть {day}?',
     fillIt: 'Закрыть',
     filled: 'День закрыт',
@@ -2398,10 +2363,8 @@ export const ru: Localized<EnMessages> = {
       many: '{count} человек',
       other: '{count} человека',
     },
-    proTitle: '✦ Больше возможностей',
     proBody:
       'Безлимитные новые чаты, расширенные фильтры, кто смотрел твой профиль, невидимый просмотр, люди рядом и многое другое.',
-    newChatsLeft: 'Новых чатов осталось сегодня:',
     editProfile: 'Изменить профиль',
     settings: 'Настройки',
     scan: 'Сканировать код',
@@ -2416,7 +2379,6 @@ export const ru: Localized<EnMessages> = {
     inviteBody: 'Получай токены, когда он по-настоящему с кем-то пообщается в LangX',
     dayStreak: 'Серия дней',
     followsTitle: 'Подписчики и подписки',
-    nextBadge: 'Следующий: {label}',
     hiddenFromOthers: 'Скрыто от других',
     languagesLine: '{speaks} · изучает {learns}',
     newHere: 'Первые шаги',
@@ -2552,9 +2514,6 @@ export const ru: Localized<EnMessages> = {
       other: 'Менять можно раз в {count} дня.',
     },
     usernameCooldown: 'Изменить снова можно будет {date}.',
-    pronouns: 'Местоимения',
-    pronounsPlaceholder: 'она/её, они/их, он/его…',
-    pronounsHint: 'Необязательно, отображается в профиле. Напиши так, как принято в твоём языке.',
     genderConfirmTitle: 'Указать твой пол?',
     genderConfirmBody: {
       one: 'В профиле будет указано: {gender}. Изменить снова можно будет через {count} день.',
@@ -2923,9 +2882,7 @@ export const ru: Localized<EnMessages> = {
       many: 'В {time} · {count} действий',
       other: 'В {time} · {count} действия',
     },
-    emptyTitle: 'Здесь пока пусто',
     emptyBody: 'Отправь сообщение или напиши исправление — и сегодня станет первым днём.',
-    legendMissed: 'Пропущен · нажми, чтобы восполнить',
     daysTogether: {
       one: '{count} день вместе',
       few: '{count} дня вместе',
@@ -3331,12 +3288,6 @@ export const ru: Localized<EnMessages> = {
     wear: 'Надеть',
     owned: 'Есть',
     wearing: 'Надето',
-    price: {
-      one: '{count} токен',
-      few: '{count} токена',
-      many: '{count} токенов',
-      other: '{count} токена',
-    },
     buyAccessibility: 'Купить {title} за {price}',
   },
 
@@ -3545,7 +3496,6 @@ export const ru: Localized<EnMessages> = {
     history: 'История',
     historyEmpty: 'Пока пусто. Отправь сообщение или исправь кого-нибудь.',
     historyMore: 'Показать ещё',
-    ledgerSpent: '−{count}',
     shareForDay: 'Твоя доля за {day}',
     todaySoFar: 'Сегодня',
     activityScore: {
@@ -4222,9 +4172,6 @@ export const ru: Localized<EnMessages> = {
   },
 
   badges: {
-    earned: 'Получено · {month}',
-    earnedLabel: 'Получено',
-    locked: 'Закрыто',
     firstCorrection: 'Первое исправление',
     streakDays: {
       one: '{formatted} день',
@@ -4645,7 +4592,6 @@ export const ru: Localized<EnMessages> = {
       year: 'Я на {rank}-м месте в LangX в этом году. Занимайся со мной: {url}',
       all: 'Я на {rank}-м месте в LangX за всё время. Занимайся со мной: {url}',
     },
-    badge: 'Поделиться значком {label}',
     badgeMessage: 'У меня значок «{label}» в LangX. Занимайся со мной: {url}',
     postMessageNoText: 'Момент на языке {language} в LangX: {url}',
   },
@@ -4831,7 +4777,6 @@ export const ru: Localized<EnMessages> = {
       many: 'Отзывы · {count}',
       other: 'Отзывы · {count}',
     },
-    seeAll: 'Все ›',
     write: 'Написать отзыв',
     editMine: 'Изменить отзыв',
     yours: 'Твой отзыв',
@@ -4957,7 +4902,7 @@ export const ru: Localized<EnMessages> = {
     legal:
       'Подписки продлеваются автоматически, пока их не отменят. Отменить можно в любой момент в аккаунте Apple или Google — отмена останавливает следующее продление и сохраняет доступ до конца текущего периода.',
     legalWeb:
-      'Подписки продлеваются автоматически, пока их не отменят. Отменить можно в любой момент: Настройки → Подписка → Управлять или отменить — отмена останавливает следующее продление и сохраняет доступ до конца текущего периода.',
+      'Подписки продлеваются автоматически, пока их не отменят. Отменить можно в любой момент: Настройки → Подписка → Управлять или отменить — отмена останавливает следующее продление и сохраняет доступ до конца текущего периода. В зависимости от места проживания при оплате может добавиться налог.',
     trialTerms: {
       one: '{count} день бесплатно, затем {price} {period}',
       few: '{count} дня бесплатно, затем {price} {period}',

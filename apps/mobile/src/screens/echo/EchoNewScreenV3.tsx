@@ -20,8 +20,7 @@ import { showToast } from '../../lib/toast'
 import { newClientId } from '../../lib/unsentMessages'
 
 /**
- * A card written by hand, in the redesign's look (`V-EchoNew`), behind
- * `flags.v3Home`.
+ * A card written by hand, in the redesign's look (`V-EchoNew`),.
  *
  * `echo/new.tsx`'s three fields and its one request, with the same idempotent
  * client id, the same account check and the same ceiling alert. The block

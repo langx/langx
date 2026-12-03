@@ -30,7 +30,6 @@ import { useScreenInteractive } from '../src/hooks/useScreenInteractive'
 import { OfficialMark } from '../src/components/OfficialMark'
 import { ModBadge } from '../src/components/ui/ModBadge'
 import { SharedProfileV3 } from '../src/components/SharedProfileV3'
-import { useV3LaunchLook } from '../src/hooks/useV3LaunchLook'
 
 /**
  * `/<handle>` — the address somebody shares for their own profile.
@@ -91,13 +90,10 @@ export default function SharedProfileScreen() {
   // Above the early returns, where hooks have to be. One query on this
   // screen, so the pull is done when it is.
   const pull = usePullToRefresh(() => profile.refetch())
-  // The redesign's look behind `flags.v3Home`, never waited for: this page is
-  // somebody's first sight of the app, from a link. See `latchV3LaunchLook`.
-  const v3 = useV3LaunchLook()
 
   // Before the session settles too, so the wait is drawn in the same look;
   // a member still lands on the redirect below.
-  if (v3 && !session) {
+  if (!session) {
     return (
       <SharedProfileV3
         view={

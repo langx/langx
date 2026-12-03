@@ -1,12 +1,7 @@
-import { Image } from 'expo-image'
-import logo from '../assets/brand/logo-rounded.png'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Linking, Platform, Pressable, Text, View } from 'react-native'
-import { Button } from '../src/components/ui/Button'
-import { Screen } from '../src/components/ui/Screen'
+import { Linking, Platform } from 'react-native'
 import { useScreenInteractive } from '../src/hooks/useScreenInteractive'
-import { useV3LaunchLook } from '../src/hooks/useV3LaunchLook'
 import { VerifyEmailV3 } from '../src/components/auth/VerifyEmailV3'
 import { useT } from '../src/i18n'
 import { track } from '../src/lib/analytics'
@@ -15,7 +10,6 @@ import { authErrorKey } from '../src/lib/errors'
 import { shouldGateGuest } from '../src/lib/guestGate'
 import { appLinkForVerifyToken } from '../src/lib/magicLink'
 import { withSignInProgress } from '../src/lib/signInProgress'
-import { makeStyles } from '../src/lib/theme'
 
 /**
  * Where the emailed address-verification link lands.
@@ -38,17 +32,12 @@ import { makeStyles } from '../src/lib/theme'
  */
 export default function VerifyEmailScreen() {
   useScreenInteractive()
-  const styles = useStyles()
   const t = useT()
   const { token } = useLocalSearchParams<{ token?: string }>()
   const { data: session, isPending } = authClient.useSession()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const fired = useRef(false)
-  // The redesign's look behind `flags.v3Home`, never waited for: a mailed
-  // link can open the app cold, before the flag can answer. See
-  // `latchV3LaunchLook`.
-  const v3 = useV3LaunchLook()
 
   const signedIn = Boolean(session) && !shouldGateGuest(session?.user)
 
@@ -95,98 +84,15 @@ export default function VerifyEmailScreen() {
     // it sets itself, and the `fired` guard is what keeps this to one call.
   }, [isPending, signedIn, token])
 
-  if (v3) {
-    return (
-      <VerifyEmailV3
-        view={!token || error ? 'failed' : Platform.OS === 'web' ? 'web' : 'native'}
-        error={error}
-        busy={busy}
-        onVerify={verify}
-        onOpenInApp={() => {
-          if (token) void Linking.openURL(appLinkForVerifyToken(token))
-        }}
-      />
-    )
-  }
-
-  if (!token || error) {
-    return (
-      <Screen fluid style={styles.root}>
-        <Brand />
-        <Text style={styles.title}>{t('auth.verificationFailedTitle')}</Text>
-        <Text style={styles.body}>{error ?? t('auth.verificationFailedBody')}</Text>
-        <Button
-          label={t('auth.signIn')}
-          onPress={() => router.replace('/(auth)/sign-in')}
-          style={styles.action}
-        />
-      </Screen>
-    )
-  }
-
-  if (Platform.OS === 'web') {
-    return (
-      <Screen fluid style={styles.root}>
-        <Brand />
-        <Text style={styles.title}>{t('auth.verifyLinkTitle')}</Text>
-        <Text style={styles.body}>{t('auth.verifyLinkBody')}</Text>
-        <Button
-          label={t('auth.verifyLinkButton')}
-          onPress={verify}
-          loading={busy}
-          style={styles.action}
-        />
-        {/*
-          For a phone where the https link opened a browser instead of the
-          app — an Android app link that is not verified, or a link pasted
-          into Safari. The scheme link cannot be intercepted by anyone else.
-        */}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void Linking.openURL(appLinkForVerifyToken(token))}
-          style={({ pressed }) => [styles.textLink, pressed && styles.pressed]}
-        >
-          <Text style={styles.link}>{t('auth.openInApp')}</Text>
-        </Pressable>
-      </Screen>
-    )
-  }
-
   return (
-    <Screen fluid style={styles.root}>
-      <ActivityIndicator />
-      <Text style={styles.body}>{t('auth.verifying')}</Text>
-    </Screen>
+    <VerifyEmailV3
+      view={!token || error ? 'failed' : Platform.OS === 'web' ? 'web' : 'native'}
+      error={error}
+      busy={busy}
+      onVerify={verify}
+      onOpenInApp={() => {
+        if (token) void Linking.openURL(appLinkForVerifyToken(token))
+      }}
+    />
   )
 }
-
-/** The rounded icon and the wordmark, as the welcome screen opens with them. */
-function Brand() {
-  const styles = useStyles()
-  return (
-    <View style={styles.brand}>
-      <Image
-        source={logo}
-        style={styles.logo}
-        contentFit="contain"
-        accessibilityIgnoresInvertColors
-      />
-      {/* The wordmark is the brand, not copy: it reads "LangX" in all eight locales. */}
-      <Text style={styles.wordmark}>LangX</Text>
-    </View>
-  )
-}
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  // The prototype's 20 between the brand, the title and the words.
-  root: { alignItems: 'center', gap: 20, justifyContent: 'center', paddingBottom: 28 },
-  brand: { alignItems: 'center', flexDirection: 'row', gap: spacing.md },
-  logo: { borderRadius: radius.md, height: 48, width: 48 },
-  wordmark: { ...font.heading, color: colors.text, fontSize: 26, letterSpacing: -0.3 },
-  title: { ...font.title, color: colors.text, lineHeight: 36, textAlign: 'center' },
-  body: { color: colors.textMuted, fontSize: 16, lineHeight: 25, textAlign: 'center' },
-  action: { marginTop: 20 },
-  textLink: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.md },
-  pressed: { opacity: 0.7 },
-  link: { color: colors.accent, fontSize: 15, fontWeight: '600' },
-}))

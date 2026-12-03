@@ -23,7 +23,6 @@ import { shouldGateGuest } from '../../src/lib/guestGate'
 import { useCalls } from '../../src/hooks/useCalls'
 import { useSocket } from '../../src/hooks/useSocket'
 import { useReduceMotion } from '../../src/hooks/useReduceMotion'
-import { useV3Home } from '../../src/hooks/useV3Home'
 
 /**
  * The signed-in area: a native stack whose first entry is the tab navigator.
@@ -45,12 +44,6 @@ import { useV3Home } from '../../src/hooks/useV3Home'
 export default function AppLayout() {
   const { colors } = useTheme()
   const { data: session } = authClient.useSession()
-  /*
-   * Both settle before this layout can mount — the launch splash waits for
-   * the v3 latch — and neither changes after, so reading them here costs the
-   * stack no re-render.
-   */
-  const v3Home = useV3Home()
   const reduceMotion = useReduceMotion()
   /*
    * With reduce motion on, every push and every rise from the bottom becomes a
@@ -65,7 +58,7 @@ export default function AppLayout() {
    * on every socket patch for nobody. Not for anything presented over a
    * screen that stays visible — there is no such screen in this stack.
    */
-  const freeze = v3Home ? { freezeOnBlur: true } : {}
+  const freeze = { freezeOnBlur: true }
   /*
    * None of the five are for a guest, and the first one is not merely pointless
    * — `ws/index.ts` rejects an unverified session outright, and a guest is
@@ -177,10 +170,7 @@ export default function AppLayout() {
           takes no swipe: a half-written post is not something a stray drag
           should be able to throw away. Its own close button is the way out.
         */}
-        <Stack.Screen
-          name="compose"
-          options={v3Home ? { animation: rise, gestureEnabled: false } : {}}
-        />
+        <Stack.Screen name="compose" options={{ animation: rise, gestureEnabled: false }} />
         {/*
           The filters are a panel over Discover rather than a page after it,
           so under v3 they rise from the bottom the same way. Still a pushed
@@ -188,10 +178,7 @@ export default function AppLayout() {
           tab, and a native sheet would change what that replace lands on.
           No swipe, as for compose; the close arrow is there.
         */}
-        <Stack.Screen
-          name="filters"
-          options={v3Home ? { animation: rise, gestureEnabled: false } : {}}
-        />
+        <Stack.Screen name="filters" options={{ animation: rise, gestureEnabled: false }} />
         {/*
           A view-once photo fades in and out like the photo viewer does, and
           cannot be swiped away half-seen into a peek at the thread.

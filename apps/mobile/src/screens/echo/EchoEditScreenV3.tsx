@@ -39,8 +39,7 @@ import {
 } from '../../lib/uploadProgress'
 
 /**
- * Fixing what a card says, in the redesign's look (`V-EchoEdit`), behind
- * `flags.v3Home`.
+ * Fixing what a card says, in the redesign's look (`V-EchoEdit`),.
  *
  * `echo/edit.tsx`'s form — the language where there is a choice, the
  * sentence, the meaning, the picture and the recordings — with its uploads,

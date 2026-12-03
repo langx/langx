@@ -14,7 +14,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT, type MessageKey } from '../i18n'
 import { track } from '../lib/analytics'
 import { makeStyles, useTheme } from '../lib/theme'
@@ -73,12 +72,9 @@ const RETRY_MS = 150
  * are the catalogue — this file is the paint.
  */
 export function TourHost() {
-  const v3Look = useV3Home()
-  const currentStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const styles = v3Look ? v3Styles : currentStyles
-  const { scheme, colors, v3 } = useTheme()
-  const scrim = v3Look ? v3.colors.scrim : colors.scrim
+  const styles = useStylesV3()
+  const { scheme, v3 } = useTheme()
+  const scrim = v3.colors.scrim
   const t = useT()
   const screen = useWindowDimensions()
   const insets = useSafeAreaInsets()
@@ -220,7 +216,7 @@ export function TourHost() {
    */
   const arrive = useRef(new Animated.Value(1)).current
   useLayoutEffect(() => {
-    if (!anchor || !v3Look) return
+    if (!anchor) return
     if (reduceMotion) {
       arrive.setValue(1)
       return
@@ -232,7 +228,7 @@ export function TourHost() {
       easing: EASE_OUT,
       useNativeDriver: true,
     }).start()
-  }, [anchor, v3Look, reduceMotion, arrive])
+  }, [anchor, reduceMotion, arrive])
   const rise = arrive.interpolate({ inputRange: [0, 1], outputRange: [STEP_RISE, 0] })
 
   if (!state || !step || paused) return null
@@ -325,7 +321,7 @@ export function TourHost() {
             accessibilityLiveRegion="polite"
             style={[
               styles.bubble,
-              v3Look && scheme === 'dark' && v3Styles.bubbleDark,
+              scheme === 'dark' && styles.bubbleDark,
               {
                 left: layout.bubble.left,
                 width: layout.bubble.width,
@@ -358,7 +354,7 @@ export function TourHost() {
                   onPress={goNext}
                   // v3's blue: the main action that is not a commitment, as
                   // Next is on the intro. The yellow stays the screen's below.
-                  variant={v3Look ? 'blue' : 'primary'}
+                  variant="blue"
                   size="small"
                   // `Button` spans its column by default, which is wrong in a
                   // row — its own doc comment says to pass this here.
@@ -372,34 +368,6 @@ export function TourHost() {
     </Modal>
   )
 }
-
-const useStyles = makeStyles(({ colors, radius, spacing }) => ({
-  dim: { backgroundColor: colors.scrim, position: 'absolute' },
-  corner: { position: 'absolute' },
-  /**
-   * A ring, not a fill: the element underneath is the real one, still drawn by
-   * the screen below — this only says which one it is.
-   */
-  ring: { borderColor: colors.accent, borderWidth: 2, position: 'absolute' },
-  bubble: {
-    backgroundColor: colors.bg,
-    borderRadius: radius.xl,
-    position: 'absolute',
-  },
-  bubbleInner: { gap: spacing.sm, padding: spacing.lg },
-  counter: { color: colors.textFaint, fontSize: 12, fontWeight: '600' },
-  title: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  body: { color: colors.textMuted, fontSize: 15, lineHeight: 21 },
-  actions: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  skip: { color: colors.textMuted, fontSize: 15, fontWeight: '600' },
-  next: { width: 'auto' },
-  pressed: { opacity: 0.6 },
-}))
 
 /*
  * No board draws the tour. The bubble is v3's coach card lifted onto the

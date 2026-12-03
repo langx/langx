@@ -43,7 +43,7 @@ export interface SocialAuthButtonsProps {
    */
   onStart?: (method: 'google' | 'apple' | 'facebook' | 'discord') => void
   /**
-   * The redesign's drawing, behind `flags.v3Home`: the 52pt provider pills
+   * The redesign's drawing: the 52pt provider pills
    * and v3's rule. Only the drawing — the providers, their order and every
    * handler are the ones above, so the two looks cannot offer different doors.
    */

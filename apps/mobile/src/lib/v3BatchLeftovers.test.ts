@@ -55,14 +55,10 @@ describe('the v3 pool share', () => {
 describe('the v3 age slider', () => {
   it('makes each handle its own adjustable control with steps', () => {
     const slider = read('components/ui/RangeSlider.tsx')
-    const v3Half = slider.slice(
-      slider.indexOf('if (v3Look)'),
-      slider.indexOf('const styles = legacyStyles'),
-    )
-    expect(v3Half).toContain(
+    expect(slider).toContain(
       "accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}",
     )
-    expect(v3Half).toContain('thumbLabels?.[thumb]')
+    expect(slider).toContain('thumbLabels?.[thumb]')
     expect(read('../app/(app)/filters.tsx')).toContain(
       "thumbLabels={[t('filters.ageYoungest'), t('filters.ageOldest')]}",
     )
@@ -92,7 +88,7 @@ describe('the shell and thread fixes', () => {
     for (const file of ['components/ChatSearch.tsx', 'components/ConversationPicker.tsx']) {
       const source = read(file)
       expect(source, file).toContain('outlineWidth: 0')
-      expect(source, file).toContain('v3Look && focused && { borderColor: v3.colors.fg }')
+      expect(source, file).toContain('focused && { borderColor: v3.colors.fg }')
       expect(source, file).toContain('onFocus={() => setFocused(true)}')
     }
   })

@@ -15,8 +15,7 @@ import { goBackTo } from '../../lib/navigation'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
- * Picking one language in the redesign's look (`V-LanguagePick`), behind
- * `flags.v3Home`. Which edit a pick sends, and that only a sent edit leaves
+ * Picking one language in the redesign's look (`V-LanguagePick`),. Which edit a pick sends, and that only a sent edit leaves
  * the screen, are `languages/pick.tsx`'s. The search is `LanguagePicker`'s
  * own hook, so what a query finds and what stays pinned cannot differ between
  * the looks; the chips are the board's, and with no query the long tail

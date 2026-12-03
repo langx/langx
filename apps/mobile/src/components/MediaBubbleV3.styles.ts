@@ -8,7 +8,7 @@ export const PLAY_BADGE = 30
 export const PLAY_BADGE_LARGE = 56
 
 /**
- * `MediaBubble`'s drawing in the v3 look, behind `flags.v3Home`: the play
+ * `MediaBubble`'s drawing in the v3 look: the play
  * and pause in a disc rather than a bare text glyph, the duration and the
  * speed at a size a person can read, the video's play as the dark badge
  * `V-ChatMedia` draws in the corner of a tile, and the blocks on v3's grey.
@@ -17,10 +17,7 @@ export const PLAY_BADGE_LARGE = 56
  * reason `PostScreenV3.styles.ts` gives: the players, the scrubbing and the
  * fall-backs for a file that is gone are the file's whole point, and a copy
  * to change their colours would be two places for them to drift apart.
- * `MediaBubble` picks this sheet or its own by the flag, and the type of
- * `styles` there refuses a name one sheet has and the other lacks. The
- * `playDisc` and `playBadge*` names are this sheet's own, read only under
- * the flag.
+ * `MediaBubble` draws with this sheet alone.
  */
 export const useMediaStylesV3 = makeStyles(({ v3 }) => ({
   audioRow: { alignItems: 'center', flexDirection: 'row', gap: v3.space[10], minWidth: 200 },

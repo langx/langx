@@ -10,12 +10,12 @@ import type { Glyph } from './SettingsKitV3'
 import { SettingsHeaderV3 } from './SettingsKitV3'
 
 /**
- * The standalone Settings pages under `flags.v3Home` (`V-SetUsername`,
+ * The standalone Settings pages (`V-SetUsername`,
  * `V-SetPassword`, `V-SetDeleteAccount`, …): the same back-and-title header
  * as the category pages, the page's blocks, and the committing button at the
  * foot.
  *
- * The keyboard lifts the foot rather than covering it, as today's forms do:
+ * The keyboard lifts the foot rather than covering it:
  * `KeyboardAvoidingView` shrinks the frame on iOS (Android resizes the window
  * itself), and the scroll inside it is what lets a long page or a large text
  * size still reach the button once the frame is short.

@@ -6,19 +6,9 @@ import { describe, expect, it } from 'vitest'
 /**
  * The thread's overlays — the long-press menu, the emoji picker, the parts
  * and word sheets, search, send-later, the forward picker, the upload bubble
- * and the link cards — take v3's look under `flags.v3Home` inside their own
- * files rather than in twins: each keeps its current stylesheet, `useStyles`,
- * and gains a `useStylesV3` it swaps in when the flag is on, the way
- * `CallMenu` does. Every handler, string and role is then shared by
- * construction, so what this holds is the part a compiler does not:
- *
- * - both sheets name the same entries, so no element is left drawn in the
- *   current look under v3, or unstyled in either;
- * - the v3 sheet reads v3's tokens alone, never the current palette;
- * - no size is typed in the v3 sheet. These files are still on
- *   `eslint.font-size-allowlist.mjs` for their current sheets, so the lint
- *   rule does not look inside them, and this does it for the v3 half;
- * - the file reads the flag at all.
+ * and the link cards — keep their stylesheet, `useStylesV3`, in their own
+ * files. What this holds is the part a compiler does not: the sheet reads
+ * v3's tokens alone, never the old palette, and types no size.
  */
 const SRC = path.resolve(__dirname, '..')
 
@@ -34,9 +24,6 @@ const FILES = [
   'components/LinkPreviewCard.tsx',
   'components/ProfileLinkCard.tsx',
 ] as const
-
-/** No stylesheet of its own: one glyph, coloured in place. */
-const FLAG_ONLY = ['components/DiscardUnsentButton.tsx'] as const
 
 function parse(file: string): ts.SourceFile {
   const full = path.join(SRC, file)
@@ -70,13 +57,6 @@ function factoryOf(source: ts.SourceFile, name: string): ts.ArrowFunction | unde
   return found
 }
 
-function entriesOf(factory: ts.ArrowFunction, source: ts.SourceFile): string[] {
-  let body: ts.Node = factory.body
-  while (ts.isParenthesizedExpression(body)) body = body.expression
-  if (!ts.isObjectLiteralExpression(body)) throw new Error('a stylesheet that is not an object')
-  return body.properties.map((property) => property.name?.getText(source) ?? '').sort()
-}
-
 function tokensOf(factory: ts.ArrowFunction, source: ts.SourceFile): string[] {
   const param = factory.parameters[0]
   if (!param || !ts.isObjectBindingPattern(param.name)) return []
@@ -99,46 +79,20 @@ function typedSizes(factory: ts.ArrowFunction, source: ts.SourceFile): string[] 
   return found
 }
 
-function readsFlag(source: ts.SourceFile): boolean {
-  let found = false
-  const visit = (node: ts.Node): void => {
-    if (ts.isCallExpression(node) && node.expression.getText(source) === 'useV3Home') found = true
-    ts.forEachChild(node, visit)
-  }
-  visit(source)
-  return found
-}
-
 describe('thread overlays in v3', () => {
   for (const file of FILES) {
     describe(file, () => {
       const source = parse(file)
-      const current = factoryOf(source, 'useStyles')
       const redesigned = factoryOf(source, 'useStylesV3')
 
-      it('reads the flag', () => {
-        expect(readsFlag(source)).toBe(true)
-      })
-
-      it('styles the same entries in both looks', () => {
-        expect(current, 'useStyles').toBeDefined()
-        expect(redesigned, 'useStylesV3').toBeDefined()
-        expect(entriesOf(redesigned!, source)).toEqual(entriesOf(current!, source))
-      })
-
       it("draws v3's look from v3's tokens alone", () => {
+        expect(redesigned, 'useStylesV3').toBeDefined()
         expect(tokensOf(redesigned!, source)).toEqual(['v3'])
       })
 
       it('types no size in the v3 sheet', () => {
         expect(typedSizes(redesigned!, source)).toEqual([])
       })
-    })
-  }
-
-  for (const file of FLAG_ONLY) {
-    it(`${file} reads the flag`, () => {
-      expect(readsFlag(parse(file))).toBe(true)
     })
   }
 })

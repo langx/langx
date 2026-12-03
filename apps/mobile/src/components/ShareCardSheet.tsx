@@ -1,5 +1,4 @@
 import {
-  CARD_SHAPES,
   type BadgeCardInput,
   type CardKind,
   type CardShape,
@@ -8,15 +7,13 @@ import {
 } from '@langx/shared'
 import { File, Paths } from 'expo-file-system'
 import { useState } from 'react'
-import { ActivityIndicator, Modal, Platform, Pressable, Text } from 'react-native'
+import { Modal, Platform } from 'react-native'
 import { useCreateShareCard } from '../api/queries'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT, type MessageKey } from '../i18n'
 import { track } from '../lib/analytics'
 import { shareImage, shareLink } from '../lib/share'
 import type { ShareContent } from '../lib/shareText'
-import { makeStyles } from '../lib/theme'
 import { showToast } from '../lib/toast'
 import { ShareCardChoicesV3 } from './ShareCardSheetV3'
 
@@ -88,9 +85,7 @@ export function ShareCardSheet({
   onClose: () => void
 }) {
   const reduce = useReduceMotion()
-  const styles = useStyles()
   const t = useT()
-  const v3Look = useV3Home()
   const createCard = useCreateShareCard()
   const [busy, setBusy] = useState<CardShape | null>(null)
   const [pending, setPending] = useState<PendingShare | null>(null)
@@ -189,76 +184,13 @@ export function ShareCardSheet({
       }}
       accessibilityViewIsModal
     >
-      {v3Look ? (
-        <ShareCardChoicesV3
-          busy={busy}
-          labels={SHAPE_LABELS}
-          onPick={(shape) => void pick(shape)}
-          onLinkOnly={linkOnly}
-          onClose={onClose}
-        />
-      ) : (
-        <Pressable
-          style={styles.backdrop}
-          accessibilityLabel={t('common.cancel')}
-          onPress={onClose}
-        >
-          {/* Swallows the press so tapping the sheet does not close it. */}
-          <Pressable style={styles.sheet} onPress={() => undefined}>
-            <Text style={styles.title}>{t('share.cardTitle')}</Text>
-            <Text style={styles.body}>{t('share.cardBody')}</Text>
-
-            {CARD_SHAPES.map((shape) => (
-              <Pressable
-                key={shape}
-                accessibilityRole="button"
-                disabled={busy !== null}
-                onPress={() => void pick(shape)}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <Text style={styles.rowLabel}>{t(SHAPE_LABELS[shape])}</Text>
-                {busy === shape ? <ActivityIndicator /> : null}
-              </Pressable>
-            ))}
-
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy !== null}
-              onPress={linkOnly}
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            >
-              <Text style={styles.rowLabelMuted}>{t('share.justTheLink')}</Text>
-            </Pressable>
-          </Pressable>
-        </Pressable>
-      )}
+      <ShareCardChoicesV3
+        busy={busy}
+        labels={SHAPE_LABELS}
+        onPick={(shape) => void pick(shape)}
+        onLinkOnly={linkOnly}
+        onClose={onClose}
+      />
     </Modal>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    gap: spacing.xs,
-    maxHeight: '80%',
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-  },
-  title: { ...font.heading, color: colors.text, fontSize: 18 },
-  body: { ...font.body, color: colors.textMuted, marginBottom: spacing.sm },
-  row: {
-    alignItems: 'center',
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.lg,
-  },
-  pressed: { opacity: 0.6 },
-  rowLabel: { ...font.heading, color: colors.text, fontSize: 16 },
-  rowLabelMuted: { ...font.body, color: colors.textMuted, fontSize: 16 },
-}))

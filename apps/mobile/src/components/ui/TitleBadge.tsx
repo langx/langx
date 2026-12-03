@@ -306,7 +306,6 @@ function capitals(label: string, locale: string): string {
 /**
  * A worn title, drawn as the badge the v3 board draws: a body in the title's
  * own material, a motif in each end cap, the word in small capitals between.
- * Under `flags.v3Home` only — the current look keeps `CosmeticTitle`.
  *
  * `compact` is the thread band's cut, 24 high: the start motif alone, so it
  * fits beside a name on a phone's narrowest width.

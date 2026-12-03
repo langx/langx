@@ -5,18 +5,12 @@ import { describe, expect, it } from 'vitest'
 import { en } from '../i18n/messages/en'
 
 /**
- * The sign-in screens each have a second drawing under `flags.v3Home`, and
- * the promise is that only the drawing differs. Here that promise is mostly
- * kept by construction: the route keeps every request, the captcha, the
- * consent state and the rule for when a form may be sent, and hands them to
- * a view in `src/components/auth/` that only draws. What this test holds is
- * the rest — that the view says every word the current drawing says (the
- * age line, the consent sentence and its links, each refusal), goes
- * everywhere it goes, keeps every role but `button`, and draws the same
- * provider block with the same arguments.
+ * The sign-in screens are split in two: the route keeps every request, the
+ * captcha, the consent state and the rule for when a form may be sent, and
+ * hands them to a view in `src/components/auth/` that only draws. This holds
+ * the views to that — none of them asks the server anything itself.
  *
- * Read over the AST, as `settingsScreensV3.test.ts` reads Settings, so a
- * comment that names a key does not count.
+ * Read over the AST, so a comment that names an identifier does not count.
  */
 const APP = path.resolve(__dirname, '../../app')
 const VIEWS = path.resolve(__dirname, '../components/auth')
@@ -68,7 +62,7 @@ const PAIRS: readonly Pair[] = [
     view: 'VerifyEmailV3.tsx',
     handlerOnly: ['errors.invalidToken', '/'],
   },
-  // `/` is where a lifted suspension goes, from the check both looks share.
+  // `/` is where a lifted suspension goes.
   {
     route: 'suspended.tsx',
     view: 'SuspendedV3.tsx',
@@ -148,28 +142,10 @@ function uses(file: string): Uses {
   return found
 }
 
-describe('v3 sign-in and link screens keep the current screens’ words, doors and requests', () => {
-  for (const { route, view, handlerOnly = [] } of PAIRS) {
-    it(`${view} draws everything ${route} does`, () => {
-      const before = uses(path.join(APP, route))
+describe('v3 sign-in and link screens only draw', () => {
+  for (const { view } of PAIRS) {
+    it(`${view} makes no request of its own`, () => {
       const after = uses(path.join(VIEWS, view))
-      const exempt = new Set(handlerOnly)
-      expect(before.keys.size, `${route} has no keys — is the reader broken?`).toBeGreaterThan(0)
-      for (const key of before.keys) {
-        if (!exempt.has(key)) expect(after.keys, `key ${key}`).toContain(key)
-      }
-      for (const href of before.routes) {
-        if (!exempt.has(href)) expect(after.routes, `route ${href}`).toContain(href)
-      }
-      // `button` is left out: every control in the kit is one.
-      for (const role of before.roles) {
-        if (role !== 'button') expect(after.roles, `role ${role}`).toContain(role)
-      }
-      for (const [element, props] of before.elements) {
-        expect(after.elements.has(element), `${element} is drawn`).toBe(true)
-        for (const prop of props)
-          expect(after.elements.get(element), `${element} ${prop}`).toContain(prop)
-      }
       // Only drawing: no request, no captcha and no analytics of its own.
       for (const forbidden of [
         'authClient',
@@ -185,14 +161,10 @@ describe('v3 sign-in and link screens keep the current screens’ words, doors a
       ]) {
         expect(after.identifiers.has(forbidden), `${view} calls ${forbidden}`).toBe(false)
       }
-      // Every handled-only exemption must still be in the route, or it is a stale excuse.
-      for (const name of handlerOnly) {
-        expect(new Set([...before.keys, ...before.routes]), `exemption ${name}`).toContain(name)
-      }
     })
   }
 
-  it('starts the consent box unticked, in both looks — one state, set only by a tap', () => {
+  it('starts the consent box unticked — one state, set only by a tap', () => {
     const route = readFileSync(path.join(APP, '(auth)/sign-up.tsx'), 'utf8')
     expect(route).toMatch(/const \[accepted, setAccepted\] = useState\(false\)/)
     const after = uses(path.join(VIEWS, 'SignUpV3.tsx'))

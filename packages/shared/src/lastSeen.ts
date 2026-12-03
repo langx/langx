@@ -17,15 +17,19 @@ const MS_PER_MINUTE = 60 * 1000
 const MS_PER_HOUR = 60 * MS_PER_MINUTE
 const MS_PER_DAY = 24 * MS_PER_HOUR
 
-/** Matches `accountAge`, so the two never disagree about how long a month is. */
-const DAYS_IN_MONTH = 30
-const DAYS_IN_YEAR = 365
+/**
+ * Past this, the count stops: "seen 9 days ago" and "seen 2 years ago" both
+ * mean "not around", and the exact figure only tells a stranger how long an
+ * account has sat idle. A week keeps the part of the ladder that predicts a
+ * reply and rounds the rest off.
+ */
+const DAYS_BEFORE_LONG_AGO = 7
 
-export type LastSeenUnit = 'now' | 'minute' | 'hour' | 'day' | 'month' | 'year'
+export type LastSeenUnit = 'now' | 'minute' | 'hour' | 'day' | 'longAgo'
 
 export interface LastSeen {
   unit: LastSeenUnit
-  /** Meaningless when `unit` is `now`; zero there rather than absent. */
+  /** Meaningless when `unit` is `now` or `longAgo`; zero there rather than absent. */
   count: number
 }
 
@@ -47,12 +51,6 @@ export function lastSeen(at: Date, now: Date = new Date()): LastSeen {
   if (elapsed < MS_PER_DAY) return { unit: 'hour', count: Math.floor(elapsed / MS_PER_HOUR) }
 
   const days = Math.floor(elapsed / MS_PER_DAY)
-  if (days < DAYS_IN_MONTH) return { unit: 'day', count: days }
-  if (days < DAYS_IN_YEAR) {
-    // Held at 11 for the same reason as `accountAge`: 360 days is twelve whole
-    // 30-day months but not yet a year, and "12 months ago" followed five days
-    // later by "1 year ago" reads as a bug.
-    return { unit: 'month', count: Math.min(Math.floor(days / DAYS_IN_MONTH), 11) }
-  }
-  return { unit: 'year', count: Math.floor(days / DAYS_IN_YEAR) }
+  if (days < DAYS_BEFORE_LONG_AGO) return { unit: 'day', count: days }
+  return { unit: 'longAgo', count: 0 }
 }

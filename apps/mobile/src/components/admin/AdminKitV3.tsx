@@ -24,12 +24,8 @@ type Glyph = keyof typeof Feather.glyphMap
 /**
  * The operator panel's pieces in the redesign's look (`V-Admin`).
  *
- * The panel is always drawn this way, flag or no flag. `flags.v3Home` keeps
- * half-finished screens away from the people the app is for; the panel is read
- * only by us, so there is nobody for the flag to protect, and a second copy of
- * fourteen screens kept alive behind it would be the price of protecting no
- * one. Words still come from `adminStrings.ts` and nowhere else: these pieces
- * take strings, they never write one.
+ * Words come from `adminStrings.ts` and nowhere else: these pieces take
+ * strings, they never write one.
  *
  * Built from the Settings kit's header and blocks where those fit, so a row in
  * the panel and a row in Settings are the same row; what is here is what an

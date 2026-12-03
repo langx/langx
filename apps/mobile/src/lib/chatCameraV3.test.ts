@@ -4,16 +4,15 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * The chat camera's states before the shutter — the viewfinder, the
- * permission screen, the web's library-only screen — have a second drawing
- * under `flags.v3Home`, in `SnapCameraV3.tsx`. The promise is that only the
- * drawing differs: the words and the screen-reader names are today's, and the
- * camera, its permission prompts and the hold-to-record timing stay in the
- * route, handed over as props. This holds both halves of that.
+ * permission screen, the web's library-only screen — are drawn by
+ * `SnapCameraV3.tsx`, and the camera, its permission prompts and the
+ * hold-to-record timing stay in the route, handed over as props. This holds
+ * the drawing to every word those states need, and the route to its half.
  */
 const ROUTE = readFileSync(path.resolve(__dirname, '../../app/(app)/chat-camera.tsx'), 'utf8')
 const V3 = readFileSync(path.resolve(__dirname, '../screens/chat/SnapCameraV3.tsx'), 'utf8')
 
-/** Every key the current camera states say, minus the preview step's own (`SnapPreviewV3`). */
+/** Every key the camera states say, minus the preview step's own (`SnapPreviewV3`). */
 const KEYS = [
   'viewOnce.close',
   'viewOnce.flash',
@@ -29,10 +28,9 @@ const KEYS = [
   'viewOnce.cameraUnavailable',
 ] as const
 
-describe('the v3 chat camera keeps the current camera’s words', () => {
+describe('the v3 chat camera says every word its states need', () => {
   for (const key of KEYS) {
     it(`says ${key}`, () => {
-      expect(ROUTE, `the route no longer says ${key} — update this list`).toContain(`'${key}'`)
       expect(V3).toContain(`'${key}'`)
     })
   }
@@ -62,12 +60,6 @@ describe('the v3 chat camera is only a drawing', () => {
   it('leaves the camera and its permissions to the route', () => {
     expect(V3).not.toMatch(/from 'expo-camera'/)
     expect(V3).not.toMatch(/Linking|requestPermission|snapOutbox|writeFlag/)
-  })
-
-  it('is reached only under the flag', () => {
-    expect(ROUTE).toMatch(/!permission\.granted && v3Look/)
-    expect(ROUTE).toMatch(/Platform\.OS === 'web' && v3Look/)
-    expect(ROUTE).toMatch(/if \(v3Look\) \{\s*return \(\s*<SnapViewfinderV3/)
   })
 })
 
@@ -124,8 +116,8 @@ const HOOK = readFileSync(path.resolve(__dirname, '../screens/chat/useCameraZoom
  * redraw could quietly lose.
  */
 describe('the chat camera zooms and flips from the picture', () => {
-  it('wraps the camera in a gesture detector, in both looks', () => {
-    // Built in the route, so the legacy look and v3 share it.
+  it('wraps the camera in a gesture detector', () => {
+    // Built in the route and handed to the drawing.
     expect(ROUTE).toMatch(/const cameraView = \(\s*<GestureDetector gesture=\{gestures\}>/)
     // The zoom's pinch and double-tap, raced against the filter swipe.
     expect(ROUTE).toContain('Gesture.Race(zoom.gesture, swipe)')
@@ -246,8 +238,8 @@ describe('the chat camera filters a photo', () => {
     expect(ROUTE).toContain('enabled: filterable && !sending && !saving,')
   })
 
-  it('is v3 and native only, and keeps the tint while recording only where a clip takes it', () => {
-    expect(ROUTE).toContain("const filtersOn = v3Look && Platform.OS !== 'web'")
+  it('is native only, and keeps the tint while recording only where a clip takes it', () => {
+    expect(ROUTE).toContain("const filtersOn = Platform.OS !== 'web'")
     expect(ROUTE).toMatch(
       /const tint =\s*onFilter && \(!recording \|\| canFilterVideo\(\)\) \? cameraFilter\(filter\)\.tint : null/,
     )

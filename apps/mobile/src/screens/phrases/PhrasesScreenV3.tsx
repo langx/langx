@@ -24,7 +24,7 @@ const SKELETON_ROWS = ['a', 'b', 'c']
 
 /**
  * What a conversation has decided is worth keeping, in the redesign's look
- * (`V-Phrases`), behind `flags.v3Home`.
+ * (`V-Phrases`).
  *
  * `phrases.tsx`'s deck, its file and its way out to every deck. Export is a
  * grey pill beside the back chevron, with the plan's tag on it for a reader

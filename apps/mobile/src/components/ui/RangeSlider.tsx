@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { PanResponder, Text, View } from 'react-native'
-import { useV3Home } from '../../hooks/useV3Home'
 import { useLocale } from '../../i18n'
 import { makeStyles } from '../../lib/theme'
 
@@ -12,14 +11,12 @@ interface RangeSliderProps {
   onChange: (values: [number, number]) => void
   accessibilityLabel: string
   /**
-   * The words under each end of the track — "18", "55+". Drawn by the
-   * redesign's look only (V-Filters); the current look has none.
+   * The words under each end of the track — "18", "55+" (V-Filters).
    */
   scaleLabels?: readonly [string, string]
   /**
-   * A name for each handle — "Youngest age", "Oldest age". The redesign's
-   * look makes each handle its own adjustable control, so a screen reader
-   * moves one end at a time; the current look keeps one control for both.
+   * A name for each handle — "Youngest age", "Oldest age". Each handle is
+   * its own adjustable control, so a screen reader moves one end at a time.
    */
   thumbLabels?: readonly [string, string]
 }
@@ -43,19 +40,16 @@ export function RangeSlider({
   scaleLabels,
   thumbLabels,
 }: RangeSliderProps) {
-  const legacyStyles = useStyles()
-  const v3Styles = useStylesV3()
-  const v3Look = useV3Home()
+  const styles = useStylesV3()
   const { isRtl } = useLocale()
   const [trackWidth, setTrackWidth] = useState(0)
 
   /*
-   * The redesign runs the track from the reading start (V-Filters: "the age
-   * slider runs right to left" in RTL), so a drag towards the start lowers
-   * the value whichever side that is. The current look stays left to right,
-   * as it always has.
+   * The track runs from the reading start (V-Filters: "the age slider runs
+   * right to left" in RTL), so a drag towards the start lowers the value
+   * whichever side that is.
    */
-  const direction = v3Look && isRtl ? -1 : 1
+  const direction = isRtl ? -1 : 1
 
   // Refs mirror props so the responders — created once — read current state.
   const state = useRef({ values, min, max, trackWidth, onChange, direction })
@@ -109,131 +103,60 @@ export function RangeSlider({
   const lowPct = span > 0 ? ((values[0] - min) / span) * 100 : 0
   const highPct = span > 0 ? ((values[1] - min) / span) * 100 : 100
 
-  if (v3Look) {
-    const styles = v3Styles
-    /*
-     * `key`: a web page load draws the current look first and flips to this
-     * one once the config settles. Without a key React reuses the current
-     * look's views by position, so this track lands on the old fill's DOM
-     * node — and react-native-web only starts observing a node's size when
-     * it mounts, so the reused track never reports its width and a drag
-     * moves at the old, wider track's speed.
-     *
-     * The fill and the thumbs are placed by flex rather than by `left` or
-     * `start`: react-native-web turns `start` into `left` whatever the
-     * page's `dir`, so in Arabic on the web the track drew left to right
-     * under a "55+ … 18" scale that runs the other way. A row follows the
-     * reading direction on every platform and needs no measured width to
-     * draw, so the thumbs cannot drift off the ends of the fill either.
-     */
-    return (
-      <View key="v3" style={styles.root}>
-        {/*
+  /*
+   * The fill and the thumbs are placed by flex rather than by `left` or
+   * `start`: react-native-web turns `start` into `left` whatever the
+   * page's `dir`, so in Arabic on the web the track drew left to right
+   * under a "55+ … 18" scale that runs the other way. A row follows the
+   * reading direction on every platform and needs no measured width to
+   * draw, so the thumbs cannot drift off the ends of the fill either.
+   */
+  return (
+    <View style={styles.root}>
+      {/*
           Each handle is the adjustable control rather than the track: one
           control for two ends offered no increment or decrement, so a
           screen reader could not change the range at all.
         */}
-        <View style={styles.slider}>
-          <View style={styles.track} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
-            <View style={{ flexGrow: lowPct }} />
-            <View style={[styles.fill, { flexGrow: highPct - lowPct }]} />
-            <View style={{ flexGrow: 100 - highPct }} />
-          </View>
-          {([lowPct, highPct] as const).map((pct, thumb) => (
-            <View key={thumb} style={styles.thumbRow} pointerEvents="box-none">
-              <View style={{ flexGrow: pct }} pointerEvents="none" />
-              <View
-                accessible
-                accessibilityRole="adjustable"
-                accessibilityLabel={thumbLabels?.[thumb] ?? accessibilityLabel}
-                accessibilityValue={{ min, max, now: thumb === 0 ? values[0] : values[1] }}
-                accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-                onAccessibilityAction={(event) => {
-                  if (event.nativeEvent.actionName === 'increment') nudge(thumb, 1)
-                  if (event.nativeEvent.actionName === 'decrement') nudge(thumb, -1)
-                }}
-                style={styles.thumb}
-                {...(thumb === 0 ? lowResponder : highResponder).panHandlers}
-              >
-                <View style={styles.knob}>
-                  <View style={styles.knobCore} />
-                </View>
-              </View>
-              <View style={{ flexGrow: 100 - pct }} pointerEvents="none" />
-            </View>
-          ))}
+      <View style={styles.slider}>
+        <View style={styles.track} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
+          <View style={{ flexGrow: lowPct }} />
+          <View style={[styles.fill, { flexGrow: highPct - lowPct }]} />
+          <View style={{ flexGrow: 100 - highPct }} />
         </View>
-        {scaleLabels ? (
-          <View style={styles.scale} importantForAccessibility="no-hide-descendants">
-            <Text style={styles.scaleLabel}>{scaleLabels[0]}</Text>
-            <Text style={styles.scaleLabel}>{scaleLabels[1]}</Text>
+        {([lowPct, highPct] as const).map((pct, thumb) => (
+          <View key={thumb} style={styles.thumbRow} pointerEvents="box-none">
+            <View style={{ flexGrow: pct }} pointerEvents="none" />
+            <View
+              accessible
+              accessibilityRole="adjustable"
+              accessibilityLabel={thumbLabels?.[thumb] ?? accessibilityLabel}
+              accessibilityValue={{ min, max, now: thumb === 0 ? values[0] : values[1] }}
+              accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+              onAccessibilityAction={(event) => {
+                if (event.nativeEvent.actionName === 'increment') nudge(thumb, 1)
+                if (event.nativeEvent.actionName === 'decrement') nudge(thumb, -1)
+              }}
+              style={styles.thumb}
+              {...(thumb === 0 ? lowResponder : highResponder).panHandlers}
+            >
+              <View style={styles.knob}>
+                <View style={styles.knobCore} />
+              </View>
+            </View>
+            <View style={{ flexGrow: 100 - pct }} pointerEvents="none" />
           </View>
-        ) : null}
+        ))}
       </View>
-    )
-  }
-
-  const styles = legacyStyles
-  return (
-    <View
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min, max, text: `${values[0]}–${values[1]}` }}
-      style={styles.root}
-    >
-      <View style={styles.track} onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}>
-        <View style={[styles.fill, { left: `${lowPct}%`, width: `${highPct - lowPct}%` }]} />
-      </View>
-      <View
-        style={[styles.thumb, { left: `${lowPct}%` }]}
-        hitSlop={14}
-        {...lowResponder.panHandlers}
-      />
-      <View
-        style={[styles.thumb, { left: `${highPct}%` }]}
-        hitSlop={14}
-        {...highResponder.panHandlers}
-      />
+      {scaleLabels ? (
+        <View style={styles.scale} importantForAccessibility="no-hide-descendants">
+          <Text style={styles.scaleLabel}>{scaleLabels[0]}</Text>
+          <Text style={styles.scaleLabel}>{scaleLabels[1]}</Text>
+        </View>
+      ) : null}
     </View>
   )
 }
-
-const useStyles = makeStyles(({ colors, radius }) => ({
-  // Tall enough that the thumbs' touch targets live inside the layout box —
-  // an absolutely-positioned thumb poking out of a 4px-high view is
-  // untappable on Android, which clips touches to bounds.
-  root: { height: 40, justifyContent: 'center' },
-  track: {
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    height: 4,
-    overflow: 'hidden',
-  },
-  fill: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.pill,
-    bottom: 0,
-    position: 'absolute',
-    top: 0,
-  },
-  thumb: {
-    backgroundColor: colors.knob,
-    borderColor: colors.accent,
-    borderRadius: radius.pill,
-    borderWidth: 2,
-    height: 22,
-    marginLeft: -11,
-    position: 'absolute',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
-    top: 9,
-    width: 22,
-  },
-}))
 
 /** Thumb's touch target: the drawing's 44pt square around a 30pt knob. */
 const V3_TARGET = 44

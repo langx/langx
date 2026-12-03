@@ -28,7 +28,7 @@ const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f']
 
 /**
  * Who has answered the most cards, in the redesign's look
- * (`V-EchoLeaderboard`), behind `flags.v3Home`.
+ * (`V-EchoLeaderboard`).
  *
  * `echo/leaderboard.tsx`'s board — the same request, the same three periods,
  * the top fifty and your own row pinned under them when you are outside it —

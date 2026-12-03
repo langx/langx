@@ -1,7 +1,7 @@
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black'
 import { TOKEN_RULES } from '@langx/shared'
 import { useFonts } from 'expo-font'
-import { Redirect, router } from 'expo-router'
+import { router } from 'expo-router'
 import { useMemo } from 'react'
 import { Text, View } from 'react-native'
 import { usePublicStats } from '../../../src/api/publicStats'
@@ -36,7 +36,6 @@ import { Skeleton } from '../../../src/components/ui/Skeleton'
 import { useProfileCache } from '../../../src/hooks/useProfileCache'
 import { usePullToRefresh } from '../../../src/hooks/usePullToRefresh'
 import { useScreenInteractive } from '../../../src/hooks/useScreenInteractive'
-import { useV3HomeDecision } from '../../../src/hooks/useV3Home'
 import { useVenusStory } from '../../../src/hooks/useVenusStory'
 import { useVenusWatched } from '../../../src/hooks/useVenusWatched'
 import { useDisplayNames, useLocale, useT } from '../../../src/i18n'
@@ -77,7 +76,7 @@ const PEOPLE_TILES = 2
 /**
  * Home: one next step, then the rest of today.
  *
- * The redesign's first tab (move S1), behind `flags.v3Home`. With the flag
+ * The redesign's first tab (move S1). With the flag
  * off this route is registered but has no button, and a link that reaches it
  * anyway goes to Discover — the tab that leads in today's bar.
  *
@@ -93,18 +92,7 @@ const PEOPLE_TILES = 2
  * query keeps its answer as long, so Home asks at most that often.
  */
 export default function HomeRoute() {
-  const v3Home = useV3HomeDecision()
-  const { v3 } = useTheme()
   const { data: session } = authClient.useSession()
-  // Not "off" yet: a page opened at `/home` must not leave for Discover
-  // before the config has said which bar this launch runs.
-  if (v3Home === undefined)
-    return (
-      <Screen tabbed ground={v3.colors.bg}>
-        {null}
-      </Screen>
-    )
-  if (!v3Home) return <Redirect href="/(app)/(tabs)/discover" />
   return shouldGateGuest(session?.user) ? <GuestHome /> : <MemberHome />
 }
 

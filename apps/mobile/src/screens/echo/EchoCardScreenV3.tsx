@@ -42,7 +42,7 @@ import { showToast } from '../../lib/toast'
 const PICTURE_MAX_HEIGHT = 240
 
 /**
- * One card, in the redesign's look (`V-EchoCard`), behind `flags.v3Home`.
+ * One card, in the redesign's look (`V-EchoCard`).
  *
  * `echo/card/[id].tsx`'s card, read-only, with its requests and its words:
  * the sentence and its meaning on one colour block — the partner's hue for a

@@ -9,7 +9,7 @@ import { AuthScreenV3, AuthTitleV3 } from './AuthKitV3'
 
 /**
  * What a suspended account sees, in the redesign's look (`V-Suspended`),
- * behind `flags.v3Home`. `app/suspended.tsx` keeps the status, the
+ *. `app/suspended.tsx` keeps the status, the
  * appeals, the check and the sign-out.
  *
  * Moderation's words are today's, every one of them, in today's order: when

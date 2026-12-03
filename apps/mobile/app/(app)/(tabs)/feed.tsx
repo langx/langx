@@ -67,7 +67,6 @@ import { relativeTime } from '../../../src/lib/format'
 import { usePullToRefresh } from '../../../src/hooks/usePullToRefresh'
 import { useReduceMotion } from '../../../src/hooks/useReduceMotion'
 import { useScreenInteractive } from '../../../src/hooks/useScreenInteractive'
-import { useV3Home } from '../../../src/hooks/useV3Home'
 import { useTwoPane } from '../../../src/hooks/useTwoPane'
 import { TwoPane } from '../../../src/components/TwoPane'
 import { PostScreen } from '../../../src/screens/PostScreen'
@@ -115,17 +114,12 @@ function CorrectedLine({ original, corrected }: { original: string; corrected: s
 }
 
 /**
- * The Feed tab — or, with `flags.v3Home` on, a door to People's Posts
- * segment, which is this same screen under People's header. The route stays
- * so every link, push and "back to the feed" that names it still lands
- * somewhere that shows the feed.
+ * A door to People's Posts segment, which is this same screen under People's
+ * header. The route stays so every link, push and "back to the feed" that
+ * names it still lands somewhere that shows the feed.
  */
 export default function FeedRoute() {
-  const v3Home = useV3Home()
-  if (v3Home) {
-    return <Redirect href={{ pathname: '/(app)/(tabs)/discover', params: { segment: 'posts' } }} />
-  }
-  return <FeedScreen />
+  return <Redirect href={{ pathname: '/(app)/(tabs)/discover', params: { segment: 'posts' } }} />
 }
 
 /**

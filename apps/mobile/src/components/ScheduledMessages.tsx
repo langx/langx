@@ -1,11 +1,9 @@
-import Feather from '@expo/vector-icons/Feather'
 import type { ScheduleMessageInput, ScheduledMessageDto } from '@langx/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pressable, Text, View } from 'react-native'
+import { View } from 'react-native'
 import { api } from '../api/client'
-import { useV3Home } from '../hooks/useV3Home'
 import { useLocale, useT } from '../i18n'
-import { makeStyles, useTheme } from '../lib/theme'
+import { makeStyles } from '../lib/theme'
 import { ScheduledRowV3 } from './thread/ScheduledRowV3'
 
 const scheduledKey = (conversationId: string) => ['scheduled', conversationId] as const
@@ -59,12 +57,10 @@ function useCancelScheduled(conversationId: string) {
  */
 export function ScheduledMessageRows({ conversationId }: { conversationId: string }) {
   const styles = useStyles()
-  const { colors } = useTheme()
   const t = useT()
   const { locale } = useLocale()
   const scheduled = useScheduledMessages(conversationId)
   const cancel = useCancelScheduled(conversationId)
-  const v3Look = useV3Home()
 
   const rows = scheduled.data ?? []
   if (rows.length === 0) return null
@@ -85,69 +81,22 @@ export function ScheduledMessageRows({ conversationId }: { conversationId: strin
           : due || row.status === 'sending'
             ? t('chat.scheduledSending')
             : t('chat.scheduledFor', { time: when.format(new Date(row.sendAt)) })
-        if (v3Look) {
-          return (
-            <ScheduledRowV3
-              key={row._id}
-              body={row.body}
-              failed={failed}
-              note={note}
-              actionLabel={failed ? t('chat.scheduledDismiss') : t('chat.scheduledCancel')}
-              cancelDisabled={row.status === 'sending'}
-              onCancel={() => cancel.mutate(row._id)}
-            />
-          )
-        }
         return (
-          <View key={row._id} style={styles.row}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={failed ? t('chat.scheduledDismiss') : t('chat.scheduledCancel')}
-              hitSlop={10}
-              disabled={row.status === 'sending'}
-              onPress={() => cancel.mutate(row._id)}
-              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, padding: 4 })}
-            >
-              <Feather name="x" size={18} color={colors.textMuted} />
-            </Pressable>
-            <View style={[styles.bubble, failed ? styles.bubbleFailed : styles.bubbleWaiting]}>
-              <Text style={[styles.body, !failed && styles.onPrimary]} numberOfLines={3}>
-                {row.body}
-              </Text>
-              <Text style={[styles.note, failed ? styles.noteFailed : styles.onPrimaryMuted]}>
-                <Feather name={failed ? 'alert-circle' : 'clock'} size={12} /> {note}
-              </Text>
-            </View>
-          </View>
+          <ScheduledRowV3
+            key={row._id}
+            body={row.body}
+            failed={failed}
+            note={note}
+            actionLabel={failed ? t('chat.scheduledDismiss') : t('chat.scheduledCancel')}
+            cancelDisabled={row.status === 'sending'}
+            onCancel={() => cancel.mutate(row._id)}
+          />
         )
       })}
     </View>
   )
 }
 
-const useStyles = makeStyles(({ colors, font, spacing }) => ({
+const useStyles = makeStyles(({ spacing }) => ({
   block: { gap: spacing.xs, paddingTop: spacing.xs },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'flex-end',
-  },
-  bubble: {
-    alignSelf: 'flex-end',
-    borderRadius: 20,
-    flexShrink: 1,
-    gap: 2,
-    maxWidth: '82%',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  /** Your own bubble's fill, faded: yours, and not sent yet. */
-  bubbleWaiting: { backgroundColor: colors.primary, opacity: 0.55 },
-  bubbleFailed: { borderColor: colors.danger, borderWidth: 1 },
-  body: { ...font.body, color: colors.text, fontSize: 16, lineHeight: 24 },
-  note: { ...font.caption, color: colors.textMuted, fontSize: 12 },
-  noteFailed: { color: colors.danger },
-  onPrimary: { color: colors.primaryText },
-  onPrimaryMuted: { color: colors.primaryTextMuted },
 }))

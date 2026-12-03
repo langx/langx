@@ -36,8 +36,7 @@ const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f']
 type WritingRow = { kind: 'chat'; item: MessageDto } | { kind: 'post'; item: AuthoredCorrection }
 
 /**
- * "Your writing" in the redesign's look (`V-Corrections`), behind
- * `flags.v3Home`. The two lists, the merge by date, the paging that advances
+ * "Your writing" in the redesign's look (`V-Corrections`),. The two lists, the merge by date, the paging that advances
  * both correction sources together, the failed-load block and every tap are
  * `corrections.tsx`'s — read its comment for why each is shaped the way it is.
  * What changes is the drawing: each row is a grey block, the original struck

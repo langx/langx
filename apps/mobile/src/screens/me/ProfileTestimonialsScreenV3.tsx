@@ -23,7 +23,7 @@ import { useV3Fonts } from './useV3Fonts'
 
 /**
  * Every review on somebody's profile in the redesign's look
- * (`V-ProfileTestimonials`), behind `flags.v3Home`. The list, the paging,
+ * (`V-ProfileTestimonials`). The list, the paging,
  * the write sheet and the report menu are `profile-testimonials.tsx`'s.
  *
  * New in v3: a chip under the title names whose reviews these are, on that

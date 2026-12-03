@@ -23,8 +23,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 import { PhraseTileV3 } from './PhrasesV3Parts'
 
 /**
- * Every saved phrase, in the redesign's look (`V-AllPhrases`), behind
- * `flags.v3Home`.
+ * Every saved phrase, in the redesign's look (`V-AllPhrases`),.
  *
  * `all-phrases.tsx`'s list and its file: Mine | Everything narrowed by the
  * server, the rows with whose chat each came from, and Export — the page's

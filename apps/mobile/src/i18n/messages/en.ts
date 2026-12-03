@@ -50,8 +50,6 @@ export const en = {
     enable: 'Enable',
     update: 'Update',
     close: 'Close',
-    /** Read aloud in place of the dash a number shows when it did not load. */
-    notLoaded: 'Couldn’t load',
   },
 
   tabs: {
@@ -66,7 +64,7 @@ export const en = {
   },
 
   /**
-   * Home, the redesign’s first tab, behind `flags.v3Home`. Its Pro card
+   * Home, the redesign’s first tab. Its Pro card
    * and invite card reuse `me.proBody`, `me.inviteBody` and `me.invite`, so
    * the two places that describe Pro and invites cannot drift apart.
    */
@@ -451,21 +449,12 @@ export const en = {
     fromYourself: 'Written by you',
     seeAllCards: 'See all cards',
     emptyTitle: 'Nothing to review yet',
-    emptyBody:
-      'Press and hold a message in a chat, then choose Add to Echo. It comes back tomorrow, then in three days, then in a week.',
     emptyAction: 'Go to Chats',
-
-    // The tab, drawn as a stage: the tile in the middle is the button, and
-    // every list it used to carry is a row at the bottom.
-    readyTitle: 'Ready when you are',
     /** Under the number on the tile, uppercase, so the two read as one. */
     tileDue: 'cards due',
     readySub: 'Tap to start reviewing',
     /** `{time}` is already short — `3h`, `4d`. */
     nextIn: 'The next card comes back in {time}',
-    statToday: 'Today',
-    statWeek: 'This week',
-    statCards: 'Cards',
     allCards: 'All cards',
     allCardsSub: 'From your chats, from posts, and your own',
     leaderboard: 'Leaderboard',
@@ -488,8 +477,6 @@ export const en = {
     cards: 'Cards',
     cardCount: { one: '{count} card', other: '{count} cards' },
     cardsEmptyTitle: 'No cards yet',
-    cardsEmptyBody:
-      'Sentences you keep from chats and posts collect here, along with the ones you write yourself.',
     /** Not "delete": the card stays, with its recordings and its schedule. */
     archiveCard: 'Archive this card',
     archiveCards: 'Archive',
@@ -505,7 +492,6 @@ export const en = {
     restoredToast: { one: '{count} card is back', other: '{count} cards are back' },
     searchPlaceholder: 'Search your cards',
     searchNoneTitle: 'Nothing matches',
-    searchNoneBody: 'No card has that in its sentence, its meaning or its example.',
     /** When the card comes back. `{time}` is already short: `10m`, `4d`. */
     dueIn: 'Due in {time}',
     dueNow: 'Due now',
@@ -670,7 +656,7 @@ export const en = {
     audioFull: 'This card already holds as many recordings as it can keep.',
     postToFeed: 'Post to the feed',
     /*
-     * The redesign's tab and done screen, behind `flags.v3Home`. The words
+     * The redesign's tab and done screen. The words
      * beside a figure are plurals with no `{count}` in them: the figure is
      * drawn apart from the word, and the word still has to agree with it.
      */
@@ -1157,9 +1143,7 @@ export const en = {
     doneHandle: '@{handle} is yours.',
     doneReady: 'Your profile is ready.',
     whatNext: 'What happens next',
-    whatNextBody:
-      'Discover shows people who speak what you are learning. Say hello to one of them.',
-    /** `whatNextBody` in the redesign, where Discover is the People tab (`flags.v3Home`). */
+    /** `whatNextBody` in the redesign, where Discover is the People tab . */
     whatNextBodyPeople: 'People shows who speaks what you are learning. Say hello to one of them.',
     findSomeone: 'Find someone to talk to',
     sayHelloTo: 'Say hello to {name}',
@@ -1350,7 +1334,7 @@ export const en = {
     emptyTitle: 'Nobody here yet',
     emptyBody:
       'People whose languages match yours in both directions show up here. Try loosening the filters.',
-    /** People's allowance line (`flags.v3Home`): both numbers come from `/me/quota`. */
+    /** People's allowance line : both numbers come from `/me/quota`. */
     chatsLeft: {
       one: 'New chats left today: {count} of {total}',
       other: 'New chats left today: {count} of {total}',
@@ -1415,7 +1399,6 @@ export const en = {
     tab_all: 'All',
     tab_unreplied: 'Unreplied',
     tab_archived: 'Archived',
-    filterPicker: 'Chat filter',
     pin: 'Pin',
     unpin: 'Unpin',
     archive: 'Archive',
@@ -1426,9 +1409,6 @@ export const en = {
     muted: 'Muted',
     /** Read aloud for the reply arrow on a thread that was read and not answered. */
     awaitingReply: 'Waiting for your reply',
-    unrepliedEmptyTitle: 'Nothing waiting on you',
-    unrepliedEmptyBody: 'Every chat has had your reply.',
-    archivedEmptyTitle: 'No archived chats',
     archivedEmptyBody: 'Archived chats stay here until you bring them back.',
     pickTitle: 'No conversation open',
     pickBody: 'Pick one from the list and it opens here.',
@@ -1438,7 +1418,6 @@ export const en = {
       other:
         'Message someone from Discover. On the free plan you can start {count} new chats a day — replying to messages you receive is always unlimited.',
     },
-    goToDiscover: 'Go to Discover',
     youPrefix: 'You:',
     starredMessages: 'Starred messages',
     /** The redesign's first-week coach card; its line is `tips.chatsCoachCorrect`. */
@@ -1458,14 +1437,13 @@ export const en = {
   presence: {
     online: 'Online',
     lastSeenNow: 'Last seen just now',
+    lastSeenLongAgo: 'Last seen a while ago',
     lastSeenMinutes: {
       one: 'Last seen {count} minute ago',
       other: 'Last seen {count} minutes ago',
     },
     lastSeenHours: { one: 'Last seen {count} hour ago', other: 'Last seen {count} hours ago' },
     lastSeenDays: { one: 'Last seen {count} day ago', other: 'Last seen {count} days ago' },
-    lastSeenMonths: { one: 'Last seen {count} month ago', other: 'Last seen {count} months ago' },
-    lastSeenYears: { one: 'Last seen {count} year ago', other: 'Last seen {count} years ago' },
     /** After the presence in a chat header: the other person's clock, when it is not the reader's. */
     theirTime: '{time} local time',
     /** The same line read aloud, where the "·" between the halves would be spoken as a symbol. */
@@ -1526,7 +1504,6 @@ export const en = {
     pollThanks: 'Thanks!',
     stickers: 'Stickers',
     stickersHint: 'Tap a sticker to send it.',
-    stickerBuy: 'Unlock for {price} tokens',
     /** `stickerBuy` with the token icon in `{price}` instead of the word. */
     stickerUnlock: 'Unlock for {price}',
     quizAddOption: 'Add an option',
@@ -1624,10 +1601,6 @@ export const en = {
       other: '{count} tokens each for you and {name}: you both wrote',
     },
     them: 'them',
-    tokensPerMessage: {
-      one: '+{count} token / message',
-      other: '+{count} tokens / message',
-    },
     voiceMessage: 'Voice message',
     voiceNeedsEmptyComposer: 'Send the attachment first — a voice note goes on its own.',
     playbackRate: '{rate}×',
@@ -1857,7 +1830,6 @@ export const en = {
   },
 
   activity: {
-    fillInDay: 'Fill in {day}',
     fillInTitle: 'Fill in {day}?',
     fillIt: 'Fill it in',
     filled: 'Day filled in',
@@ -2174,7 +2146,7 @@ export const en = {
     postedCorrection: 'Posted. Somebody will correct it.',
     askCorrectionHint:
       'Somebody native will fix it — usually within the hour. Corrections are unlimited on every plan.',
-    /** v3's Posts cards (`flags.v3Home`): the chip saying which of the two a card is. */
+    /** v3's Posts cards : the chip saying which of the two a card is. */
     askChip: 'Ask',
     momentChip: 'Moment',
     askNatural: 'Is this natural?',
@@ -2286,9 +2258,7 @@ export const en = {
       other: '{count} people looked — see who with {plan}',
     },
     viewersCount: { one: '{count} person', other: '{count} people' },
-    proTitle: '✦ Go further',
     proBody: 'Unlimited new chats, advanced filters, who viewed you, incognito, nearby and more.',
-    newChatsLeft: 'New chats left today:',
     editProfile: 'Edit profile',
     settings: 'Settings',
     scan: 'Scan a code',
@@ -2303,10 +2273,9 @@ export const en = {
     inviteBody: 'Earn tokens when they have a real conversation on LangX',
     dayStreak: 'Day streak',
     followsTitle: 'Followers and following',
-    nextBadge: 'Next: {label}',
     hiddenFromOthers: 'Hidden from others',
     /*
-     * The redesign's Me tab, behind `flags.v3Home`. The labels under its three
+     * The redesign's Me tab. The labels under its three
      * numbers are plurals with no `{count}` in them: the figure is drawn above
      * the word, and the word still has to agree with it.
      */
@@ -2423,9 +2392,6 @@ export const en = {
       other: 'You can change this once every {count} days.',
     },
     usernameCooldown: 'You can change this again on {date}.',
-    pronouns: 'Pronouns',
-    pronounsPlaceholder: 'she/her, they/them, o…',
-    pronounsHint: 'Optional, and shown on your profile. Write them however your language does.',
     genderConfirmTitle: 'Set your gender?',
     genderConfirmBody: {
       one: 'Your profile will say {gender}. You can change it again in {count} day.',
@@ -2761,13 +2727,11 @@ export const en = {
       one: 'Checked in at {time} · {count} action',
       other: 'Checked in at {time} · {count} actions',
     },
-    emptyTitle: 'Nothing here yet',
     emptyBody: 'Send a message or write a correction, and today becomes your first day.',
-    legendMissed: 'Missed · tap to fill in',
     /** Two partners who have both written, day after day: the pair flame's words. */
     daysTogether: { one: '{count} day together', other: '{count} days together' },
     /*
-     * The redesign's streak screen, behind `flags.v3Home`. Its rows reuse
+     * The redesign's streak screen. Its rows reuse
      * `tokens.history`, `leaderboard.streakTitle` and the two bodies above, a
      * rung's title is `format.days`, and a reached rung says `common.done`.
      * The number itself is drawn beside `heroUnit`, so the unit is a plural.
@@ -2830,7 +2794,7 @@ export const en = {
     shareBody: 'Your profile link, QR code and referral invite',
     privacyBody: 'Who can find you, and what they see',
     notificationsBody: 'What reaches you, by push and by email',
-    /** Headings over the groups on the v3 Privacy and Notifications pages (`flags.v3Home`). */
+    /** Headings over the groups on the v3 Privacy and Notifications pages . */
     findYouHeading: 'Who can find you',
     whatTheySeeHeading: 'What they see',
     callsLocationHeading: 'Calls and location',
@@ -3115,7 +3079,6 @@ export const en = {
     wear: 'Wear',
     owned: 'Owned',
     wearing: 'Wearing',
-    price: { one: '{count} token', other: '{count} tokens' },
     buyAccessibility: 'Buy {title} for {price}',
   },
 
@@ -3278,7 +3241,6 @@ export const en = {
     history: 'History',
     historyEmpty: 'Nothing yet. Send a message, or correct someone.',
     historyMore: 'Show more',
-    ledgerSpent: '−{count}',
     shareForDay: 'Your share for {day}',
     todaySoFar: 'Today so far',
     activityScore: { one: '{count} activity', other: '{count} activity' },
@@ -3903,9 +3865,6 @@ export const en = {
   },
 
   badges: {
-    earned: 'Earned · {month}',
-    earnedLabel: 'Earned',
-    locked: 'Locked',
     firstCorrection: 'First correction',
     streakDays: { one: '{formatted} day', other: '{formatted} days' },
     messagesSent: { one: '{formatted} message', other: '{formatted} messages' },
@@ -4262,7 +4221,6 @@ export const en = {
       year: 'I’m #{rank} on LangX this year. Practise with me: {url}',
       all: 'I’m #{rank} on LangX, all time. Practise with me: {url}',
     },
-    badge: 'Share the {label} badge',
     badgeMessage: 'I earned the “{label}” badge on LangX. Practise with me: {url}',
     postMessageNoText: 'A {language} moment on LangX: {url}',
   },
@@ -4448,7 +4406,6 @@ export const en = {
   testimonials: {
     title: 'Reviews',
     sectionTitle: { one: 'Reviews · {count}', other: 'Reviews · {count}' },
-    seeAll: 'See all ›',
     write: 'Write a review',
     editMine: 'Edit your review',
     yours: 'Your review',
@@ -4565,9 +4522,13 @@ export const en = {
     notSetUp: 'Purchasing is not set up on this platform yet.',
     legal:
       'Subscriptions renew automatically until cancelled. Cancel any time from your Apple or Google account — cancelling stops the next renewal and keeps access until the current period ends.',
-    /** The same promise for a purchase made on the web, which no Apple or Google account holds. */
+    /**
+     * The same promise for a purchase made on the web, which no Apple or Google account holds.
+     * Only the web says tax: Apple and Google sell in the app and settle tax themselves, but a
+     * web sale is ours, and in the US and Canada the tax goes on top of the price shown.
+     */
     legalWeb:
-      'Subscriptions renew automatically until cancelled. Cancel any time in Settings → Subscription → Manage or cancel — cancelling stops the next renewal and keeps access until the current period ends.',
+      'Subscriptions renew automatically until cancelled. Cancel any time in Settings → Subscription → Manage or cancel — cancelling stops the next renewal and keeps access until the current period ends. Sales tax may be added at checkout, depending on where you live.',
     trialTerms: {
       one: '{count} day free, then {price} {period}',
       other: '{count} days free, then {price} {period}',

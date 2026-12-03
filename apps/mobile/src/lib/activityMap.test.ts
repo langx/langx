@@ -252,14 +252,11 @@ describe('daysOnRecord', () => {
     )
   })
 
-  it('is what both stores hand the repair', () => {
-    for (const file of ['../hooks/useStoreV3.ts', '../../app/(app)/wallet/store.tsx']) {
-      const source = readFileSync(resolve(__dirname, file), 'utf8')
-      expect(source, file).not.toContain('filled: new Set(activity.data.days')
-      expect(
-        source.match(/daysOnRecord\(activity\.data\.days, activity\.data\.streak\)/g),
-        file,
-      ).toHaveLength(2)
-    }
+  it('is what the store hands the repair', () => {
+    const source = readFileSync(resolve(__dirname, '../hooks/useStoreV3.ts'), 'utf8')
+    expect(source).not.toContain('filled: new Set(activity.data.days')
+    expect(
+      source.match(/daysOnRecord\(activity\.data\.days, activity\.data\.streak\)/g),
+    ).toHaveLength(2)
   })
 })

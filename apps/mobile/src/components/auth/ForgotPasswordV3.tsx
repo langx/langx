@@ -8,7 +8,7 @@ import { AuthMarkV3, AuthNoteV3, AuthNoticeV3, AuthScreenV3, AuthTitleV3 } from 
 
 /**
  * Asking for a reset link in the redesign's look (`V-ForgotPassword`),
- * behind `flags.v3Home`. `app/(auth)/forgot-password.tsx` keeps the request,
+ *. `app/(auth)/forgot-password.tsx` keeps the request,
  * the captcha and the deliberate ambiguity about whether the address exists.
  */
 export function ForgotPasswordV3({

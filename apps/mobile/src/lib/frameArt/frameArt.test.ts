@@ -19,7 +19,7 @@ function shapes(nodes: readonly ArtNode[]): ArtNode[] {
 describe('frame art', () => {
   /**
    * The test the plan names. A frame with no art would fall back to a plain
-   * ring under the flag, which is a frame somebody paid for drawn as the one
+   * ring, which is a frame somebody paid for drawn as the one
    * nobody did.
    */
   it('draws every frame in the catalogue, in its own art', () => {

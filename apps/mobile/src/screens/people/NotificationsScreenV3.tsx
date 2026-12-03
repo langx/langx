@@ -39,8 +39,7 @@ const KIND_ICONS: Record<InAppNotificationKind, keyof typeof Feather.glyphMap> =
 }
 
 /**
- * The notification centre in the v3 look (`V-Notifications`), behind
- * `flags.v3Home`. What it does is `notifications.tsx`'s: reading the list
+ * The notification centre in the v3 look (`V-Notifications`),. What it does is `notifications.tsx`'s: reading the list
  * marks nothing; "Mark all read" is offered only while something is unread;
  * tapping a row reads the pile behind it, clears it from the tray and opens
  * it; a row whose target is gone is not a button.

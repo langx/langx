@@ -75,9 +75,9 @@ export interface RecapStoryProps {
   /** Once, as the story goes away: how far it got. */
   onViewed: (seen: { slides: number; completed: boolean }) => void
   /**
-   * With `flags.v3Home` on: the reader's own colour, which every slide is
-   * then drawn on (`hueLook`), with the redesign's 44pt corner buttons and
-   * ink pills. Left out, the story is today's.
+   * The reader's own colour, which every slide is drawn on (`hueLook`), with
+   * the redesign's 44pt corner buttons and ink pills. Left out, the slides
+   * keep their own colours.
    */
   hue?: string | undefined
 }

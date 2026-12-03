@@ -17,8 +17,12 @@ describe('lastSeenLabel', () => {
     expect(ago(12 * MINUTE)).toBe('Last seen 12 minutes ago')
     expect(ago(3 * HOUR)).toBe('Last seen 3 hours ago')
     expect(ago(2 * DAY)).toBe('Last seen 2 days ago')
-    expect(ago(60 * DAY)).toBe('Last seen 2 months ago')
-    expect(ago(800 * DAY)).toBe('Last seen 2 years ago')
+    expect(ago(6 * DAY)).toBe('Last seen 6 days ago')
+  })
+
+  it('rounds anything past a week off rather than counting it', () => {
+    expect(ago(7 * DAY)).toBe('Last seen a while ago')
+    expect(ago(800 * DAY)).toBe('Last seen a while ago')
   })
 
   /**
@@ -28,14 +32,15 @@ describe('lastSeenLabel', () => {
    */
   it('picks the right Russian plural category', () => {
     // The count is inside the sentence, so compare the inflected noun rather
-    // than the whole string — "1 день" and "21 день" differ only by the number.
+    // than the whole string — "1 час" and "21 час" differ only by the number.
+    // Hours, because days stop at six and 21 is the case worth checking.
     const noun = (n: number) =>
-      ago(n * DAY, 'ru')
+      ago(n * HOUR, 'ru')
         .replace(String(n), '')
         .trim()
-    expect(noun(1)).toContain('день')
-    expect(noun(2)).toContain('дня')
-    expect(noun(5)).toContain('дней')
+    expect(noun(1)).toContain('час ')
+    expect(noun(2)).toContain('часа')
+    expect(noun(5)).toContain('часов')
     // 21 takes the singular form in Russian, which is the case an `!== 1`
     // ternary gets wrong and a CLDR category gets right.
     expect(noun(21)).toBe(noun(1))

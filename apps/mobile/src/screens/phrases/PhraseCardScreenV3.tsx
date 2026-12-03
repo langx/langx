@@ -18,7 +18,7 @@ import { showToast } from '../../lib/toast'
 
 /**
  * Saving a word the conversation turned up, in the redesign's look
- * (`V-PhraseCard`), behind `flags.v3Home`.
+ * (`V-PhraseCard`).
  *
  * `phrase-card.tsx`'s three fields and its one socket event, with the
  * example arriving filled when the card was started from a message. Each

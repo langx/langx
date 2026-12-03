@@ -1,22 +1,13 @@
 import Feather from '@expo/vector-icons/Feather'
 import { Image } from 'expo-image'
 import { useVideoPlayer, VideoView } from 'expo-video'
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native'
-import { useV3Home } from '../hooks/useV3Home'
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useT } from '../i18n'
 import type { PendingMedia } from '../lib/pendingMedia'
 import { DiscardUnsentButton } from './DiscardUnsentButton'
 import { NotSentColumnV3 } from './thread/NotSentLineV3'
 import { PendingVoiceNoteV3 } from './thread/PendingVoiceNoteV3'
 import { UploadRingV3 } from './thread/UploadRingV3'
-import { UploadRing } from './UploadRing'
 import { percentOf } from '../lib/uploadProgress'
 import { makeStyles, useTheme } from '../lib/theme'
 
@@ -38,11 +29,10 @@ import { makeStyles, useTheme } from '../lib/theme'
  * text queue above it. Before this, a failed attachment raised an alert and
  * the picked file was thrown away.
  *
- * Under `flags.v3Home` the same bubble in the v3 thread's terms: the ring is
- * `UploadRingV3`, a voice note is `PendingVoiceNoteV3` — the sent note's row
- * with its bars in a pending style — and a failed one carries v3's not-sent
- * line under the bubble (`NotSentColumnV3`) rather than a status inside it.
- * The handlers are this component's either way.
+ * Drawn in the v3 thread's terms: the ring is `UploadRingV3`, a voice note is
+ * `PendingVoiceNoteV3` — the sent note's row with its bars in a pending style
+ * — and a failed one carries v3's not-sent line under the bubble
+ * (`NotSentColumnV3`) rather than a status inside it.
  */
 export function PendingMediaBubble({
   item,
@@ -57,14 +47,11 @@ export function PendingMediaBubble({
   /** Only once it has failed: one still uploading has nothing to offer yet. */
   onLongPress: () => void
 }) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
-  const { colors, v3 } = useTheme()
+  const styles = useStylesV3()
+  const { v3 } = useTheme()
   const t = useT()
-  const muted = v3Look ? v3.colors.muted : colors.textMuted
-  const fillColor = v3Look ? v3.colors.blue : colors.accent
+  const muted = v3.colors.muted
+  const fillColor = v3.colors.blue
 
   const failed = item.progress.phase === 'failed'
   const ratio = item.width && item.height ? item.width / item.height : undefined
@@ -134,33 +121,17 @@ export function PendingMediaBubble({
                 being uploaded. Reading has no number yet, so it is an ellipsis
                 rather than 0%.
               */}
-              {v3Look ? (
-                <UploadRingV3 fraction={ringFraction} label={ringLabel} />
-              ) : (
-                <UploadRing fraction={ringFraction} label={ringLabel} />
-              )}
+              <UploadRingV3 fraction={ringFraction} label={ringLabel} />
             </View>
           )}
         </View>
-      ) : v3Look ? (
+      ) : (
         <PendingVoiceNoteV3
           seed={item.clientId}
           fraction={ringFraction}
           failed={failed}
           percentLabel={ringLabel}
         />
-      ) : (
-        <View style={styles.audioRow}>
-          <Feather name="mic" size={16} color={muted} />
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.trackFill,
-                { backgroundColor: fillColor, width: `${Math.max(2, percent)}%` },
-              ]}
-            />
-          </View>
-        </View>
       )}
 
       {item.body ? <Text style={styles.caption}>{item.body}</Text> : null}
@@ -170,21 +141,17 @@ export function PendingMediaBubble({
         number — and a failure under the bubble, so only a view-once card,
         which has neither, keeps a status line there.
       */}
-      {(pictured && !failed) || (v3Look && (failed || !item.viewOnce)) ? null : (
+      {(pictured && !failed) || failed || !item.viewOnce ? null : (
         <View style={styles.status}>
           {failed ? (
             <>
-              <Feather
-                name="alert-circle"
-                size={12}
-                color={v3Look ? v3.colors.danger : colors.danger}
-              />
+              <Feather name="alert-circle" size={12} color={v3.colors.danger} />
               <Text style={styles.failedLabel}>{t('chat.notSentRetry')}</Text>
             </>
           ) : (
             <>
               {/* v3 is calm about it: the bar above already moves. */}
-              {v3Look ? null : <ActivityIndicator size="small" />}
+
               <Text style={styles.label}>{label}</Text>
             </>
           )}
@@ -198,39 +165,24 @@ export function PendingMediaBubble({
       <View
         style={[styles.bubble, styles.pending]}
         // The ring and the bars show a number; the sentence is for the screen reader.
-        {...(v3Look ? { accessible: true, accessibilityLabel: label } : {})}
+        accessible
+        accessibilityLabel={label}
       >
         {body}
-      </View>
-    )
-  }
-  if (v3Look) {
-    return (
-      <View style={styles.failedRow}>
-        <DiscardUnsentButton onPress={onDiscard} />
-        <NotSentColumnV3
-          label={t('chat.notSentTapRetry')}
-          spoken={t('chat.notSentRetry')}
-          onPress={onRetry}
-          onLongPress={onLongPress}
-        >
-          <View style={[styles.bubble, styles.failed]}>{body}</View>
-        </NotSentColumnV3>
       </View>
     )
   }
   return (
     <View style={styles.failedRow}>
       <DiscardUnsentButton onPress={onDiscard} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('chat.notSentRetry')}
+      <NotSentColumnV3
+        label={t('chat.notSentTapRetry')}
+        spoken={t('chat.notSentRetry')}
         onPress={onRetry}
         onLongPress={onLongPress}
-        style={({ pressed }) => [styles.bubble, styles.failed, pressed && styles.pressed]}
       >
-        {body}
-      </Pressable>
+        <View style={[styles.bubble, styles.failed]}>{body}</View>
+      </NotSentColumnV3>
     </View>
   )
 }
@@ -248,55 +200,8 @@ function VideoFrame({ uri, style }: { uri: string; style: StyleProp<ViewStyle> }
   return <VideoView player={player} style={style} contentFit="cover" nativeControls={false} />
 }
 
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  bubble: {
-    alignSelf: 'flex-end',
-    borderRadius: 20,
-    borderWidth: 1,
-    gap: spacing.xs,
-    maxWidth: '78%',
-    padding: spacing.sm,
-  },
-  // Your own side, drained: the message does not exist yet, so it does not get
-  // the accent fill a sent one has.
-  pending: { borderColor: colors.border },
-  failed: { borderColor: colors.danger, flexShrink: 1 },
-  failedRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'flex-end',
-  },
-  pressed: { opacity: 0.7 },
-  // `overflow` for the video: a native player view ignores `borderRadius` without it.
-  image: { backgroundColor: colors.fill, borderRadius: radius.md, overflow: 'hidden', width: 220 },
-  imageUnmeasured: { height: 220 },
-  /** Says "not yet" without hiding what was picked. */
-  veil: {
-    ...({ position: 'absolute' } as const),
-    backgroundColor: colors.scrim,
-    borderRadius: radius.md,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    top: 0,
-  },
-  progressOverlay: { alignItems: 'center', justifyContent: 'center' },
-  audioRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minWidth: 180 },
-  // A plain track rather than `AudioBubble`'s waveform: the server has not
-  // read the note yet, and what fills here is the upload, not the playhead.
-  track: { backgroundColor: colors.border, borderRadius: 2, flex: 1, height: 3 },
-  trackFill: { borderRadius: 2, height: 3 },
-  viewOnceTitle: { ...font.body, color: colors.text, fontSize: 15, fontWeight: '600' },
-  caption: { ...font.body, color: colors.text, fontSize: 16, lineHeight: 24 },
-  status: { alignItems: 'center', flexDirection: 'row', gap: spacing.xs },
-  label: { ...font.caption, color: colors.textFaint, fontVariant: ['tabular-nums'] },
-  failedLabel: { ...font.caption, color: colors.danger },
-}))
-
 /**
- * v3's look for the same bubble, behind `flags.v3Home` with the thread
- * (V-Thread draws your sent bubble, not this one): the sent bubble's shape —
+ * The bubble's look (V-Thread draws your sent bubble, not this one): the sent bubble's shape —
  * v3's tile corner and your side's tail — still drained to an outline, since
  * the message does not exist yet, at v3's two-point weight; the picture close
  * to the edge at the card corner, as a sent one's; the track in v3's ring
@@ -323,7 +228,6 @@ const useStylesV3 = makeStyles(({ v3 }) => ({
     gap: v3.space[8],
     justifyContent: 'flex-end',
   },
-  pressed: { opacity: 0.7 },
   image: {
     backgroundColor: v3.colors.surface,
     borderRadius: v3.radius.card,

@@ -3,12 +3,10 @@ import { useMemo, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { useLocale, useT } from '../i18n'
 import { defaultScheduleTime, scheduleDays, scheduleSlots } from '../lib/scheduleTime'
 import { makeStyles, useTheme } from '../lib/theme'
 import { Button } from './ui/Button'
-import { Chip } from './ui/Chip'
 
 /**
  * "Pick a time" for a message that goes later: a row of days and a row of half
@@ -55,16 +53,11 @@ function SheetBody({
   onClose: () => void
   onConfirm: (at: Date) => void
 }) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
+  const styles = useStylesV3()
   const { v3 } = useTheme()
   const insets = useSafeAreaInsets()
   const t = useT()
   const { locale } = useLocale()
-  /** v3 draws its choices as its own pills; the current look keeps `Chip`. */
-  const Choice = v3Look ? ChoiceV3 : Chip
   const [now] = useState(() => new Date())
   const [at, setAt] = useState(() => defaultScheduleTime(now))
 
@@ -89,8 +82,8 @@ function SheetBody({
         <View
           style={[
             styles.content,
-            // v3 keeps Cancel clear of the home indicator; the current look is unchanged.
-            v3Look && { paddingBottom: Math.max(v3.space[24], insets.bottom + v3.space[16]) },
+            // Cancel stays clear of the home indicator.
+            { paddingBottom: Math.max(v3.space[24], insets.bottom + v3.space[16]) },
           ]}
         >
           <Text style={styles.title}>{t('chat.scheduleTitle')}</Text>
@@ -109,7 +102,7 @@ function SheetBody({
             <View style={styles.chips}>
               {days.map((d) =>
                 scheduleSlots(d, now).length > 0 ? (
-                  <Choice
+                  <ChoiceV3
                     key={d.toISOString()}
                     label={new Intl.DateTimeFormat(locale, {
                       weekday: 'short',
@@ -125,7 +118,7 @@ function SheetBody({
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.chips}>
               {slots.map((slot) => (
-                <Choice
+                <ChoiceV3
                   key={slot.toISOString()}
                   label={new Intl.DateTimeFormat(locale, {
                     hour: 'numeric',
@@ -144,23 +137,6 @@ function SheetBody({
     </Pressable>
   )
 }
-
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  backdrop: { backgroundColor: colors.scrim, flex: 1, justifyContent: 'flex-end' },
-  // A phone-width column even in a wide window, like the other sheets.
-  sheet: {
-    alignSelf: 'center',
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    maxWidth: 480,
-    width: '100%',
-  },
-  content: { gap: spacing.md, padding: spacing.lg },
-  title: { ...font.heading, color: colors.text, fontSize: 20 },
-  chosen: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  chips: { flexDirection: 'row', gap: spacing.sm },
-}))
 
 /**
  * One day or one half hour in v3's look: the grey pill at the 48pt target,
@@ -193,8 +169,7 @@ function ChoiceV3({
 }
 
 /**
- * v3's look for the same sheet, behind `flags.v3Home` with the thread. No
- * board draws it; it follows `WhatsProSheet` for the sheet and the v3
+ * The sheet's look. No board draws it; it follows `WhatsProSheet` for the sheet and the v3
  * propose-time page for the choice, which it says in words on the blue tint.
  * The yellow is Schedule's, the sheet's one committing action.
  */

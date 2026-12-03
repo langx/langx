@@ -45,8 +45,7 @@ function clamp01(value: number): number {
 }
 
 /**
- * The step after the shutter in the redesign's look (`V-ChatCamera`), behind
- * `flags.v3Home`: what was shot, and a panel that says how it is sent.
+ * The step after the shutter in the redesign's look (`V-ChatCamera`),: what was shot, and a panel that says how it is sent.
  *
  * Only this step has a v3 drawing; the viewfinder, the permission screen and
  * the web's library-only screen stay `chat-camera.tsx`'s, as do the mode that

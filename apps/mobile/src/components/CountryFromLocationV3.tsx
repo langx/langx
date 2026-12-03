@@ -10,7 +10,7 @@ import { useDisplayNames, useT } from '../i18n'
 import { Button } from './ui/Button'
 
 /**
- * `CountryFromLocation` in V-EditProfile's look, behind `flags.v3Home`.
+ * `CountryFromLocation` in V-EditProfile's look.
  *
  * The handler is the current one's, copied rather than shared so the current
  * file's diff stays a switch (`editProfilePartsV3.test.ts` holds the two

@@ -11,8 +11,7 @@ import { partnerHueFor } from '../../lib/theme/partnerHue'
 const LOCALE_OPTIONS = ['auto', ...SUPPORTED_LOCALES] as const
 
 /**
- * The app language in the redesign's look (`V-AppLanguage`), behind
- * `flags.v3Home`: one grey block of radio rows. Still a device preference,
+ * The app language in the redesign's look (`V-AppLanguage`),: one grey block of radio rows. Still a device preference,
  * set through the same `setPreference`, with the same nine options and
  * names as `app-language.tsx`.
  */

@@ -9965,3 +9965,32 @@ their language, with the giver's name; the giver's sheet says it landed.
 and the Terms must stop saying tokens cannot be bought. The website and
 GitBook changes are drafted beside this one; token.langx.io and the Terms are
 not.
+
+## The redesign is the only look, and `v3Home` is no longer a switch
+
+_1 December 2026._ Behic retired `flags.v3Home`: the redesign is on for
+everybody, so the second look it guarded is deleted rather than kept beside
+it. Every route draws its v3 screen directly, `useV3Home`, `useV3HomeLatch`,
+`useV3LaunchLook` and the launch latch in `lib/v3Home.ts` are gone, and so is
+the splash's wait for `/app-config` (`V3_HOME_WAIT_MS`) — it existed only so
+the first frame drew the right bar.
+
+**The API still says yes.** Builds released before this read `flags.v3Home`
+once per launch, and a missing or false value draws the old tabs and screens.
+So the switch left `appConfigSchema.flags` — the Flags page cannot turn it
+off, and `scripts/maintenance.ts flag v3Home` is refused like any unknown name
+— but `GET /app-config` answers `v3Home: true` whatever the stored document
+holds (`appConfigResponseSchema`). It can go when `minVersion` has passed
+every build that reads it.
+
+**What went with the old look.** The parity tests that held each v3 screen to
+the one it replaced (`*ScreensV3.test.ts`, `iconButtonParity`,
+`callV3Parity`) had nothing left to compare against and are deleted; the
+checks in them that were about v3 alone — a drawing makes no request of its
+own, a sheet reads only `theme.v3`, a handle is its own adjustable control —
+were kept. The legacy components only the old look drew, the message keys
+only they said, their style entries and their lines on the literal-`fontSize`
+allowlist went too.
+
+The entries above that say "behind `flags.v3Home`" still say why each screen
+was built the way it was; this entry is what changed since.

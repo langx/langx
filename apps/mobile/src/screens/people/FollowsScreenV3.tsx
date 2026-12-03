@@ -20,8 +20,7 @@ type Tab = 'followers' | 'following'
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 
 /**
- * Followers and following in the v3 look (`V-Follows`), behind
- * `flags.v3Home`: one page, two segments carrying the totals. The lists,
+ * Followers and following in the v3 look (`V-Follows`),: one page, two segments carrying the totals. The lists,
  * the paging, the totals off the profile's cache — a word with no number
  * until it is there, never a zero — and where a row goes are `follows.tsx`'s.
  */
