@@ -15,7 +15,6 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useKeyboardInset } from '../hooks/useKeyboardInset'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { impact, selection } from '../lib/haptics'
 import { paginateActions, type MessageActionPage } from '../lib/messageActions'
 import {
@@ -53,13 +52,10 @@ import { useLocale, useT } from '../i18n'
  * and would sit under the tab bar if it were ever mounted before the navigator.
  */
 export function MessageMenuHost() {
-  const { colors, spacing, v3 } = useTheme()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
-  /** The rows' glyphs: muted in both looks, from each look's own palette. */
-  const glyph = v3Look ? v3.colors.muted : colors.textMuted
+  const { v3 } = useTheme()
+  const styles = useStylesV3()
+  /** The rows' glyphs, muted. */
+  const glyph = v3.colors.muted
   const t = useT()
   const { isRtl } = useLocale()
 
@@ -76,10 +72,10 @@ export function MessageMenuHost() {
    * the whole Modal fading in: the scrim and the copy together, then the menu
    * and the strip growing from the bubble's side, the emoji one by one. RN
    * `Animated` on the native driver, since this host is mounted at the root.
-   * The sheet, the picker and the current look keep the Modal's own fade.
+   * The sheet and the picker keep the Modal's own fade.
    */
   const reduce = useReduceMotion()
-  const lifts = v3Look && request?.anchor !== undefined && !picking
+  const lifts = request?.anchor !== undefined && !picking
   const motion = useRef({
     scrim: new Animated.Value(0),
     lift: new Animated.Value(0),
@@ -268,7 +264,7 @@ export function MessageMenuHost() {
             key={emoji}
             accessibilityRole="button"
             accessibilityLabel={t('messageMenu.reactWith', { emoji })}
-            hitSlop={v3Look ? EMOJI_SLOP : undefined}
+            hitSlop={EMOJI_SLOP}
             onPress={() => finish({ kind: 'reaction', emoji })}
             style={[styles.emoji, request.myReaction === emoji && styles.emojiChosen]}
           >
@@ -282,7 +278,7 @@ export function MessageMenuHost() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('messageMenu.moreReactions')}
-        hitSlop={v3Look ? EMOJI_SLOP : undefined}
+        hitSlop={EMOJI_SLOP}
         onPress={() => setPicking(true)}
         style={[styles.emoji, styles.stripPlus]}
       >
@@ -311,9 +307,7 @@ export function MessageMenuHost() {
             <Pressable
               style={[
                 styles.sheet,
-                wide
-                  ? styles.sheetCard
-                  : { paddingBottom: insets.bottom + (v3Look ? v3.space[16] : spacing.lg) },
+                wide ? styles.sheetCard : { paddingBottom: insets.bottom + v3.space[16] },
               ]}
               onPress={() => {}}
             >
@@ -342,7 +336,7 @@ export function MessageMenuHost() {
       : undefined
 
   /** Their hue under v3, with the ink `MessageBubble` writes on it. */
-  const tint = v3Look ? request.tint : undefined
+  const tint = request.tint
   const tinted = tint ? { color: v3.colors.ink } : null
 
   const copyText = (lines: number) => (
@@ -400,7 +394,7 @@ export function MessageMenuHost() {
      * that has to feel immediate, so the flip is decided before first paint.
      */
     const menuHeight = rowCount * ROW_HEIGHT + MENU_CHROME
-    const menuWidth = v3Look ? MENU_WIDTH_V3 : MENU_WIDTH
+    const menuWidth = MENU_WIDTH_V3
     /**
      * The strip is as wide as the emoji it holds and no wider — a fixed width
      * left a tail of empty pill after the last one. The screen still caps it,
@@ -417,7 +411,7 @@ export function MessageMenuHost() {
      * message — a gap of thread between the copy and the menu, and on a phone
      * the menu itself under the bottom edge.
      */
-    const copyPadding = v3Look ? v3.space[10] : COPY_PADDING
+    const copyPadding = v3.space[10]
     const copyHeight = textCopy
       ? Math.min(request.anchor.height, COPY_LINES * COPY_LINE + 2 * copyPadding)
       : request.anchor.height
@@ -548,9 +542,7 @@ export function MessageMenuHost() {
         <Pressable
           style={[
             styles.sheet,
-            wide
-              ? styles.sheetCard
-              : { paddingBottom: insets.bottom + (v3Look ? v3.space[20] : spacing.xl) },
+            wide ? styles.sheetCard : { paddingBottom: insets.bottom + v3.space[20] },
           ]}
           onPress={() => {}}
         >
@@ -603,8 +595,6 @@ function grow(value: Animated.Value | undefined, from: number) {
 const ROW_HEIGHT = 46
 /** The menu's own padding, top and bottom, plus the outline on each. */
 const MENU_CHROME = 18
-/** Fits the longest label at 15 — Russian's "remove from starred", German's. */
-const MENU_WIDTH = 264
 /** The same labels a point larger, at v3's callout: 264 × 16 / 15, rounded up. */
 const MENU_WIDTH_V3 = 282
 /**
@@ -623,23 +613,21 @@ const stripWidthFor = (count: number): number =>
 
 /**
  * The text copy's cap and the numbers its height is derived from, so the
- * layout reserves what is drawn: `copyText`'s line in both looks, and the
- * current look's `copy` padding (v3's is its `space[10]`).
+ * layout reserves what is drawn: `copyText`'s line, and the `copy` padding.
  */
 const COPY_LINES = 6
 const COPY_LINE = 23
-const COPY_PADDING = 13
 
 /**
- * `MessageBubble`'s hero glyph, in both looks: v3 does not restyle the thread's
+ * `MessageBubble`'s hero glyph: v3 does not restyle the thread's
  * hero (`bubbleLookV3`), and the lifted copy has to be the size of the one
  * under the finger.
  */
 const HERO_TEXT = { fontSize: 48, lineHeight: 58 } as const
 
 /**
- * The strip's emoji, in both looks. An emoji is a picture set in a 38 cell
- * the two looks share, not a line of type: v3's nearest step (headline, 22)
+ * The strip's emoji. An emoji is a picture set in a 38 cell, not a line of
+ * type: v3's nearest step (headline, 22)
  * shrank it inside an unchanged cell.
  */
 const EMOJI_TEXT = { fontSize: 24, lineHeight: 30 } as const
@@ -651,157 +639,12 @@ const EMOJI_TEXT = { fontSize: 24, lineHeight: 30 } as const
  */
 const EMOJI_SLOP = { top: 3, bottom: 3 } as const
 
-const useStyles = makeStyles(({ colors, font, spacing, radius, cardShadow }) => ({
-  action: {
-    alignItems: 'center',
-    borderRadius: radius.md,
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  actionPressed: { backgroundColor: colors.fill },
-  sheetPressed: { opacity: 0.6 },
-  actionDisabled: { opacity: 0.45 },
-  /** Between rows only — the last row of a page goes undivided. */
-  rowDivider: { borderBottomColor: colors.border, borderBottomWidth: 1 },
-  muted: { color: colors.textMuted },
-  backdrop: { backgroundColor: colors.scrim, flex: 1 },
-  backdropBottom: { justifyContent: 'flex-end' },
-  backdropCentred: { alignItems: 'center', justifyContent: 'center' },
-  anchoredBackdrop: { backgroundColor: colors.scrim, flex: 1 },
-  /** v3's faded scrim; the current look's is the backdrop above, under the Modal's fade. */
-  scrim: {
-    backgroundColor: colors.scrim,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  destructive: { color: colors.danger },
-  /**
-   * v3's row type at the popover's scale: the sheet's 17 leaves no air in a
-   * 46px row. `lineHeight` is pinned because `ROW_HEIGHT` is derived from it.
-   */
-  label: { color: colors.text, flex: 1, fontSize: 15, fontWeight: '600', lineHeight: 22 },
-  copyHero: HERO_TEXT,
-  title: { ...font.heading, color: colors.text, marginBottom: 6 },
-  // v3's sheet, as `AlertHost` draws it: the roundest corners in the app,
-  // 24 at the sides, 10 above the handle.
-  sheet: {
-    ...cardShadow,
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.xxl,
-    borderTopRightRadius: radius.xxl,
-    paddingHorizontal: spacing.xl,
-    paddingTop: 10,
-  },
-  sheetCard: {
-    borderBottomLeftRadius: radius.xxl,
-    borderBottomRightRadius: radius.xxl,
-    maxWidth: 360,
-    paddingBottom: spacing.xl,
-    width: '100%',
-  },
-  handle: {
-    alignSelf: 'center',
-    backgroundColor: colors.border,
-    borderRadius: radius.pill,
-    height: 4,
-    marginBottom: 18,
-    width: 38,
-  },
-  /** v3's sheet row: 17 above and below, a rule under every one. */
-  sheetRow: {
-    alignItems: 'center',
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    gap: 14,
-    paddingVertical: 17,
-  },
-  sheetLabel: { color: colors.text, flex: 1, fontSize: 17, fontWeight: '600' },
-  foot: { marginTop: 18 },
-  stripHolder: { position: 'absolute' },
-  // The pill the thread already draws reactions in: hairline outline over the
-  // quiet shadow, because in v3 a floating surface is bounded rather than lifted.
-  strip: {
-    ...cardShadow,
-    backgroundColor: colors.bg,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  stripScroll: { flexGrow: 0, flexShrink: 1 },
-  // The three numbers `stripWidthFor` counts with, so the pill it sizes and the
-  // cells it holds cannot drift apart. The trailing gap is the one before "+".
-  stripInner: {
-    alignItems: 'center',
-    gap: EMOJI_GAP,
-    paddingStart: 6,
-    paddingEnd: EMOJI_GAP,
-    paddingVertical: 6,
-  },
-  stripPlus: { marginEnd: 6 },
-  // Full width, so the sheet inside keeps the width it has without a holder;
-  // centred on web, where the sheet is a card of its own width.
-  pickerHolder: { width: '100%' },
-  pickerHolderWide: { alignItems: 'center' },
-  emoji: {
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    height: EMOJI_CELL,
-    justifyContent: 'center',
-    width: EMOJI_CELL,
-  },
-  // Blue carries everything chosen in v3; a grey fill would read as disabled.
-  emojiChosen: { backgroundColor: colors.accentBg },
-  emojiGlyph: EMOJI_TEXT,
-  copy: {
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: COPY_PADDING,
-    position: 'absolute',
-  },
-  // The lifted copy matches the v3 bubbles it stands in for.
-  copyMine: { backgroundColor: colors.accentBg },
-  copyTheirs: { backgroundColor: colors.fill },
-  // And its squared corner, when the bubble that was pressed had one.
-  copyTailMine: { borderBottomEndRadius: 6 },
-  copyTailTheirs: { borderBottomStartRadius: 6 },
-  // 16 on 23, exactly `MessageBubble`'s: a copy that shrinks the text is a
-  // second bubble, not the one that was pressed.
-  copyText: { ...font.body, color: colors.text, fontSize: 16, lineHeight: COPY_LINE },
-  copyTextMine: { color: colors.text },
-  /** Under the picture, at the thread's own distance from it. */
-  copyCaption: { marginTop: spacing.xs },
-  /** `MessageBubble`'s sticker, and its lack of a bubble. */
-  copyBare: { position: 'absolute' },
-  copySticker: { height: 112, width: 112 },
-  // Outlined at the app's card radius, the way `AlertHost`'s card is drawn.
-  menu: {
-    ...cardShadow,
-    backgroundColor: colors.bg,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    paddingVertical: spacing.sm,
-    position: 'absolute',
-  },
-}))
-
 /**
- * v3's look for the same menu, behind `flags.v3Home` with the rest of the
- * thread (no board draws it, so it follows `CallMenu` and `WhatsProSheet`):
- * flat — an outline in the line colour where the current look lifts with a
+ * The menu's look (no board draws it, so it follows `CallMenu` and
+ * `WhatsProSheet`): flat — an outline in the line colour rather than a
  * shadow — the lifted copy in v3's bubble colours (`bubbleLookV3`), and the
- * chosen emoji on the selected-tab pill. Every number `ROW_HEIGHT`,
- * `MENU_CHROME` and `stripWidthFor` count with is the current look's, so the
- * derived layout holds in both looks. What opens, what it offers and what a
- * press does are the host's own.
+ * chosen emoji on the selected-tab pill. `ROW_HEIGHT`, `MENU_CHROME` and
+ * `stripWidthFor` count with this sheet's numbers.
  */
 const useStylesV3 = makeStyles(({ v3 }) => ({
   // Square: a row runs edge to edge under its rule, and a rounded row bends
@@ -833,7 +676,7 @@ const useStylesV3 = makeStyles(({ v3 }) => ({
     top: 0,
   },
   destructive: { color: v3.colors.danger },
-  // Callout on the current look's pinned 22, which `ROW_HEIGHT` is derived from.
+  // Callout on a pinned 22, which `ROW_HEIGHT` is derived from.
   label: { ...v3.type.callout, color: v3.colors.fg, flex: 1, fontWeight: '600', lineHeight: 22 },
   copyHero: HERO_TEXT,
   title: { ...v3.type.headline, color: v3.colors.fg, marginBottom: v3.space[6] },

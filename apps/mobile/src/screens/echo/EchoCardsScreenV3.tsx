@@ -38,8 +38,7 @@ import { showToast } from '../../lib/toast'
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e']
 
 /**
- * Every card kept, in the redesign's look (`V-EchoCards`), behind
- * `flags.v3Home`.
+ * Every card kept, in the redesign's look (`V-EchoCards`),.
  *
  * Everything `echo/cards.tsx` does, with the same requests and the same
  * words: the search, Cards | Archived, the language chips, a row that opens

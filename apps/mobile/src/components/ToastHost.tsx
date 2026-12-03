@@ -4,7 +4,6 @@ import { Animated, Platform, Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppReady } from '../hooks/useAppReady'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 import { SPLASH_TIMING } from '../lib/splashTiming'
 import {
   dismissToast,
@@ -49,7 +48,6 @@ const DRIFT = 10
 export function ToastHost() {
   const styles = useStyles()
   const reduce = useReduceMotion()
-  const v3Look = useV3Home()
 
   /** The head of the queue — what should be showing. */
   const [head, setHead] = useState<Toast | null>(null)
@@ -178,27 +176,14 @@ export function ToastHost() {
         },
       ]}
     >
-      {v3Look ? (
-        // The pill gives under the finger like a card does. The action inside
-        // it keeps its own plain press: it is the inner touch, so a tap on it
-        // never reaches the pill's.
-        <PressableScale
-          accessibilityRole="alert"
-          onPress={() => dismissToast(shown.id)}
-          scaleTo={PRESS_SCALE_CARD}
-          style={[styles.pill, shown.action ? styles.pillWithAction : null]}
-        >
-          {body}
-        </PressableScale>
-      ) : (
-        <Pressable
-          accessibilityRole="alert"
-          onPress={() => dismissToast(shown.id)}
-          style={[styles.pill, shown.action ? styles.pillWithAction : null]}
-        >
-          {body}
-        </Pressable>
-      )}
+      <PressableScale
+        accessibilityRole="alert"
+        onPress={() => dismissToast(shown.id)}
+        scaleTo={PRESS_SCALE_CARD}
+        style={[styles.pill, shown.action ? styles.pillWithAction : null]}
+      >
+        {body}
+      </PressableScale>
     </Animated.View>
   )
 }

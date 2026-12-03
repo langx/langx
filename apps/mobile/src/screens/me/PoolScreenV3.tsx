@@ -19,8 +19,7 @@ import { tokenAmountLabel } from '../../lib/tokenAmount'
 import { useV3Fonts } from './useV3Fonts'
 
 /**
- * The daily pool in the redesign's look (`V-WalletPool`), behind
- * `flags.v3Home`.
+ * The daily pool in the redesign's look (`V-WalletPool`),.
  *
  * The rule `wallet/pool.tsx` is written around holds here unchanged: the big
  * number is a share already paid, never a projection of tonight's, and the

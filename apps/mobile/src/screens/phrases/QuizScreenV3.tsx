@@ -19,7 +19,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
  * Writing a question with one right answer, in the redesign's look
- * (`V-Quiz`), behind `flags.v3Home`.
+ * (`V-Quiz`).
  *
  * `quiz.tsx`'s form and its one socket event: the question, two to four
  * options each with the radio that marks it right, Add an option until

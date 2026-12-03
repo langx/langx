@@ -3,10 +3,9 @@ import ts from 'typescript'
 import { en } from '../i18n/messages/en'
 
 /**
- * What a screen file uses, read over its AST, for the parity tests that hold
- * a v3 drawing to the screen it replaces (`settingsScreensV3.test.ts`,
- * `meScreensV3.test.ts`): every message key, API path, call that does
- * something and accessibility role. A comment that names a key does not
+ * What a screen file uses, read over its AST, for the tests that hold a v3
+ * drawing to what it must say and do: every message key, API path, call that
+ * does something and accessibility role. A comment that names a key does not
  * count. Node-only — it reads files — so it is imported by tests alone.
  */
 export function isMessageKey(value: string): boolean {
@@ -27,10 +26,9 @@ export interface Uses {
 
 /**
  * Calls that are about drawing, not doing: the hooks every page uses for its
- * own state and styles, and the route's flag switch. Everything else the
- * current page calls — a request, a sign-out, a confirmation, an
- * invalidation, a permission prompt — must be called by its twin too, so a
- * handler that drops a step fails here, not on a device.
+ * own state and styles. Everything else a page calls — a request, a
+ * sign-out, a confirmation, an invalidation, a permission prompt — is what
+ * `calls` collects.
  */
 export const DRAWING_CALLS = new Set([
   'useStyles',
@@ -41,8 +39,6 @@ export const DRAWING_CALLS = new Set([
   'useMemo',
   'useRef',
   'makeStyles',
-  'useV3Home',
-  'useV3HomeDecision',
   'useLocale',
   'useT',
   't',

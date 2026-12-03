@@ -87,12 +87,11 @@ export interface PostsV3Props {
 }
 
 /**
- * People's Posts segment in the v3 look, behind `flags.v3Home` (`V-Posts`).
+ * People's Posts segment in the v3 look (`V-Posts`).
  *
  * Only the drawing. The Feed screen keeps the query, the ranking resets, the
  * correction box's state and upload, the long-press menu and the video
- * visibility, and hands this its answers; with the flag off it draws its own
- * list exactly as before.
+ * visibility, and hands this its answers.
  *
  * Virtualised, with memoised cards keyed by id and one stable set of handlers;
  * nothing animates in or out of a row (rule 13).

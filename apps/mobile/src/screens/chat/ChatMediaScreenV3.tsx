@@ -34,8 +34,7 @@ const COLUMNS = 3
 const GRID_GAP = 2
 
 /**
- * A conversation's media in the redesign's look (`V-ChatMedia`), behind
- * `flags.v3Home`. The query, the paging, the derived album the viewer reads
+ * A conversation's media in the redesign's look (`V-ChatMedia`),. The query, the paging, the derived album the viewer reads
  * and the two keyed lists are `chat-media.tsx`'s — read its comments for why
  * each is so. The board's change is the grid: truly edge to edge, three
  * columns two points apart, under the big title and the ink segments.

@@ -277,9 +277,9 @@ describe('the operator panel', () => {
 
       // The plan mix adds up, which is the only thing that can be asserted
       // about it without pinning the tier of every fixture in the file.
-      const { total, pro, gifted, free } = stats.money.tiers
+      const { total, pro, gifted, trial, free } = stats.money.tiers
       expect(pro + free).toBe(total)
-      expect(gifted).toBeLessThanOrEqual(pro)
+      expect(gifted + trial).toBeLessThanOrEqual(pro)
 
       // Read from the public module rather than recomputed beside it.
       expect(stats.public.totals.members).toBeGreaterThan(0)
@@ -511,9 +511,12 @@ describe('the operator panel', () => {
         { _id: current.userId },
         {
           $set: {
+            // In a free week: Pro, and not yet paying.
             entitlement: {
               tier: 'pro',
               expiresAt: future,
+              store: 'app_store',
+              periodType: 'trial',
               updatedAt: new Date(Date.now() - 2 * day),
             },
           },
@@ -568,6 +571,7 @@ describe('the operator panel', () => {
       const stats = (await get(admin, '/admin/stats')).json<AdminStats>()
       expect(stats.money.tiers.pro).toBe(pro.items.length)
       expect(stats.money.tiers.gifted).toBe(1)
+      expect(stats.money.tiers.trial).toBe(1)
 
       const first = (await get(admin, '/admin/members?tier=pro&limit=2')).json<Page>()
       expect(first.items.map((row) => row.userId)).toEqual([other.userId, newer.userId])
@@ -2207,13 +2211,19 @@ describe('the operator panel', () => {
       const admin = await newUser()
       await makeAdmin(admin)
 
-      const on = await post(admin, '/admin/app-config/flags', { flag: 'v3Home', value: true })
+      const on = await post(admin, '/admin/app-config/flags', {
+        flag: 'streakRepairPush',
+        value: true,
+      })
       expect(on.statusCode).toBe(200)
-      expect(on.json<AppConfig>().flags.v3Home).toBe(true)
+      expect(on.json<AppConfig>().flags.streakRepairPush).toBe(true)
       const flags = (await get(admin, '/admin/stats')).json<AdminStats>().system.config.flags
-      expect(flags).toEqual({ ...DEFAULT_APP_CONFIG.flags, v3Home: true })
+      expect(flags).toEqual({ ...DEFAULT_APP_CONFIG.flags, streakRepairPush: true })
 
-      const off = await post(admin, '/admin/app-config/flags', { flag: 'v3Home', value: false })
+      const off = await post(admin, '/admin/app-config/flags', {
+        flag: 'streakRepairPush',
+        value: false,
+      })
       expect(off.json<AppConfig>().flags).toEqual(DEFAULT_APP_CONFIG.flags)
     })
 
@@ -2258,10 +2268,10 @@ describe('the operator panel', () => {
       await makeAdmin(admin)
 
       for (const body of [
-        { flag: 'v3Home', value: 'true' },
-        { flag: 'v3Home', value: 1 },
-        { flag: 'v3Home' },
-        { flag: 'v3Home', value: true, maintenance: { enabled: true } },
+        { flag: 'streakRepairPush', value: 'true' },
+        { flag: 'streakRepairPush', value: 1 },
+        { flag: 'streakRepairPush' },
+        { flag: 'streakRepairPush', value: true, maintenance: { enabled: true } },
       ]) {
         const response = await post(admin, '/admin/app-config/flags', body)
         expect(response.statusCode, JSON.stringify(body)).toBe(400)
@@ -2292,7 +2302,7 @@ describe('the operator panel', () => {
       const response = await app.inject({
         method: 'POST',
         url: '/admin/app-config/flags',
-        payload: { flag: 'v3Home', value: true },
+        payload: { flag: 'streakRepairPush', value: true },
       })
       expect(response.statusCode).toBe(401)
     })
@@ -2300,7 +2310,7 @@ describe('the operator panel', () => {
     it('is not something an ordinary member can do', async () => {
       const member = await newUser()
       const response = await post(member, '/admin/app-config/flags', {
-        flag: 'v3Home',
+        flag: 'streakRepairPush',
         value: true,
       })
       expect(response.statusCode).toBe(403)

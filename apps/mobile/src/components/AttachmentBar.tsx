@@ -3,11 +3,10 @@ import { MAX_ATTACHMENTS, MAX_VIDEO_SECONDS } from '@langx/shared'
 import { useEffect, type ReactNode } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useT } from '../i18n'
-import { useV3Home } from '../hooks/useV3Home'
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder'
 import { pickMediaAssets } from '../lib/pickMediaAsset'
 import { showToast } from '../lib/toast'
-import { makeStyles, useTheme } from '../lib/theme'
+import { useTheme } from '../lib/theme'
 import { AttachmentPreviewRow, AttachmentThumbs, type PendingAttachment } from './AttachmentPreview'
 import { useAttachmentStylesV3, useAttachmentTileStylesV3 } from './AttachmentBarV3.styles'
 
@@ -69,10 +68,9 @@ export function AttachmentBar({
 }: AttachmentBarProps) {
   const styles = useStyles()
   const tiles = useAttachmentTileStylesV3()
-  const { colors, v3 } = useTheme()
-  const v3Look = useV3Home()
+  const { v3 } = useTheme()
   // The glyphs' colour: the ink on the pills, and on the stop's ink disc its own text colour.
-  const glyph = v3Look ? v3.colors.fg : colors.text
+  const glyph = v3.colors.fg
   const t = useT()
   const recorder = useVoiceRecorder()
 
@@ -146,11 +144,10 @@ export function AttachmentBar({
           onPress={() => void toggleRecording()}
           hitSlop={8}
           style={styles.button}
-          {...(v3Look
-            ? { accessibilityRole: 'button' as const, accessibilityLabel: t('feed.stopRecording') }
-            : {})}
+          accessibilityRole="button"
+          accessibilityLabel={t('feed.stopRecording')}
         >
-          <Feather name="square" size={18} color={v3Look ? v3.colors.pillText : colors.text} />
+          <Feather name="square" size={18} color={v3.colors.pillText} />
         </Pressable>
         <Pressable onPress={() => void recorder.cancel()} hitSlop={8}>
           <Text style={styles.cancel}>{t('common.cancel')}</Text>
@@ -266,55 +263,5 @@ export function AttachmentBar({
  */
 const TILE_TEXT_MAX_SCALE = 1.2
 
-/** This file's sheet, or with `flags.v3Home` on the redesign's (`AttachmentBarV3.styles.ts`). */
-function useStyles() {
-  const current = useCurrentStyles()
-  const v3 = useAttachmentStylesV3()
-  return useV3Home() ? v3 : current
-}
-
-const useCurrentStyles = makeStyles(({ colors, font, radius, spacing }) => ({
-  // `flexShrink` so this can never starve the submit button beside it: a row
-  // whose child asks for `flex: 1` measures at the full width offered to it,
-  // and React Native does not shrink a flex item unless it is told to.
-  row: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: spacing.sm },
-  previewRow: { alignItems: 'center', flexDirection: 'row', gap: 10, marginBottom: spacing.sm },
-  thumb: { borderRadius: radius.md, height: 64, width: 64 },
-  removeBadge: {
-    alignItems: 'center',
-    backgroundColor: colors.text,
-    borderRadius: radius.pill,
-    end: -6,
-    height: 20,
-    justifyContent: 'center',
-    position: 'absolute',
-    top: -6,
-    width: 20,
-  },
-  // The stop control while recording: a bare glyph in a 36 box, the touch
-  // target the outlined circle used to give it.
-  button: {
-    alignItems: 'center',
-    height: 36,
-    justifyContent: 'center',
-    width: 36,
-  },
-  // v3's attach controls are `fill` pills with the word beside the glyph —
-  // "Photo", "Voice note" — rather than two unlabelled icons.
-  chip: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    height: 44,
-    paddingHorizontal: spacing.lg,
-  },
-  chipLabel: { color: colors.text, fontSize: 14, fontWeight: '600' },
-  chipDisabled: { opacity: 0.45 },
-  pressed: { opacity: 0.7 },
-  attached: { ...font.caption, color: colors.textMuted, flex: 1, minWidth: 0 },
-  recording: { ...font.label, color: colors.text, flex: 1, fontVariant: ['tabular-nums'] },
-  recordingDot: { backgroundColor: colors.danger, borderRadius: 5, height: 10, width: 10 },
-  cancel: { ...font.caption, color: colors.textMuted },
-}))
+/** This file's sheet, kept in `AttachmentBarV3.styles.ts`. */
+const useStyles = useAttachmentStylesV3

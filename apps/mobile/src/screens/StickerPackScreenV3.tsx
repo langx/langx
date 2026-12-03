@@ -83,13 +83,12 @@ function Bunting({ ink, ground }: { ink: string; ground: string }) {
 }
 
 /**
- * A sticker pack's own page, behind `flags.v3Home`
- * (`app/(app)/wallet/stickers/[pack].tsx`), drawn from `V-ShopStickers`:
+ * A sticker pack's own page (`app/(app)/wallet/stickers/[pack].tsx`), drawn
+ * from `V-ShopStickers`:
  * the cover, all twelve stickers, how two of them look in a chat, and the
  * price with the screen's one yellow — Buy.
  *
- * Buying is today's purchase, unchanged: the keyboard's short-balance
- * dialog, the same request, the store's toast and analytics event. Owning
+ * Buying is the keyboard's purchase: the short-balance dialog, the same request, the store's toast and analytics event. Owning
  * the pack takes the yellow away: there is nothing left to commit to.
  */
 export function StickerPackScreenV3({ pack }: { pack: Cosmetic }) {

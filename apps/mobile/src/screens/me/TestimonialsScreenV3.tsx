@@ -28,8 +28,7 @@ type Tab = 'received' | 'written'
 const HERE = '/(app)/testimonials'
 
 /**
- * Your reviews in the redesign's look (`V-Testimonials`), behind
- * `flags.v3Home`. The two lists, the hide, the report, the edit and the
+ * Your reviews in the redesign's look (`V-Testimonials`),. The two lists, the hide, the report, the edit and the
  * confirmed delete are `testimonials.tsx`'s, call for call; what changes is
  * the drawing — each review a grey block, its actions 44pt pills.
  */

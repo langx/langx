@@ -41,7 +41,7 @@ interface ProBadgeProps {
  * the text's baseline with its top at the capitals, and drops to the next
  * line with the rest of the row when a long name wraps.
  *
- * The old look keeps `ProMark`. Renders nothing when the shared table gives
+ * Renders nothing when the shared table gives
  * the plan no badge.
  */
 export function ProBadge({ fontSize, on = 'ground', style }: ProBadgeProps) {

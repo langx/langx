@@ -14,7 +14,7 @@ export interface BirthDateFieldProps {
   onChange: (next: string) => void
   error?: string | undefined
   /**
-   * The redesign's field (`flags.v3Home`): the same picker behind a grey pill
+   * The redesign's field : the same picker behind a grey pill
    * with a calendar glyph, and a line under it that is there before anything
    * is wrong.
    */

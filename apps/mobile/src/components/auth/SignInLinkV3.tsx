@@ -8,8 +8,7 @@ import { Button } from '../ui/Button'
 import { AuthMarkV3, AuthNoteV3, AuthNoticeV3, AuthScreenV3, AuthTitleV3 } from './AuthKitV3'
 
 /**
- * Asking for a sign-in link in the redesign's look (`V-SignInLink`), behind
- * `flags.v3Home`. `app/(auth)/sign-in-link.tsx` keeps the request and its
+ * Asking for a sign-in link in the redesign's look (`V-SignInLink`),. `app/(auth)/sign-in-link.tsx` keeps the request and its
  * timeout; the answer is "check your email" whether or not the address has an
  * account, as today.
  */

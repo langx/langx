@@ -44,7 +44,6 @@ export const ar: Localized<EnMessages> = {
     enable: 'تفعيل',
     update: 'تحديث',
     close: 'إغلاق',
-    notLoaded: 'تعذّر التحميل',
   },
 
   tabs: {
@@ -431,16 +430,10 @@ export const ar: Localized<EnMessages> = {
     fromYourself: 'كتبتها بنفسك',
     seeAllCards: 'كل البطاقات',
     emptyTitle: 'لا شيء للمراجعة بعد',
-    emptyBody:
-      'اضغط مطوّلًا على رسالة في محادثة واختر «أضف إلى صدى». ستعود غدًا، ثم بعد ثلاثة أيام، ثم بعد أسبوع.',
     emptyAction: 'إلى المحادثات',
-    readyTitle: 'متى ما كنت جاهزًا',
     tileDue: 'بطاقات مستحقة',
     readySub: 'اضغط لتبدأ المراجعة',
     nextIn: 'البطاقة التالية تعود بعد {time}',
-    statToday: 'اليوم',
-    statWeek: 'هذا الأسبوع',
-    statCards: 'بطاقات',
     allCards: 'كل البطاقات',
     allCardsSub: 'من محادثاتك ومن المنشورات ومن كتابتك',
     leaderboard: 'لوحة الصدارة',
@@ -466,8 +459,6 @@ export const ar: Localized<EnMessages> = {
       other: '{count} بطاقة',
     },
     cardsEmptyTitle: 'لا بطاقات بعد',
-    cardsEmptyBody:
-      'الجمل التي تحتفظ بها من المحادثات والمنشورات تجتمع هنا، إلى جانب ما تكتبه بنفسك.',
     archiveCard: 'أرشف هذه البطاقة',
     archiveCards: 'أرشفة',
     unarchive: 'أعدها',
@@ -502,7 +493,6 @@ export const ar: Localized<EnMessages> = {
     },
     searchPlaceholder: 'ابحث في بطاقاتك',
     searchNoneTitle: 'لا نتائج',
-    searchNoneBody: 'لا توجد بطاقة تحتوي على ذلك في جملتها أو معناها أو مثالها.',
     dueIn: 'بعد {time}',
     dueNow: 'حان الآن',
     remove: 'إزالة',
@@ -1246,7 +1236,6 @@ export const ar: Localized<EnMessages> = {
     doneHandle: '@{handle} أصبح لك.',
     doneReady: 'ملفك جاهز.',
     whatNext: 'ماذا بعد',
-    whatNextBody: 'يعرض لك الاستكشاف أشخاصًا يتكلمون ما تتعلّمه. ألقِ التحية على أحدهم.',
     whatNextBodyPeople: 'يعرض لك قسم الأشخاص من يتكلمون ما تتعلّمه. ألقِ التحية على أحدهم.',
     findSomeone: 'ابحث عن شخص للحديث معه',
     sayHelloTo: 'ألقِ التحية على {name}',
@@ -1501,7 +1490,6 @@ export const ar: Localized<EnMessages> = {
     tab_all: 'الكل',
     tab_unreplied: 'بلا رد',
     tab_archived: 'الأرشيف',
-    filterPicker: 'مرشّح المحادثات',
     pin: 'تثبيت',
     unpin: 'إلغاء التثبيت',
     archive: 'أرشفة',
@@ -1510,9 +1498,6 @@ export const ar: Localized<EnMessages> = {
     unmute: 'إلغاء الكتم',
     muted: 'مكتومة',
     awaitingReply: 'بانتظار ردّك',
-    unrepliedEmptyTitle: 'لا شيء بانتظارك',
-    unrepliedEmptyBody: 'لقد رددت على كل محادثة.',
-    archivedEmptyTitle: 'لا محادثات مؤرشفة',
     archivedEmptyBody: 'تبقى المحادثات المؤرشفة هنا حتى تعيدها.',
     pickTitle: 'لا محادثة مفتوحة',
     pickBody: 'اختر واحدة من القائمة لتفتح هنا.',
@@ -1526,7 +1511,6 @@ export const ar: Localized<EnMessages> = {
       other:
         'راسل أحدًا من الاستكشاف. في الخطة المجانية يمكنك بدء {count} محادثة جديدة يوميًا — أما الرد على ما يصلك فبلا حدود دائمًا.',
     },
-    goToDiscover: 'الذهاب إلى الاستكشاف',
     youPrefix: 'أنت:',
     starredMessages: 'الرسائل المميزة',
     coachCorrectTitle: 'صحّح جملة',
@@ -1542,6 +1526,7 @@ export const ar: Localized<EnMessages> = {
   presence: {
     online: 'متصل',
     lastSeenNow: 'شوهد للتو',
+    lastSeenLongAgo: 'شوهد منذ فترة',
     lastSeenMinutes: {
       zero: 'شوهد قبل {count} دقيقة',
       one: 'شوهد قبل دقيقة',
@@ -1565,22 +1550,6 @@ export const ar: Localized<EnMessages> = {
       few: 'شوهد قبل {count} أيام',
       many: 'شوهد قبل {count} يومًا',
       other: 'شوهد قبل {count} يوم',
-    },
-    lastSeenMonths: {
-      zero: 'شوهد قبل {count} شهر',
-      one: 'شوهد قبل شهر',
-      two: 'شوهد قبل شهرين',
-      few: 'شوهد قبل {count} أشهر',
-      many: 'شوهد قبل {count} شهرًا',
-      other: 'شوهد قبل {count} شهر',
-    },
-    lastSeenYears: {
-      zero: 'شوهد قبل {count} سنة',
-      one: 'شوهد قبل سنة',
-      two: 'شوهد قبل سنتين',
-      few: 'شوهد قبل {count} سنوات',
-      many: 'شوهد قبل {count} سنة',
-      other: 'شوهد قبل {count} سنة',
     },
     theirTime: '{time} بالتوقيت المحلي',
     withTheirTimeAccessibility: '{presence}. {time} بالتوقيت المحلي.',
@@ -1643,7 +1612,6 @@ export const ar: Localized<EnMessages> = {
     pollThanks: 'شكرًا!',
     stickers: 'ملصقات',
     stickersHint: 'اضغط على ملصق لإرساله.',
-    stickerBuy: 'افتحها بـ{price} رمز',
     stickerUnlock: 'افتحها بـ{price}',
     quizAddOption: 'أضف خيارًا',
     sendQuiz: 'اطرح سؤالًا',
@@ -1781,14 +1749,6 @@ export const ar: Localized<EnMessages> = {
       other: '{count} رمز لكلٍّ منك ومن {name}: كتب كلاكما',
     },
     them: 'الطرف الآخر',
-    tokensPerMessage: {
-      zero: '+{count} رمز / رسالة',
-      one: '+{count} رمز / رسالة',
-      two: '+{count} رمزان / رسالة',
-      few: '+{count} رموز / رسالة',
-      many: '+{count} رمزًا / رسالة',
-      other: '+{count} رمز / رسالة',
-    },
     voiceMessage: 'رسالة صوتية',
     voiceNeedsEmptyComposer: 'أرسل المرفق أولًا — الرسالة الصوتية تُرسل وحدها.',
     playbackRate: '{rate}×',
@@ -2022,7 +1982,6 @@ export const ar: Localized<EnMessages> = {
   },
 
   activity: {
-    fillInDay: 'استرجاع {day}',
     fillInTitle: 'استرجاع {day}؟',
     fillIt: 'استرجاع',
     filled: 'تم استرجاع اليوم',
@@ -2567,10 +2526,8 @@ export const ar: Localized<EnMessages> = {
       many: '{count} شخصًا',
       other: '{count} شخص',
     },
-    proTitle: '✦ اذهب أبعد',
     proBody:
       'محادثات جديدة بلا حدود، عوامل تصفية متقدمة، من شاهد ملفك، تصفّح خفي، القريبون منك والمزيد.',
-    newChatsLeft: 'المحادثات الجديدة المتبقية اليوم:',
     editProfile: 'تعديل الملف',
     settings: 'الإعدادات',
     scan: 'مسح رمز',
@@ -2585,7 +2542,6 @@ export const ar: Localized<EnMessages> = {
     inviteBody: 'اكسب رموزًا عندما يجري محادثة حقيقية على LangX',
     dayStreak: 'سلسلة الأيام',
     followsTitle: 'المتابعون ومن تتابعهم',
-    nextBadge: 'التالي: {label}',
     hiddenFromOthers: 'مخفي عن الآخرين',
     languagesLine: '{speaks} · يتعلّم {learns}',
     newHere: 'خطواتك الأولى',
@@ -2739,9 +2695,6 @@ export const ar: Localized<EnMessages> = {
       other: 'يمكنك تغييره مرة كل {count} يوم.',
     },
     usernameCooldown: 'يمكنك التغيير مجددًا في {date}.',
-    pronouns: 'الضمائر',
-    pronounsPlaceholder: 'هي، هو، هم…',
-    pronounsHint: 'اختياري، ويظهر في ملفك الشخصي. اكتبها كما تُقال بلغتك.',
     genderConfirmTitle: 'هل تريد تحديد جنسك؟',
     genderConfirmBody: {
       zero: 'سيظهر في ملفك: {gender}. يمكنك تغييره مجددًا بعد {count} يوم.',
@@ -3154,9 +3107,7 @@ export const ar: Localized<EnMessages> = {
       many: 'في {time} · {count} إجراءً',
       other: 'في {time} · {count} إجراء',
     },
-    emptyTitle: 'لا شيء هنا بعد',
     emptyBody: 'أرسل رسالة أو اكتب تصحيحًا، ويصبح اليوم أول أيامك.',
-    legendMissed: 'فائت · اضغط لتعويضه',
     daysTogether: {
       zero: '{count} يوم معًا',
       one: 'يوم واحد معًا',
@@ -3619,14 +3570,6 @@ export const ar: Localized<EnMessages> = {
     wear: 'ارتداء',
     owned: 'مملوك',
     wearing: 'مُرتدى',
-    price: {
-      zero: '{count} رمز',
-      one: 'رمز واحد',
-      two: 'رمزان',
-      few: '{count} رموز',
-      many: '{count} رمزًا',
-      other: '{count} رمز',
-    },
     buyAccessibility: 'اشترِ {title} بـ {price}',
   },
 
@@ -3874,7 +3817,6 @@ export const ar: Localized<EnMessages> = {
     history: 'السجل',
     historyEmpty: 'لا شيء بعد. أرسل رسالة أو صحّح لأحدهم.',
     historyMore: 'عرض المزيد',
-    ledgerSpent: '−{count}',
     shareForDay: 'نصيبك عن {day}',
     todaySoFar: 'اليوم حتى الآن',
     activityScore: {
@@ -4570,9 +4512,6 @@ export const ar: Localized<EnMessages> = {
   },
 
   badges: {
-    earned: 'حُصل عليها · {month}',
-    earnedLabel: 'حُصل عليها',
-    locked: 'مقفلة',
     firstCorrection: 'أول تصحيح',
     streakDays: {
       zero: '{formatted} يوم',
@@ -5058,7 +4997,6 @@ export const ar: Localized<EnMessages> = {
       year: 'أنا في المركز {rank} في LangX هذه السنة. تدرّب معي: {url}',
       all: 'أنا في المركز {rank} في LangX على مدار الوقت. تدرّب معي: {url}',
     },
-    badge: 'مشاركة شارة {label}',
     badgeMessage: 'حصلت على شارة «{label}» في LangX. تدرّب معي: {url}',
     postMessageNoText: 'لحظة بلغة {language} على LangX: {url}',
   },
@@ -5254,7 +5192,6 @@ export const ar: Localized<EnMessages> = {
       many: 'المراجعات · {count}',
       other: 'المراجعات · {count}',
     },
-    seeAll: 'عرض الكل ›',
     write: 'اكتب مراجعة',
     editMine: 'عدّل مراجعتك',
     yours: 'مراجعتك',
@@ -5385,7 +5322,7 @@ export const ar: Localized<EnMessages> = {
     legal:
       'تتجدد الاشتراكات تلقائيًا حتى إلغائها. يمكنك الإلغاء في أي وقت من حساب Apple أو Google — يوقف الإلغاء التجديد التالي ويُبقي الوصول حتى نهاية الفترة الحالية.',
     legalWeb:
-      'تتجدد الاشتراكات تلقائيًا حتى إلغائها. يمكنك الإلغاء في أي وقت من الإعدادات ← الاشتراك ← إدارة أو إلغاء — يوقف الإلغاء التجديد التالي ويُبقي الوصول حتى نهاية الفترة الحالية.',
+      'تتجدد الاشتراكات تلقائيًا حتى إلغائها. يمكنك الإلغاء في أي وقت من الإعدادات ← الاشتراك ← إدارة أو إلغاء — يوقف الإلغاء التجديد التالي ويُبقي الوصول حتى نهاية الفترة الحالية. قد تُضاف ضريبة عند الدفع بحسب مكان إقامتك.',
     trialTerms: {
       zero: '{count} يوم مجانًا، ثم {price} {period}',
       one: 'يوم واحد مجانًا، ثم {price} {period}',

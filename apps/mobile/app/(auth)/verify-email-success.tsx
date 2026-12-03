@@ -1,12 +1,5 @@
-import Feather from '@expo/vector-icons/Feather'
-import { router, useLocalSearchParams } from 'expo-router'
-import { Text, View } from 'react-native'
-import { makeStyles, useTheme } from '../../src/lib/theme'
-import { Button } from '../../src/components/ui/Button'
-import { Screen } from '../../src/components/ui/Screen'
-import { useT } from '../../src/i18n'
+import { useLocalSearchParams } from 'expo-router'
 import { useScreenInteractive } from '../../src/hooks/useScreenInteractive'
-import { useV3LaunchLook } from '../../src/hooks/useV3LaunchLook'
 import { VerifyEmailSuccessV3 } from '../../src/components/auth/VerifyEmailSuccessV3'
 
 /**
@@ -25,53 +18,8 @@ import { VerifyEmailSuccessV3 } from '../../src/components/auth/VerifyEmailSucce
  */
 export default function VerifyEmailSuccess() {
   useScreenInteractive()
-  const styles = useStyles()
-  const { colors } = useTheme()
-  const t = useT()
   const { error } = useLocalSearchParams<{ error?: string }>()
   const failed = Boolean(error)
-  // The redesign's look behind `flags.v3Home`; see `latchV3LaunchLook`.
-  const v3 = useV3LaunchLook()
 
-  if (v3) return <VerifyEmailSuccessV3 failed={failed} />
-
-  return (
-    <Screen fluid style={styles.root}>
-      <View style={[styles.badge, failed && styles.badgeFailed]}>
-        <Feather
-          name={failed ? 'x' : 'check'}
-          size={32}
-          color={failed ? colors.danger : colors.success}
-        />
-      </View>
-      <Text style={styles.title}>
-        {t(failed ? 'auth.verificationFailedTitle' : 'auth.verifiedTitle')}
-      </Text>
-      <Text style={styles.body}>
-        {t(failed ? 'auth.verificationFailedBody' : 'auth.verifiedBody')}
-      </Text>
-      <Button
-        label={t('auth.signIn')}
-        onPress={() => router.push('/(auth)/sign-in')}
-        style={styles.action}
-      />
-    </Screen>
-  )
+  return <VerifyEmailSuccessV3 failed={failed} />
 }
-
-const useStyles = makeStyles(({ colors, font, radius }) => ({
-  // The prototype's 20 between the icon, the title and the words.
-  root: { alignItems: 'center', gap: 20, justifyContent: 'center', paddingBottom: 28 },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: colors.successBg,
-    borderRadius: radius.pill,
-    height: 72,
-    justifyContent: 'center',
-    width: 72,
-  },
-  badgeFailed: { backgroundColor: colors.dangerBg },
-  title: { ...font.title, color: colors.text, lineHeight: 36, textAlign: 'center' },
-  body: { color: colors.textMuted, fontSize: 16, lineHeight: 25, textAlign: 'center' },
-  action: { marginTop: 20 },
-}))

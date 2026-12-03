@@ -32,8 +32,7 @@ type ViewerRow = ViewerPageDto['viewers'][number] & { _id: string }
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 
 /**
- * Who looked at your profile, and when, in the v3 look (`V-Viewers`), behind
- * `flags.v3Home`. What it shows and what it withholds are `viewers.tsx`'s:
+ * Who looked at your profile, and when, in the v3 look (`V-Viewers`),. What it shows and what it withholds are `viewers.tsx`'s:
  * a free account sees no name, no handle and no face — the server sends
  * none — so a locked row is a blurred shape, a bar of a name's size, the
  * day's count and the time, and every locked row and the card open the

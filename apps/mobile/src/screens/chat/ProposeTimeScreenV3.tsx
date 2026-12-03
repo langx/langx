@@ -14,8 +14,7 @@ import { emitWithAck, getSocket } from '../../lib/socket'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
- * Proposing a time to talk, in the redesign's look (`V-ProposeTime`), behind
- * `flags.v3Home`. The days, the slots, the past-time refusal and the
+ * Proposing a time to talk, in the redesign's look (`V-ProposeTime`),. The days, the slots, the past-time refusal and the
  * `message:meeting` emit are `propose-time.tsx`'s; read its comments for why
  * it arranges rather than dials and why the choices are chips. The board's
  * chips are bigger — the seven days a row of squares, the times and the

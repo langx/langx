@@ -18,8 +18,7 @@ import { goBackTo } from '../../lib/navigation'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 /**
- * The app-icon picker in the redesign's look (`V-AppIcons`), behind
- * `flags.v3Home`: a home-screen preview pinned at the top, the free icons,
+ * The app-icon picker in the redesign's look (`V-AppIcons`),: a home-screen preview pinned at the top, the free icons,
  * then the Pro ones, each Pro tile with its full artwork and a small plan tag —
  * no lock, no greying. The current one is ringed and checked.
  *

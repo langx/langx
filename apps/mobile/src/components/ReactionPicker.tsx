@@ -9,7 +9,6 @@ import {
   withRecentReaction,
   type PickerEmoji,
 } from '../lib/emojiPicker'
-import { useV3Home } from '../hooks/useV3Home'
 import { FLAG_KEYS, readJsonFlag, writeJsonFlag } from '../lib/localFlags'
 import { makeStyles, useTheme } from '../lib/theme'
 import { useT } from '../i18n'
@@ -50,12 +49,9 @@ const TAB_SLOP = { top: 6, bottom: 6 } as const
  * "+" inside the message menu, and answers with one emoji through `onPick`.
  */
 export function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) {
-  const { colors, v3 } = useTheme()
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
-  const faint = v3Look ? v3.colors.muted : colors.textFaint
+  const { v3 } = useTheme()
+  const styles = useStylesV3()
+  const faint = v3.colors.muted
   const t = useT()
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<Tab>('smileys')
@@ -117,7 +113,7 @@ export function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) 
               accessibilityRole="tab"
               accessibilityLabel={t(`messageMenu.emojiGroups.${id}`)}
               accessibilityState={{ selected: tab === id }}
-              hitSlop={v3Look ? TAB_SLOP : undefined}
+              hitSlop={TAB_SLOP}
               onPress={() => setTab(id)}
               style={[styles.tab, tab === id && styles.tabChosen]}
             >
@@ -125,15 +121,7 @@ export function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) 
                 // The icon set types its own names; the table above is plain data.
                 name={TAB_ICONS[id] as never}
                 size={18}
-                color={
-                  v3Look
-                    ? tab === id
-                      ? v3.colors.pillText
-                      : v3.colors.muted
-                    : tab === id
-                      ? colors.accent
-                      : colors.textMuted
-                }
+                color={tab === id ? v3.colors.pillText : v3.colors.muted}
               />
             </Pressable>
           ))}
@@ -167,54 +155,10 @@ export function ReactionPicker({ onPick }: { onPick: (emoji: string) => void }) 
 /** The grid and its gutters; narrower screens get `width: 100%` instead. */
 const REACTION_PICKER_WIDTH = COLUMNS * CELL + 16
 
-const useStyles = makeStyles(({ colors, spacing, radius }) => ({
-  root: { alignSelf: 'center', maxWidth: REACTION_PICKER_WIDTH, width: '100%' },
-  searchRow: {
-    alignItems: 'center',
-    backgroundColor: colors.fill,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-  },
-  search: { color: colors.text, flex: 1, fontSize: 15, paddingVertical: 10 },
-  tabs: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  tab: {
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
-  },
-  // Blue carries everything chosen in v3, as on the strip.
-  tabChosen: { backgroundColor: colors.accentBg },
-  grid: { height: CELL * ROWS, marginTop: spacing.sm },
-  cell: {
-    alignItems: 'center',
-    borderRadius: radius.sm,
-    height: CELL,
-    justifyContent: 'center',
-    width: `${100 / COLUMNS}%`,
-  },
-  cellPressed: { backgroundColor: colors.fill },
-  glyph: GLYPH_TEXT,
-  empty: {
-    color: colors.textMuted,
-    fontSize: 15,
-    paddingVertical: spacing.xl,
-    textAlign: 'center',
-  },
-}))
-
 /**
- * v3's look for the same picker, behind `flags.v3Home` (no board draws it; it
- * follows the v3 search fields and chips): the grey search pill, the chosen
- * tab as the ink pill v3 draws every chosen chip in, and v3's type. The grid's
- * geometry is the current look's, so the list windows the same rows.
+ * The picker's sheet (no board draws it; it follows the v3 search fields and
+ * chips): the grey search pill, the chosen tab as the ink pill v3 draws every
+ * chosen chip in, and v3's type.
  */
 const useStylesV3 = makeStyles(({ v3 }) => ({
   root: { alignSelf: 'center', maxWidth: REACTION_PICKER_WIDTH, width: '100%' },

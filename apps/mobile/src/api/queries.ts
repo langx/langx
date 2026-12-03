@@ -1108,7 +1108,7 @@ export interface ConversationPartnerDto {
   accountStatus: 'active' | 'suspended' | 'deleted'
   /**
    * The worn frame's tone, absent for no frame and from an API that predates
-   * it. Drawn only under the redesign (`flags.v3Home`).
+   * it. Drawn only under the redesign .
    */
   frame?: string
   /** ISO country code, absent when unset and from an API that predates it. */
@@ -2306,15 +2306,6 @@ export function useDeletePost() {
   })
 }
 
-export function useBadges(enabled = true) {
-  return useQuery({
-    queryKey: keys.badges,
-    queryFn: () => api.get<BadgeSummary>('/me/badges'),
-    // The badges screen reads either yours or somebody else's, never both.
-    enabled,
-  })
-}
-
 /**
  * Pins badges to your profile: the whole list, in order. Your badges and your
  * profile's summary both say which, so both are refetched.
@@ -3186,6 +3177,11 @@ export interface BlockDto {
   blockerId: string
   blockedId: string
   createdAt: string
+  /**
+   * Who it is, for this list only — their profile is a 404 everywhere else.
+   * Absent for a deleted account and from an older API.
+   */
+  blocked?: { handle: string; displayName: string }
 }
 
 export interface BlockPageDto {
@@ -3529,8 +3525,11 @@ export interface AdminStatsDto {
     builds: { platform: string; version: string; count: number }[]
   }
   money: {
-    /** `gifted` is the part of `pro` nobody pays for: lifetime grants and gifts. */
-    tiers: { total: number; pro: number; gifted: number; free: number }
+    /**
+     * `gifted` and `trial` are the parts of `pro` nobody pays for yet: lifetime
+     * grants and gifts, and free weeks still running. They do not overlap.
+     */
+    tiers: { total: number; pro: number; gifted: number; trial: number; free: number }
     pool: { day: string; paid: number; distributed: number; active: number } | null
     tokensDaily: { day: string; count: number }[]
   }

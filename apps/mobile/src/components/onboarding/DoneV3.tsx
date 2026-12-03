@@ -40,8 +40,7 @@ export function DoneV3({
   /*
    * The check's pop, as today's screen has it: grown from .6 as it fades in,
    * and simply there under reduce motion. Its own value rather than the
-   * route's, so it starts when this view does — the route can draw today's
-   * screen for a moment under the splash before the flag answers.
+   * route's, so it starts when this view does.
    */
   const reduceMotion = useReduceMotion()
   const pop = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current

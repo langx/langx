@@ -42,8 +42,7 @@ import { CopilotSettingsV3 } from './CopilotSettingsV3'
 import { HiddenModeNestV3, SettingsRowV3 } from './SettingsRowV3'
 
 /**
- * One Settings category under `flags.v3Home`, from its `V-Set*` drawing:
- * today's rows, grouped (`SETTINGS_V3_LAYOUT`). Most pages are grey blocks of
+ * One Settings category, from its `V-Set*` drawing: its rows, grouped (`SETTINGS_V3_LAYOUT`). Most pages are grey blocks of
  * rows; the plan, sharing, theme, app icon and notification kinds are drawn
  * as the blocks their drawings make of them, on the same handlers.
  */

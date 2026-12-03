@@ -21,7 +21,7 @@ const REPLY_FACE = 28
 
 /**
  * A root comment and its replies in the redesign's look (`V-Post`, the
- * Comments block), behind `flags.v3Home`. The paging, the one level of
+ * Comments block). The paging, the one level of
  * replies and the buttons-side-by-side rule are `CommentThread.tsx`'s — read
  * its comments for why. The board's change: the face beside the words rather
  * than above them, the name in Nunito with the time after it, Reply as a grey

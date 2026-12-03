@@ -54,7 +54,7 @@ interface EchoDoneV3Props {
 }
 
 /**
- * The end of a review under `flags.v3Home`, from `V-EchoDone`: what was
+ * The end of a review, from `V-EchoDone`: what was
  * answered, what it earned, the streak it kept, how far into the day's paid
  * sessions it is — and One more session while there is a paid one left to
  * fill.

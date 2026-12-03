@@ -9,7 +9,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useReduceMotion } from '../hooks/useReduceMotion'
 import type { PendingPhoto } from '../hooks/useProfilePhotoUploads'
-import { useV3Home } from '../hooks/useV3Home'
 import { useT } from '../i18n'
 import { makeStyles } from '../lib/theme'
 import { SPRING } from '../lib/theme/motion'
@@ -37,10 +36,7 @@ interface PendingPhotoTileProps {
  * would otherwise step. A failed tile stops animating and becomes a button.
  */
 export function PendingPhotoTile({ photo, size, onRetry, onDiscard }: PendingPhotoTileProps) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const v3Look = useV3Home()
-  const styles = v3Look ? redesigned : current
+  const styles = useStylesV3()
   const t = useT()
   const reduceMotion = useReduceMotion()
   const failed = photo.progress.phase === 'failed'
@@ -85,18 +81,18 @@ export function PendingPhotoTile({ photo, size, onRetry, onDiscard }: PendingPho
         disabled={!failed}
         onPress={onRetry}
         onLongPress={failed ? onDiscard : undefined}
-        style={[styles.tile, { borderRadius: v3Look ? 16 : 14, height: size, width: size }]}
+        style={[styles.tile, { borderRadius: 16, height: size, width: size }]}
       >
         <Image source={{ uri: photo.uri }} style={styles.picture} contentFit="cover" />
         <View style={[styles.scrim, failed && styles.scrimFailed]} pointerEvents="none">
           <Text
             style={styles.label}
-            numberOfLines={v3Look ? 2 : 1}
+            numberOfLines={2}
             // "Reintentar", "Réessayer" or "Tentar de novo" do not fit a 58pt
             // tile on one line in v3's wider label face: two lines, then a
             // smaller size, before an ellipsis.
-            adjustsFontSizeToFit={v3Look}
-            minimumFontScale={v3Look ? 0.7 : undefined}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
           >
             {failed
               ? t('editProfile.photoRetryShort')
@@ -115,31 +111,6 @@ export function PendingPhotoTile({ photo, size, onRetry, onDiscard }: PendingPho
     </Animated.View>
   )
 }
-
-const useStyles = makeStyles(({ colors }) => ({
-  tile: { backgroundColor: colors.fill, overflow: 'hidden' },
-  picture: { height: '100%', width: '100%' },
-  scrim: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    bottom: 0,
-    justifyContent: 'center',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
-  scrimFailed: { backgroundColor: 'rgba(229,72,77,0.78)' },
-  /*
-   * Tabular figures, for the reason `AttachmentPreview` gives: 9%, 49% and
-   * 100% are three different widths, and a centred proportional number slides
-   * as it counts.
-   */
-  label: { color: '#fff', fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-  track: { bottom: 0, flexDirection: 'row', height: 3, left: 0, position: 'absolute', right: 0 },
-  trackFill: { backgroundColor: colors.primary },
-  trackRest: { backgroundColor: 'rgba(255,255,255,0.25)' },
-}))
 
 /**
  * The same tile in V-EditProfile's terms, beside `DraggablePhotos`' v3 tile:

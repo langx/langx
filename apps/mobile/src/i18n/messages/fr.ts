@@ -35,7 +35,6 @@ export const fr: Localized<EnMessages> = {
     enable: 'Activer',
     update: 'Mettre à jour',
     close: 'Fermer',
-    notLoaded: 'Chargement impossible',
   },
 
   tabs: {
@@ -412,16 +411,10 @@ export const fr: Localized<EnMessages> = {
     fromYourself: 'Écrite par toi',
     seeAllCards: 'Voir toutes les cartes',
     emptyTitle: 'Rien à revoir pour le moment',
-    emptyBody:
-      'Appuie longuement sur un message dans une discussion et choisis Ajouter à Echo. Il revient demain, puis dans trois jours, puis dans une semaine.',
     emptyAction: 'Aller aux discussions',
-    readyTitle: 'Quand tu veux',
     tileDue: 'cartes à revoir',
     readySub: 'Touche pour réviser',
     nextIn: 'La prochaine carte revient dans {time}',
-    statToday: 'Aujourd’hui',
-    statWeek: 'Cette semaine',
-    statCards: 'Cartes',
     allCards: 'Toutes les cartes',
     allCardsSub: 'De tes discussions, des publications et de toi',
     leaderboard: 'Classement',
@@ -444,8 +437,6 @@ export const fr: Localized<EnMessages> = {
       other: '{count} cartes',
     },
     cardsEmptyTitle: 'Pas encore de cartes',
-    cardsEmptyBody:
-      'Les phrases que tu gardes des conversations et des publications s’accumulent ici, avec celles que tu écris toi-même.',
     archiveCard: 'Archiver cette carte',
     archiveCards: 'Archiver',
     unarchive: 'La remettre',
@@ -460,7 +451,6 @@ export const fr: Localized<EnMessages> = {
     restoredToast: { one: '{count} carte est revenue', other: '{count} cartes sont revenues' },
     searchPlaceholder: 'Cherche dans tes cartes',
     searchNoneTitle: 'Aucun résultat',
-    searchNoneBody: 'Aucune carte ne contient cela dans sa phrase, son sens ou son exemple.',
     dueIn: 'Dans {time}',
     dueNow: 'À revoir',
     remove: 'Retirer',
@@ -1030,8 +1020,6 @@ export const fr: Localized<EnMessages> = {
     doneHandle: '@{handle} est à toi.',
     doneReady: 'Ton profil est prêt.',
     whatNext: 'La suite',
-    whatNextBody:
-      'Découvrir te montre des gens qui parlent ce que tu apprends. Dis bonjour à l’un d’eux.',
     whatNextBodyPeople:
       'L’onglet Personnes te montre qui parle ce que tu apprends. Dis bonjour à l’un d’eux.',
     findSomeone: 'Trouver quelqu’un à qui parler',
@@ -1270,7 +1258,6 @@ export const fr: Localized<EnMessages> = {
     tab_all: 'Tous',
     tab_unreplied: 'Sans réponse',
     tab_archived: 'Archivés',
-    filterPicker: 'Filtre de discussions',
     pin: 'Épingler',
     unpin: 'Détacher',
     archive: 'Archiver',
@@ -1279,9 +1266,6 @@ export const fr: Localized<EnMessages> = {
     unmute: 'Réactiver le son',
     muted: 'En sourdine',
     awaitingReply: 'Attend ta réponse',
-    unrepliedEmptyTitle: 'Rien ne t’attend',
-    unrepliedEmptyBody: 'Tu as répondu à chaque discussion.',
-    archivedEmptyTitle: 'Aucune discussion archivée',
     archivedEmptyBody: 'Les discussions archivées restent ici jusqu’à ce que tu les récupères.',
     pickTitle: 'Aucune conversation ouverte',
     pickBody: 'Choisis-en une dans la liste, elle s’ouvre ici.',
@@ -1291,7 +1275,6 @@ export const fr: Localized<EnMessages> = {
       other:
         'Écris à quelqu’un depuis Découvrir. Sur le forfait gratuit tu peux lancer {count} nouvelles discussions par jour — répondre à ce que tu reçois est toujours illimité.',
     },
-    goToDiscover: 'Aller à Découvrir',
     youPrefix: 'Toi :',
     starredMessages: 'Messages favoris',
     coachCorrectTitle: 'Corrige une phrase',
@@ -1307,11 +1290,10 @@ export const fr: Localized<EnMessages> = {
   presence: {
     online: 'En ligne',
     lastSeenNow: 'Vu à l’instant',
+    lastSeenLongAgo: 'Vu il y a un moment',
     lastSeenMinutes: { one: 'Vu il y a {count} minute', other: 'Vu il y a {count} minutes' },
     lastSeenHours: { one: 'Vu il y a {count} heure', other: 'Vu il y a {count} heures' },
     lastSeenDays: { one: 'Vu il y a {count} jour', other: 'Vu il y a {count} jours' },
-    lastSeenMonths: { one: 'Vu il y a {count} mois', other: 'Vu il y a {count} mois' },
-    lastSeenYears: { one: 'Vu il y a {count} an', other: 'Vu il y a {count} ans' },
     theirTime: 'heure locale {time}',
     withTheirTimeAccessibility: '{presence}. Heure locale {time}.',
   },
@@ -1366,7 +1348,6 @@ export const fr: Localized<EnMessages> = {
     pollThanks: 'Merci !',
     stickers: 'Stickers',
     stickersHint: 'Touche un sticker pour l’envoyer.',
-    stickerBuy: 'Débloquer pour {price} jetons',
     stickerUnlock: 'Débloquer pour {price}',
     quizAddOption: 'Ajouter une option',
     sendQuiz: 'Poser une question',
@@ -1462,10 +1443,6 @@ export const fr: Localized<EnMessages> = {
       other: '{count} jetons chacun pour toi et {name} : vous avez écrit tous les deux',
     },
     them: 'l’autre personne',
-    tokensPerMessage: {
-      one: '+{count} jeton / message',
-      other: '+{count} jetons / message',
-    },
     voiceMessage: 'Message vocal',
     voiceNeedsEmptyComposer: 'Envoie d’abord la pièce jointe — un message vocal part seul.',
     playbackRate: '{rate}×',
@@ -1681,7 +1658,6 @@ export const fr: Localized<EnMessages> = {
   },
 
   activity: {
-    fillInDay: 'Remplir le {day}',
     fillInTitle: 'Remplir le {day} ?',
     fillIt: 'Remplir',
     filled: 'Journée remplie',
@@ -2065,10 +2041,8 @@ export const fr: Localized<EnMessages> = {
       other: '{count} personnes ont regardé — voir qui avec {plan}',
     },
     viewersCount: { one: '{count} personne', other: '{count} personnes' },
-    proTitle: '✦ Aller plus loin',
     proBody:
       'Discussions nouvelles illimitées, filtres avancés, qui a vu ton profil, navigation incognito, à proximité et plus encore.',
-    newChatsLeft: 'Nouvelles discussions restantes aujourd’hui :',
     editProfile: 'Modifier le profil',
     settings: 'Réglages',
     scan: 'Scanner un code',
@@ -2083,7 +2057,6 @@ export const fr: Localized<EnMessages> = {
     inviteBody: 'Gagne des jetons quand la personne a une vraie conversation sur LangX',
     dayStreak: 'Série de jours',
     followsTitle: 'Abonnés et abonnements',
-    nextBadge: 'Prochain : {label}',
     hiddenFromOthers: 'Masqué aux autres',
     languagesLine: '{speaks} · apprend {learns}',
     newHere: 'Premiers pas',
@@ -2197,9 +2170,6 @@ export const fr: Localized<EnMessages> = {
       other: 'Tu peux le changer une fois tous les {count} jours.',
     },
     usernameCooldown: 'Tu pourras le changer à nouveau le {date}.',
-    pronouns: 'Pronoms',
-    pronounsPlaceholder: 'elle, il, iel…',
-    pronounsHint: 'Facultatif, affiché sur ton profil. Écris-les comme ta langue le fait.',
     genderConfirmTitle: 'Définir ton genre ?',
     genderConfirmBody: {
       one: 'Ton profil indiquera {gender}. Tu pourras le changer à nouveau dans {count} jour.',
@@ -2506,9 +2476,7 @@ export const fr: Localized<EnMessages> = {
       one: 'À {time} · {count} action',
       other: 'À {time} · {count} actions',
     },
-    emptyTitle: 'Rien ici pour l’instant',
     emptyBody: 'Envoie un message ou écris une correction, et aujourd’hui sera ton premier jour.',
-    legendMissed: 'Manqué · touche pour le rattraper',
     daysTogether: { one: '{count} jour ensemble', other: '{count} jours ensemble' },
     heroUnit: { one: 'jour de série', other: 'jours de série' },
     heroLongest: { one: 'Record : {count}', other: 'Record : {count}' },
@@ -2853,7 +2821,6 @@ export const fr: Localized<EnMessages> = {
     wear: 'Porter',
     owned: 'Acquis',
     wearing: 'Porté',
-    price: { one: '{count} jeton', other: '{count} jetons' },
     buyAccessibility: 'Acheter {title} pour {price}',
   },
 
@@ -3003,7 +2970,6 @@ export const fr: Localized<EnMessages> = {
     history: 'Historique',
     historyEmpty: 'Rien pour l’instant. Envoie un message ou corrige quelqu’un.',
     historyMore: 'Afficher plus',
-    ledgerSpent: '−{count}',
     shareForDay: 'Ta part du {day}',
     todaySoFar: 'Aujourd’hui',
     activityScore: { one: '{count} d’activité', other: '{count} d’activité' },
@@ -3559,9 +3525,6 @@ export const fr: Localized<EnMessages> = {
   },
 
   badges: {
-    earned: 'Obtenu · {month}',
-    earnedLabel: 'Obtenu',
-    locked: 'Verrouillé',
     firstCorrection: 'Première correction',
     streakDays: { one: '{formatted} jour', other: '{formatted} jours' },
     messagesSent: { one: '{formatted} message', other: '{formatted} messages' },
@@ -3898,7 +3861,6 @@ export const fr: Localized<EnMessages> = {
       year: 'Je suis n° {rank} sur LangX cette année. Pratique avec moi : {url}',
       all: 'Je suis n° {rank} sur LangX, toutes périodes confondues. Pratique avec moi : {url}',
     },
-    badge: 'Partager le badge {label}',
     badgeMessage: 'J’ai obtenu le badge « {label} » sur LangX. Pratique avec moi : {url}',
     postMessageNoText: 'Un moment en {language} sur LangX : {url}',
   },
@@ -4070,7 +4032,6 @@ export const fr: Localized<EnMessages> = {
   testimonials: {
     title: 'Avis',
     sectionTitle: { one: 'Avis · {count}', other: 'Avis · {count}' },
-    seeAll: 'Tout voir ›',
     write: 'Écrire un avis',
     editMine: 'Modifier ton avis',
     yours: 'Ton avis',
@@ -4189,7 +4150,7 @@ export const fr: Localized<EnMessages> = {
     legal:
       'Les abonnements se renouvellent automatiquement jusqu’à résiliation. Tu peux résilier à tout moment depuis ton compte Apple ou Google — la résiliation arrête le renouvellement suivant et conserve l’accès jusqu’à la fin de la période en cours.',
     legalWeb:
-      'Les abonnements se renouvellent automatiquement jusqu’à résiliation. Tu peux résilier à tout moment dans Réglages → Abonnement → Gérer ou résilier — la résiliation arrête le renouvellement suivant et conserve l’accès jusqu’à la fin de la période en cours.',
+      'Les abonnements se renouvellent automatiquement jusqu’à résiliation. Tu peux résilier à tout moment dans Réglages → Abonnement → Gérer ou résilier — la résiliation arrête le renouvellement suivant et conserve l’accès jusqu’à la fin de la période en cours. Selon ton lieu de résidence, des taxes peuvent s’ajouter au moment du paiement.',
     trialTerms: {
       one: '{count} jour offert, puis {price} {period}',
       other: '{count} jours offerts, puis {price} {period}',

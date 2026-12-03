@@ -32,9 +32,8 @@ import { ReplyIdeasChip, RiseIn } from './ReplyIdeasChip'
 
 interface ThreadCopilotInput {
   /**
-   * The v3 thread, and a thread somebody can write in. With `flags.v3Home`
-   * off this is false, nothing below asks the server anything, and the
-   * thread draws exactly what it drew before Copilot.
+   * A thread somebody can write in. When it is false nothing below asks the
+   * server anything, and the thread draws no Copilot.
    */
   enabled: boolean
   conversationId: string
@@ -73,8 +72,8 @@ interface ThreadCopilot {
  * Copilot in one v3 thread: whether it is offered, the questions, and the
  * card and sheets their answers land on.
  *
- * Three answers have to agree before anything is drawn — `flags.v3Home`
- * (`enabled`), the deployment's `copilotService`, and the server's "available
+ * Three answers have to agree before anything is drawn — `enabled`, the
+ * deployment's `copilotService`, and the server's "available
  * for you" (the operator's switch and consent), which is only asked when
  * the first two say yes. When any of them says no, this returns nothing to
  * draw.

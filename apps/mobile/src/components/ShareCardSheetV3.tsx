@@ -19,14 +19,14 @@ const SHAPE_MARKS: Record<CardShape, { width: number; height: number }> = {
 }
 
 /**
- * v3's drawing of `ShareCardSheet`'s choices, behind `flags.v3Home`: the
+ * v3's drawing of `ShareCardSheet`'s choices: the
  * kit's sheet (handle, headline, a ✕), the three shapes as rows of one grey
  * block, and "Just the link" as the outlined pill under them — the quiet way
- * out the current look draws as a muted row.
+ * out.
  *
  * Drawing only. Which shape was picked, what the server is asked to draw and
- * when the platform share sheet opens stay in `ShareCardSheet`, so the iOS
- * dismissal wait there is the same in both looks.
+ * when the platform share sheet opens stay in `ShareCardSheet`, with the iOS
+ * dismissal wait.
  */
 export function ShareCardChoicesV3({
   busy,

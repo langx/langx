@@ -203,7 +203,7 @@ async function makeAccount(person: Person, daysOld: number): Promise<string> {
 
 /*
  * The flags production runs with (read from `/app-config` on 27 Oct 2026):
- * the v3 look, Copilot, Venus's videos and her WhatsApp pack. Everything else
+ * Copilot, Venus's videos and her WhatsApp pack. Everything else
  * stays at its default, off — a store picture shows only what everybody gets.
  */
 await db.collection('appConfig').replaceOne(
@@ -213,7 +213,6 @@ await db.collection('appConfig').replaceOne(
     _id: 'current',
     flags: {
       ...(shared.DEFAULT_APP_CONFIG.flags ?? {}),
-      v3Home: true,
       copilotEnabled: true,
       venusStories: true,
       whatsappStickers: true,

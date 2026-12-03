@@ -37,13 +37,12 @@ const ME = '/(app)/(tabs)/me'
 const STORE = '/(app)/wallet/store'
 
 /**
- * The redesign's wallet, behind `flags.v3Home` (`app/(app)/wallet/index.tsx`
- * picks it). Drawn from `V-Wallet`.
+ * The wallet (`app/(app)/wallet/index.tsx`), drawn from `V-Wallet`.
  *
  * The balance on its colour with a bar to the nearest frame or title
  * (`nextRung`, from the catalogue's own ladders), the hourly gift and the
- * freezes as big tiles, then the same four rows today's wallet has. Every
- * number is one today's wallet already reads: `/me` and `/me/wallet`.
+ * freezes as big tiles, then four rows. Every number comes from `/me` and
+ * `/me/wallet`.
  */
 export function WalletScreenV3() {
   const { data: session } = authClient.useSession()

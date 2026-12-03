@@ -1,6 +1,5 @@
 import { Pressable, Text, View } from 'react-native'
 import { useSharedProfile } from '../api/queries'
-import { useV3Home } from '../hooks/useV3Home'
 import { useDisplayNames } from '../i18n'
 import { openProfile } from '../lib/navigation'
 import { makeStyles } from '../lib/theme'
@@ -27,9 +26,7 @@ interface ProfileLinkCardProps {
  * profile screen and its "not found".
  */
 export function ProfileLinkCard({ handle, from, onLongPress }: ProfileLinkCardProps) {
-  const current = useStyles()
-  const redesigned = useStylesV3()
-  const styles = useV3Home() ? redesigned : current
+  const styles = useStylesV3()
   const names = useDisplayNames()
   const { data: profile } = useSharedProfile(handle)
   if (!profile) return null
@@ -69,28 +66,7 @@ export function ProfileLinkCard({ handle, from, onLongPress }: ProfileLinkCardPr
   )
 }
 
-const useStyles = makeStyles(({ colors, font }) => ({
-  // `LinkPreviewCard`'s frame, so the two read as the same kind of thing.
-  card: {
-    alignItems: 'center',
-    backgroundColor: colors.bg,
-    borderRadius: 12,
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 10,
-    maxWidth: '100%',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    width: 260,
-  },
-  pressed: { opacity: 0.85 },
-  body: { flex: 1, gap: 1 },
-  nameRow: { alignItems: 'center', flexDirection: 'row', gap: 4 },
-  name: { ...font.label, color: colors.text, flexShrink: 1, fontSize: 14, lineHeight: 19 },
-  detail: { ...font.caption, color: colors.textMuted, lineHeight: 17 },
-}))
-
-/** `LinkPreviewCard`'s v3 frame, behind `flags.v3Home`, so the two still read as one kind of thing. */
+/** `LinkPreviewCard`'s v3 frame, so the two still read as one kind of thing. */
 const useStylesV3 = makeStyles(({ v3 }) => ({
   card: {
     alignItems: 'center',

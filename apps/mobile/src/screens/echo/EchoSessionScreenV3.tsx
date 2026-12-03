@@ -106,8 +106,7 @@ function back(): void {
 }
 
 /**
- * The review itself in the redesign's look (`V-EchoSession`), behind
- * `flags.v3Home`.
+ * The review itself in the redesign's look (`V-EchoSession`),.
  *
  * Only the drawing. Every piece of state — the frozen deck, the grades held
  * for one batch, the reveal guard, the offline snapshot, autoplay — stays in

@@ -31,8 +31,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 import { showToast } from '../../lib/toast'
 
 /**
- * Deleting the account in the redesign's look (`V-SetDeleteAccount`), behind
- * `flags.v3Home`. The two steps, both requests, the handle check and every
+ * Deleting the account in the redesign's look (`V-SetDeleteAccount`),. The two steps, both requests, the handle check and every
  * word are `settings/delete-account.tsx`'s — see it for why the emailed link
  * starts the 30-day grace period rather than deleting anything, and why the
  * question before it can always be skipped.

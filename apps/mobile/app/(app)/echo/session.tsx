@@ -1,41 +1,24 @@
 import Feather from '@expo/vector-icons/Feather'
 import {
   asksProduction,
-  ECHO_GRADES,
-  echoAudiosOf,
   productionVerdict,
   scheduledDelayMinutes,
-  type EchoAudio,
-  type EchoVoice,
   type EchoCard,
   type EchoGrade,
-  type EchoImage,
   type EchoSrs,
 } from '@langx/shared'
-import { useAudioPlayer } from 'expo-audio'
-import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Keyboard, type ScrollView, Text, View } from 'react-native'
 import { useEchoCard, useEchoQueue, useMe, useSubmitEchoReviews } from '../../../src/api/queries'
 import { Button } from '../../../src/components/ui/Button'
-import { ProgressBar } from '../../../src/components/ui/ProgressBar'
 import { Screen } from '../../../src/components/ui/Screen'
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader'
 import { Skeleton } from '../../../src/components/ui/Skeleton'
-import {
-  PlayAgainButton,
-  PlayAgainProvider,
-  useAutoplay,
-  useTakePlay,
-} from '../../../src/components/echo/PlayAgain'
 import { EchoDoneV3 } from '../../../src/components/echo/EchoDoneV3'
 import { EmptyState } from '../../../src/components/ui/EmptyState'
 import { useKeyboardClearance } from '../../../src/hooks/useKeyboardClearance'
-import { useV3Home } from '../../../src/hooks/useV3Home'
 import { useT } from '../../../src/i18n'
-import { voiceLabel } from '../../../src/i18n/labels'
-import { useDisplayNames } from '../../../src/i18n/displayNames'
 import { track } from '../../../src/lib/analytics'
 import { echoAskParams, type EchoAskParams } from '../../../src/lib/echoAsk'
 import { canEditInSession, withSessionEdit } from '../../../src/lib/echoSessionEdit'
@@ -64,13 +47,6 @@ import {
  * the keyboard's dismissal, short enough that nobody deliberate is refused.
  */
 const REVEAL_GUARD_MS = 400
-
-/**
- * How tall a card's picture is allowed to get. The sentence is the card; a
- * portrait photograph given its whole aspect ratio would push it under the
- * fold on a phone, and the picture is the hint, not the question.
- */
-const PICTURE_MAX_HEIGHT = 240
 
 interface Graded {
   reviewId: string
@@ -112,11 +88,9 @@ export default function EchoSessionScreen() {
   const cardRef = useRef<ScrollView>(null)
   const { colors } = useTheme()
   const t = useT()
-  const names = useDisplayNames()
   // `partner` is the redesign's "From Anna" group, opened; see `useEchoQueue`.
   const { lang, partner } = useLocalSearchParams<{ lang?: string; partner?: string }>()
   const queue = useEchoQueue(lang, partner)
-  const v3Home = useV3Home()
   const submit = useSubmitEchoReviews()
   const me = useMe()
   // The languages a post may be written in, which is what decides whether a
@@ -222,7 +196,6 @@ export default function EchoSessionScreen() {
   const card = deckCard
     ? withSessionEdit(deckCard, deckAt.current, edited.data, edited.dataUpdatedAt)
     : undefined
-  const recordings = card ? echoAudiosOf(card) : []
   /**
    * Writing it, rather than recognising it. The card and its schedule are
    * unchanged — this is a presentation of the same row, decided by a pure
@@ -297,7 +270,7 @@ export default function EchoSessionScreen() {
     // After the guards, so a tap they swallow is not felt as a grade. v3's
     // tiles only: today's look stays as it is. Not on the last card, whose
     // done screen buzzes for the session: one haptic per action.
-    if (v3Home && !(deck && index + 1 >= deck.length)) void selection()
+    if (!(deck && index + 1 >= deck.length)) void selection()
     const entry: Graded = {
       // Hermes has no `crypto.randomUUID`; this is the same minter the unsent
       // message rows use, for the same reason.
@@ -384,42 +357,7 @@ export default function EchoSessionScreen() {
     <ScreenHeader title={t('echo.title')} onBack={() => goBackTo('/(app)/(tabs)/echo')} />
   )
 
-  /*
-   * The same header with the count beside it. A bar says roughly how far in
-   * you are; the number says how many more questions there are, which is the
-   * thing somebody deciding whether to finish actually wants. The speaker
-   * before it is the autoplay switch — up here rather than on the card, so it
-   * is one control for the session and not a thing re-decided per card.
-   */
-  const deckHeader = (deck: EchoCard[], index: number) => (
-    <ScreenHeader
-      title={t('echo.title')}
-      onBack={() => goBackTo('/(app)/(tabs)/echo')}
-      trailing={
-        <View style={styles.trailing}>
-          <Pressable
-            accessibilityRole="switch"
-            accessibilityState={{ checked: autoplay }}
-            accessibilityLabel={t(autoplay ? 'echo.autoplayOn' : 'echo.autoplayOff')}
-            hitSlop={12}
-            onPress={toggleAutoplay}
-            style={({ pressed }) => (pressed ? styles.pressed : null)}
-          >
-            <Feather
-              name={autoplay ? 'volume-2' : 'volume-x'}
-              size={20}
-              color={autoplay ? colors.accent : colors.textFaint}
-            />
-          </Pressable>
-          <Text style={styles.counter}>
-            {t('echo.sessionProgress', { done: index + 1, total: deck.length })}
-          </Text>
-        </View>
-      }
-    />
-  )
-
-  if ((queue.isPending || deck === null) && v3Home) return <EchoSessionLoadingV3 />
+  if (queue.isPending || deck === null) return <EchoSessionLoadingV3 />
   if (queue.isPending || deck === null) {
     return (
       <Screen fluid>
@@ -431,7 +369,7 @@ export default function EchoSessionScreen() {
     )
   }
 
-  if (deck.length === 0 && v3Home) return <EchoSessionEmptyV3 />
+  if (deck.length === 0) return <EchoSessionEmptyV3 />
   if (deck.length === 0) {
     return (
       <Screen fluid>
@@ -446,7 +384,7 @@ export default function EchoSessionScreen() {
   }
 
   // Past the last card: what happened, and whether it was kept.
-  if (!card && v3Home) {
+  if (!card) {
     return (
       <EchoDoneV3
         graded={graded}
@@ -505,302 +443,29 @@ export default function EchoSessionScreen() {
     )
   }
 
-  if (v3Home) {
-    return (
-      <EchoSessionScreenV3
-        deck={deck}
-        index={index}
-        card={card}
-        producing={producing}
-        revealed={revealed}
-        typed={typed}
-        onType={setTyped}
-        verdict={verdict}
-        autoplay={autoplay}
-        onToggleAutoplay={toggleAutoplay}
-        offline={offline}
-        ask={ask}
-        onPostToFeed={postToFeed}
-        onEdit={canEdit ? edit : null}
-        onReveal={reveal}
-        onGrade={grade}
-        intervalLabel={intervalLabel}
-        delayMinutes={delayMinutes}
-        keyboard={keyboard}
-        cardRef={cardRef}
-      />
-    )
-  }
-
   return (
-    <Screen fluid>
-      <Animated.View
-        ref={keyboard.frameRef}
-        style={[styles.avoid, { paddingBottom: keyboard.pad }]}
-      >
-        {deckHeader(deck, index)}
-        {offline ? (
-          /* Said out loud, because the grades will sit on the phone until there
-           is a network and somebody should know that before they answer ten. */
-          <Text style={styles.offline}>{t('echo.offlineSession')}</Text>
-        ) : null}
-        <View style={styles.progress}>
-          <ProgressBar
-            value={index / deck.length}
-            height={6}
-            accessibilityLabel={t('echo.sessionProgress', { done: index, total: deck.length })}
-          />
-        </View>
-        <ScrollView ref={cardRef} {...keyboard.scrollProps} contentContainerStyle={styles.card}>
-          {card.image ? <CardPicture key={card.image.url} image={card.image} /> : null}
-          {producing && !revealed ? (
-            /*
-             * The meaning, and a box. The sentence is the answer, so it is not
-             * on screen — and neither is the speaker button below, which would
-             * read it out.
-             */
-            <>
-              <Text style={styles.prompt}>
-                {t('echo.producePrompt', { language: names.language(card.lang) })}
-              </Text>
-              <Text style={styles.front}>{card.back}</Text>
-              <TextInput
-                value={typed}
-                onChangeText={setTyped}
-                {...keyboard.fieldProps()}
-                style={styles.input}
-                placeholder={t('echo.produceHint')}
-                placeholderTextColor={colors.textFaint}
-                autoCapitalize="none"
-                autoCorrect={false}
-                multiline
-                accessibilityLabel={t('echo.produceHint')}
-              />
-            </>
-          ) : (
-            /* The sentence as it was written. Data, never interface copy. */
-            <Text style={styles.front}>{card.front}</Text>
-          )}
-          {/*
-          One way to the feed, in the card body and never in the grade row: it
-          is not a grade, and a button among the grades gets pressed as one.
-          Only while the sentence on screen is not the hidden answer — a
-          recognition card, before and after it is revealed. A production card
-          hides its sentence, and the composer would open with the answer typed
-          in; those cards post from the card screen and the cards list instead.
-
-          Offered with recordings on the card too: another voice is still worth
-          asking for, and a full card is explained where keeping one is tried.
-        */}
-          {!producing && ask ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={() => postToFeed(ask)}
-              style={({ pressed }) => [styles.speaker, pressed && styles.pressed]}
-            >
-              <Feather name="send" size={16} color={colors.accent} />
-              <Text style={styles.speakerLabel}>{t('echo.postToFeed')}</Text>
-            </Pressable>
-          ) : null}
-          {/*
-          Every recording, each with its own player: one card can hold several
-          people saying the same sentence, and which of them is speaking is the
-          whole reason to keep more than one.
-
-          The first one on the card plays by itself when autoplay is on — a
-          person's take when there is one, the pack's reading otherwise. Keyed
-          by card as well as by file, so that two cards sharing a recording
-          still mount a fresh player and the second one is read out too. A
-          production card mounts these only once the answer is up, which is
-          also when they may speak: the sentence *is* the answer.
-        */}
-          <PlayAgainProvider key={card._id}>
-            {!producing || revealed
-              ? recordings.map((audio, i) => (
-                  <Recording
-                    key={`${card._id}:${audio.url}`}
-                    audio={audio}
-                    autoplay={autoplay && i === 0}
-                  />
-                ))
-              : null}
-            {/*
-          The pack's own readings, under the people. Labelled by register and
-          by nothing else: there is nobody to credit, and a name here would
-          make a voice model indistinguishable from the volunteer above it.
-        */}
-            {!producing || revealed
-              ? (card.voices ?? []).map((take, i) => (
-                  <Reading
-                    key={`${card._id}:${take.voice}`}
-                    take={take}
-                    autoplay={autoplay && recordings.length === 0 && i === 0}
-                  />
-                ))
-              : null}
-            <PlayAgainButton />
-          </PlayAgainProvider>
-
-          {revealed ? (
-            <>
-              <View style={styles.rule} />
-              {/*
-                Pinyin, on a Chinese card, with the answer rather than above
-                the sentence: reading the characters is part of what the card
-                asks, and there is no synthesised voice for Chinese to have
-                given it away anyway.
-              */}
-              {card.reading ? <Text style={styles.reading}>{card.reading}</Text> : null}
-              {producing ? (
-                <>
-                  <Text style={styles.yourAnswerLabel}>{t('echo.yourAnswer')}</Text>
-                  <Text style={styles.yourAnswer}>{typed.trim() || '—'}</Text>
-                  {/*
-                  Reported, never graded. Only the person knows whether they
-                  knew it or guessed it, and a checker that decided for them
-                  would be wrong in exactly the cases that matter.
-                */}
-                  <Text style={verdict === 'wrong' ? styles.verdictWrong : styles.verdictOk}>
-                    {t(
-                      `echo.verdict${verdict === 'exact' ? 'Exact' : verdict === 'close' ? 'Close' : 'Wrong'}`,
-                    )}
-                  </Text>
-                </>
-              ) : (
-                <Text style={styles.back}>{card.back}</Text>
-              )}
-              {card.example ? <Text style={styles.example}>{card.example}</Text> : null}
-            </>
-          ) : null}
-        </ScrollView>
-
-        <View style={styles.actions}>
-          {revealed ? (
-            <View style={styles.grades}>
-              {ECHO_GRADES.map((value) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="button"
-                  onPress={() => grade(value)}
-                  style={({ pressed }) => [
-                    styles.grade,
-                    value === 'good' && styles.gradeGood,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={[styles.gradeLabel, value === 'good' && styles.gradeGoodLabel]}>
-                    {t(`echo.${value}`)}
-                  </Text>
-                  <Text
-                    style={[styles.gradeInterval, value === 'good' && styles.gradeGoodInterval]}
-                  >
-                    {intervalLabel(value)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : (
-            <Button
-              label={t(producing && typed.trim().length > 0 ? 'echo.check' : 'echo.show')}
-              onPress={reveal}
-            />
-          )}
-        </View>
-      </Animated.View>
-    </Screen>
-  )
-}
-
-/**
- * The card's picture, whole.
- *
- * It used to be a fixed 140pt band with `contentFit: cover`, which did not
- * merely guess the shape wrong — it *cropped*: the screenshot that started
- * this had a face with the top of the head and the chin cut off. The box takes
- * the picture's own ratio instead, from the card when it carries one and from
- * the file itself when it does not, the way `ImageBubble` does for a message.
- *
- * `contain` rather than `cover`, and that is forced: the width is fixed at
- * 100%, so once `maxHeight` clamps a tall picture the box's ratio is no longer
- * the picture's and `cover` would crop again — exactly what this is fixing. No
- * background colour behind it, so the letterbox that clamping leaves does not
- * draw as two grey bands.
- */
-function CardPicture({ image }: { image: EchoImage }) {
-  const styles = useStyles()
-  const [measured, setMeasured] = useState<number | null>(null)
-  const ratio = image.width && image.height ? image.width / image.height : measured
-
-  return (
-    <View style={[styles.picture, { aspectRatio: ratio ?? 4 / 3 }]}>
-      <Image
-        source={{ uri: image.url }}
-        style={styles.pictureFill}
-        contentFit="contain"
-        transition={150}
-        onLoad={({ source }) => {
-          if (ratio || !source.width || !source.height) return
-          setMeasured(source.width / source.height)
-        }}
-      />
-    </View>
-  )
-}
-
-/**
- * One of the card's recordings, with its own player.
- *
- * A component per recording rather than one player the row switches between:
- * `useAudioPlayer` is a hook, so a card holding three voices needs three of
- * them, and a hook cannot be called in a loop from the screen itself.
- */
-function Recording({ audio, autoplay = false }: { audio: EchoAudio; autoplay?: boolean }) {
-  const styles = useStyles()
-  const { colors } = useTheme()
-  const t = useT()
-  const player = useAudioPlayer(audio.url)
-  useAutoplay(player, autoplay)
-  const play = useTakePlay(player)
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('echo.play')}
-      hitSlop={8}
-      onPress={() => void play()}
-      style={({ pressed }) => [styles.speaker, pressed && styles.pressed]}
-    >
-      <Feather name="volume-2" size={18} color={colors.accent} />
-      {/* Who is speaking, so a person's recording is never taken for anything
-          else — and, with several on one card, so the two can be told apart. */}
-      <Text style={styles.speakerLabel}>
-        {audio.speakerName ? t('echo.spokenBy', { name: audio.speakerName }) : t('echo.play')}
-      </Text>
-    </Pressable>
-  )
-}
-
-/** A synthesised take. `Recording`'s twin, and deliberately not the same thing. */
-function Reading({ take, autoplay = false }: { take: EchoVoice; autoplay?: boolean }) {
-  const styles = useStyles()
-  const { colors } = useTheme()
-  const t = useT()
-  const player = useAudioPlayer(take.url)
-  useAutoplay(player, autoplay)
-  const play = useTakePlay(player)
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={voiceLabel(t, take.voice)}
-      hitSlop={8}
-      onPress={() => void play()}
-      style={({ pressed }) => [styles.speaker, pressed && styles.pressed]}
-    >
-      <Feather name="cpu" size={16} color={colors.textMuted} />
-      <Text style={styles.voiceLabel}>{voiceLabel(t, take.voice)}</Text>
-    </Pressable>
+    <EchoSessionScreenV3
+      deck={deck}
+      index={index}
+      card={card}
+      producing={producing}
+      revealed={revealed}
+      typed={typed}
+      onType={setTyped}
+      verdict={verdict}
+      autoplay={autoplay}
+      onToggleAutoplay={toggleAutoplay}
+      offline={offline}
+      ask={ask}
+      onPostToFeed={postToFeed}
+      onEdit={canEdit ? edit : null}
+      onReveal={reveal}
+      onGrade={grade}
+      intervalLabel={intervalLabel}
+      delayMinutes={delayMinutes}
+      keyboard={keyboard}
+      cardRef={cardRef}
+    />
   )
 }
 
@@ -814,75 +479,8 @@ function Count({ label, value }: { label: string; value: number }) {
   )
 }
 
-const useStyles = makeStyles(({ colors, font, radius, spacing }) => ({
+const useStyles = makeStyles(({ colors, font, spacing }) => ({
   loading: { padding: spacing.lg },
-  progress: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  offline: {
-    color: colors.textFaint,
-    fontSize: 13,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    textAlign: 'center',
-  },
-  avoid: { flex: 1 },
-  card: { alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  picture: {
-    borderRadius: radius.md,
-    maxHeight: PICTURE_MAX_HEIGHT,
-    overflow: 'hidden',
-    width: '100%',
-  },
-  pictureFill: { height: '100%', width: '100%' },
-  front: { ...font.heading, color: colors.text, fontSize: 24, lineHeight: 32, textAlign: 'center' },
-  speaker: { alignItems: 'center', flexDirection: 'row', gap: 6 },
-  speakerLabel: { color: colors.accent, fontSize: 13, fontWeight: '600' },
-  /* Quieter than a person's take, because it is the lesser of the two. */
-  voiceLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '500' },
-  pressed: { opacity: 0.6 },
-  rule: { backgroundColor: colors.border, height: 1, width: '60%' },
-  back: { color: colors.text, fontSize: 18, lineHeight: 26, textAlign: 'center' },
-  reading: { color: colors.textMuted, fontSize: 17, lineHeight: 24, textAlign: 'center' },
-  prompt: { color: colors.textFaint, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  input: {
-    ...font.body,
-    alignSelf: 'stretch',
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    color: colors.text,
-    fontSize: 18,
-    minHeight: 56,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    textAlign: 'center',
-  },
-  yourAnswerLabel: { color: colors.textFaint, fontSize: 12, fontWeight: '700' },
-  yourAnswer: { color: colors.textMuted, fontSize: 17, textAlign: 'center' },
-  verdictOk: { color: colors.accent, fontSize: 14, fontWeight: '700' },
-  verdictWrong: { color: colors.danger, fontSize: 14, fontWeight: '700' },
-  example: { color: colors.textMuted, fontSize: 15, fontStyle: 'italic', textAlign: 'center' },
-  actions: { padding: spacing.lg },
-  grades: { flexDirection: 'row', gap: spacing.xs },
-  grade: {
-    alignItems: 'center',
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    flex: 1,
-    gap: 2,
-    paddingVertical: 12,
-  },
-  /*
-   * The expected answer, and the one yellow on this screen: "Show answer" is
-   * gone by the time the grades are up, so nothing competes with it.
-   */
-  gradeGood: { backgroundColor: colors.primary, borderColor: colors.primaryShade },
-  gradeLabel: { color: colors.text, fontSize: 14, fontWeight: '700' },
-  gradeGoodLabel: { color: colors.primaryText },
-  gradeInterval: { color: colors.textFaint, fontSize: 12 },
-  gradeGoodInterval: { color: colors.primaryTextMuted },
-  trailing: { alignItems: 'center', flexDirection: 'row', gap: spacing.md },
-  counter: { color: colors.textMuted, fontSize: 14, fontVariant: ['tabular-nums'] },
   done: {
     alignItems: 'center',
     flex: 1,

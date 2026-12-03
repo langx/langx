@@ -1,6 +1,5 @@
 import { LANGUAGE_LEVELS, levelRank, type LanguageLevel } from '@langx/shared'
 import { View } from 'react-native'
-import { useV3Home } from '../../hooks/useV3Home'
 import { makeStyles, useTheme } from '../../lib/theme'
 
 interface LevelBarsProps {
@@ -23,17 +22,16 @@ interface LevelBarsProps {
  * any locale, and the words stay available where there is room for them.
  */
 export function LevelBars({ level, native = false, color, restColor, size = 14 }: LevelBarsProps) {
-  const { colors, v3 } = useTheme()
+  const { v3 } = useTheme()
   const styles = useStyles()
-  const v3Look = useV3Home()
 
   const bars = native ? 5 : 4
   const filled = native ? 5 : levelRank(level)
   // The redesign draws the bars in ink on a quiet track (V-EditProfile):
   // blue is held to one use a screen there, and a row of level
   // glyphs would spend it on decoration. Callers that pass a colour keep it.
-  const on = color ?? (v3Look ? v3.colors.fg : colors.accent)
-  const off = restColor ?? (v3Look ? v3.colors.levelRest : colors.border)
+  const on = color ?? v3.colors.fg
+  const off = restColor ?? v3.colors.levelRest
 
   // Heights ascend 5→size in even steps, matching the design's 5/8/11/14(/17).
   const step = (size - 5) / (bars - 1)

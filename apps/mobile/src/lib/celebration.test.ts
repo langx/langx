@@ -42,16 +42,6 @@ describe('the celebration rain', () => {
   })
 })
 
-describe('the Pro welcome rain', () => {
-  // The values `ProWelcomeHost` had inline before the rain moved out of it.
-  it('keeps the ranges it had', () => {
-    const low = rainDrops(1, 390, RAIN.welcome, always(0))[0]
-    const high = rainDrops(1, 390, RAIN.welcome, always(1))[0]
-    expect(low).toMatchObject({ start: 0, delay: 250, fall: 1900, size: 22, spin: -150 })
-    expect(high).toMatchObject({ start: 390 - 36, delay: 1150, fall: 3200, size: 36, spin: 150 })
-  })
-})
-
 describe('rainEndsAt', () => {
   it('is zero with nothing falling', () => {
     expect(rainEndsAt([])).toBe(0)

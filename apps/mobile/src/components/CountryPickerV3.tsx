@@ -10,8 +10,7 @@ interface CountryOption {
 }
 
 /**
- * `CountryPicker` in the redesign's look (V-Filters' Country), behind
- * `flags.v3Home`.
+ * `CountryPicker` in the redesign's look (V-Filters' Country),.
  *
  * The drawing has the field only: a 56pt grey pill with the search glyph at
  * its start. What a typed term offers, and how a chosen country shows, are

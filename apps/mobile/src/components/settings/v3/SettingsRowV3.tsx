@@ -19,11 +19,9 @@ import { Toggle } from '../../ui/Toggle'
 import { ProTagV3, SettingsItemV3, type Glyph } from './SettingsKitV3'
 
 /**
- * One setting under `flags.v3Home`, drawn from its id — the v3 twin of
- * `SettingsRow`, with the same handlers on the same `SettingsModel`. Only
- * the drawing changes: every switch writes what it wrote, every row opens
- * what it opened, and a row that today draws nothing (no calls service, no
- * analytics, not sharing a location, the web) draws nothing here.
+ * One setting, drawn from its id, with its handlers on `SettingsModel`. A
+ * row with nothing to offer (no calls service, no analytics, not sharing a
+ * location, the web) draws nothing.
  *
  * The plan, sharing, theme and app-icon rows are not here: their pages draw
  * them as blocks rather than rows (`SettingsSectionPageV3`).

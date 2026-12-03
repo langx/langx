@@ -54,13 +54,13 @@ const KIND_LOOK: Record<TokenKind, { icon: Glyph | 'flame'; hue: PartnerHue | nu
 const WALLET = '/(app)/wallet'
 
 /**
- * The redesign's token history, behind `flags.v3Home`
- * (`app/(app)/wallet/history.tsx` picks it). Drawn from `V-WalletHistory`.
+ * The token history (`app/(app)/wallet/history.tsx`), drawn from
+ * `V-WalletHistory`.
  *
  * The same ledger, a block per day: the day as a heading, then a row per
  * kind with its glyph and its total — `buildTokenHistory`'s rows, regrouped.
  * A virtualised list with memoised rows, since the ledger only grows; the
- * next page is still a button, as it is today.
+ * next page is a button.
  */
 export function WalletHistoryScreenV3() {
   useScreenInteractive()

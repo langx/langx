@@ -207,8 +207,14 @@ describe('Faz 10 — blocking, reports, profile views, deletion and export', () 
       const b = await newUser()
       expect((await post(a, '/blocks', { userId: b.userId })).statusCode).toBe(201)
       expect((await post(a, '/blocks', { userId: b.userId })).statusCode).toBe(201) // no duplicate-key 500
-      const listed = (await get(a, '/blocks')).json<{ items: unknown[]; total: number }>()
+      const listed = (await get(a, '/blocks')).json<{
+        items: { blocked?: { handle: string; displayName: string } }[]
+        total: number
+      }>()
       expect(listed.items).toHaveLength(1)
+      // Their profile is a 404 now, so the list itself says whom it is about.
+      const profile = (await get(b, `/profiles/${b.userId}`)).json<{ handle: string }>()
+      expect(listed.items[0]?.blocked?.handle).toBe(profile.handle)
       // The whole list's count, for the settings row — not the page's.
       expect(listed.total).toBe(1)
 

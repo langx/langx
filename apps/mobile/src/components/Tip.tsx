@@ -1,17 +1,14 @@
-import Feather from '@expo/vector-icons/Feather'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated } from 'react-native'
 import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useTips } from '../hooks/useTips'
 import { useT } from '../i18n'
 import type { MessageKey } from '../i18n/runtime'
 import { track } from '../lib/analytics'
-import { makeStyles, useTheme } from '../lib/theme'
 import { EASE_OUT } from '../lib/theme/motionAnimated'
 import { DURATION } from '../lib/theme/motionValues'
 import type { TipId, TipSlot } from '../lib/tips'
 import { TipV3 } from './TipV3'
-import { useV3Home } from '../hooks/useV3Home'
 
 interface TipProps {
   slot: TipSlot
@@ -42,10 +39,7 @@ interface TipProps {
  */
 export function Tip({ slot, spaced = true }: TipProps) {
   const t = useT()
-  const v3Look = useV3Home()
   const tips = useTips()
-  const styles = useStyles()
-  const { colors } = useTheme()
   const reduceMotion = useReduceMotion()
   const [sentAway, setSentAway] = useState(false)
   /*
@@ -93,7 +87,7 @@ export function Tip({ slot, spaced = true }: TipProps) {
     leaving.current = true
     tips.dismiss(tipId)
     track({ name: 'tip_dismissed', properties: { tip: tipId, slot } })
-    if (!v3Look || reduceMotion) {
+    if (reduceMotion) {
       setSentAway(true)
       return
     }
@@ -105,56 +99,9 @@ export function Tip({ slot, spaced = true }: TipProps) {
     }).start(() => setSentAway(true))
   }
 
-  if (v3Look) {
-    return (
-      <Animated.View style={{ opacity: fade }}>
-        <TipV3 body={t(body)} spaced={spaced} onDismiss={dismiss} />
-      </Animated.View>
-    )
-  }
-
   return (
-    <View style={[styles.root, spaced && styles.spaced]}>
-      <Text style={styles.body}>{t(body)}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('tips.dismiss')}
-        onPress={dismiss}
-        hitSlop={12}
-        style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-      >
-        <Feather name="x" size={16} color={colors.accent} />
-      </Pressable>
-    </View>
+    <Animated.View style={{ opacity: fade }}>
+      <TipV3 body={t(body)} spaced={spaced} onDismiss={dismiss} />
+    </Animated.View>
   )
 }
-
-const useStyles = makeStyles(({ colors, radius, spacing }) => ({
-  root: {
-    alignItems: 'center',
-    backgroundColor: colors.accentBg,
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  /**
-   * The gaps around a tip belong to the tip, not to the list under it.
-   *
-   * They used to belong to whatever happened to sit above: chats spelled it as
-   * `filters.paddingBottom` *and* `list.paddingTop`, feed had neither, and
-   * discover got 14 by accident from an empty chip row's `marginTop`. Three
-   * screens spaced three different ways, and the feed's tip ended up flush
-   * against the segmented control above it.
-   *
-   * The design wants 16 above a tip and 8 below it, but only 8 between the
-   * header and the list when there is no tip — and a dismissed tip renders
-   * `null`, so it cannot leave a margin behind. The header keeps its 8, and
-   * the tip brings the other 8 with it.
-   */
-  spaced: { marginBottom: spacing.sm, marginTop: spacing.sm },
-  body: { color: colors.text, flex: 1, fontSize: 14, lineHeight: 20 },
-  close: { alignItems: 'center', height: 22, justifyContent: 'center', width: 22 },
-  pressed: { opacity: 0.6 },
-}))

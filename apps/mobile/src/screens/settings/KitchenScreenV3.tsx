@@ -38,7 +38,7 @@ function pairs<T>(items: readonly T[]): (readonly [T] | readonly [T, T])[] {
 }
 
 /**
- * Our Kitchen in the redesign's look (`V-Kitchen`), behind `flags.v3Home`.
+ * Our Kitchen in the redesign's look (`V-Kitchen`).
  * The same six sections, the same thirty links in the same order and the same
  * licence paragraph as `kitchen.tsx` — read its comments for why each is
  * there. The board's changes: the faces sit on a grey block of their own, each

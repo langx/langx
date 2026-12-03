@@ -40,8 +40,7 @@ const PERIOD_TABS: readonly {
 ]
 
 /**
- * The token board in the redesign's look (`V-WalletLeaderboard`), behind
- * `flags.v3Home`. The request, the tabs, the pinned row and the profile a row
+ * The token board in the redesign's look (`V-WalletLeaderboard`),. The request, the tabs, the pinned row and the profile a row
  * opens are `wallet/leaderboard.tsx`'s.
  */
 export function WalletLeaderboardScreenV3() {

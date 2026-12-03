@@ -13,7 +13,7 @@ import { makeStyles, PARTNER_HUES } from '../../lib/theme'
 
 /**
  * Who recorded the voices that read messages aloud, in the redesign's look
- * (`V-SetVoices`), behind `flags.v3Home`. Built from `attributedVoices()` as
+ * (`V-SetVoices`). Built from `attributedVoices()` as
  * `settings/voices.tsx` is, and for its reason: an obligation of the CC-BY
  * licences, credited by having been added. The rows stay untranslated — a
  * name, a licence identifier, a dataset's address.

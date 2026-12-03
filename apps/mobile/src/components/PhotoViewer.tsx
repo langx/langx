@@ -52,7 +52,6 @@ import { makeStyles, spacing, useTheme } from '../lib/theme'
 import { DURATION, EASE_OUT, SPRING, unlessReduced } from '../lib/theme/motion'
 import { ICON_BUTTON_TARGET, IconButton } from './ui/IconButton'
 import { useReduceMotion } from '../hooks/useReduceMotion'
-import { useV3Home } from '../hooks/useV3Home'
 
 /**
  * The browser's own pinch-zoom and scroll would fight ours, and unlike
@@ -146,7 +145,6 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
   const styles = useStyles()
   const { colors } = useTheme()
   const t = useT()
-  const v3Look = useV3Home()
   const reduceMotion = useReduceMotion()
   const { isRtl } = useLocale()
   /*
@@ -275,8 +273,8 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
     pageX.set(
       withTiming(
         -to * frame.current.width,
-        // v3 lands the turn on the app's ease-out; the current look keeps its curve.
-        v3Look ? { duration: 160, easing: EASE_OUT } : { duration: 160 },
+        // The turn lands on the app's ease-out.
+        { duration: 160, easing: EASE_OUT },
         (finished) => {
           // Cut short by a finger landing mid-slide: the strip is wherever that
           // finger now has it, and its release decides.
@@ -331,13 +329,13 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
   }
 
   /**
-   * A committed dismissal. In v3 the picture is thrown on the way it was
-   * going, off the frame over `DURATION.exit`, and the viewer closes once it
-   * is gone; in the current look, and with reduce motion on, it simply closes.
+   * A committed dismissal. The picture is thrown on the way it was going, off
+   * the frame over `DURATION.exit`, and the viewer closes once it is gone;
+   * with reduce motion on, it simply closes.
    */
   function dismissNow(direction: -1 | 1): void {
     'worklet'
-    if (!v3Look || reduceMotion) {
+    if (reduceMotion) {
       runOnJS(onClose)()
       return
     }
@@ -431,9 +429,8 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
         return
       }
       if (mode === PAN_DISMISS) {
-        // Far enough, or (v3) flicked away: see `dismissDirection`. The
-        // current look keeps its distance-only rule, so no speed is passed.
-        const direction = dismissDirection(event.translationY, v3Look ? event.velocityY : 0)
+        // Far enough, or flicked away: see `dismissDirection`.
+        const direction = dismissDirection(event.translationY, event.velocityY)
         if (direction !== 0) {
           dismissNow(direction)
           return
@@ -513,7 +510,7 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
    */
   const dismissAt = (): number => {
     'worklet'
-    if (!v3Look || Math.abs(scale.get() - MIN_SCALE) > 0.001) return 0
+    if (Math.abs(scale.get() - MIN_SCALE) > 0.001) return 0
     return dismissProgress(offsetY.get(), frameH.get())
   }
   const openStyle = useAnimatedStyle(() => ({
@@ -591,9 +588,9 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
         `GestureHandlerRootView` in `app/_layout.tsx`, and without one here
         Android delivers the viewer's gestures to nothing at all.
       */}
-      <GestureHandlerRootView style={[styles.backdrop, v3Look && styles.backdropClear]}>
+      <GestureHandlerRootView style={[styles.backdrop, styles.backdropClear]}>
         {/* v3's scrim is a layer of its own, so a dismissing drag can fade it. */}
-        {v3Look ? <Animated.View pointerEvents="none" style={[styles.scrim, scrimStyle]} /> : null}
+        <Animated.View pointerEvents="none" style={[styles.scrim, scrimStyle]} />
         {isVideoContentType(photo.contentType ?? '') ? (
           /*
            * No pinch and no pan for a video: the gesture layer below exists to
@@ -678,34 +675,15 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
           starts on a disc never reaches the stage's gestures at all.
         */}
         <Animated.View style={[styles.chrome, chromeStyle]} pointerEvents="box-none">
-          {v3Look ? (
-            // The kit's dark disc, dark in both schemes as the scrim is: the
-            // platform's minimum target, the same size as the save disc across from it.
-            <IconButton
-              icon="x"
-              iconSize={DISC_GLYPH}
-              look="hue"
-              accessibilityLabel={t('photo.close')}
-              onPress={onClose}
-              hitSlop={DISC_HIT_SLOP}
-              style={[styles.discV3, styles.close, { top: insets.top + spacing.sm }]}
-            />
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('photo.close')}
-              style={({ pressed }) => [
-                styles.disc,
-                styles.close,
-                { top: insets.top + spacing.sm },
-                pressed && styles.discPressed,
-              ]}
-              onPress={onClose}
-              hitSlop={DISC_HIT_SLOP}
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
-          )}
+          <IconButton
+            icon="x"
+            iconSize={DISC_GLYPH}
+            look="hue"
+            accessibilityLabel={t('photo.close')}
+            onPress={onClose}
+            hitSlop={DISC_HIT_SLOP}
+            style={[styles.discV3, styles.close, { top: insets.top + spacing.sm }]}
+          />
 
           {/*
             Whatever is open, photo or video, goes to the phone's gallery — or
@@ -719,7 +697,7 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
             disabled={savePhase !== null}
             style={({ pressed }) => [
               styles.disc,
-              v3Look && styles.discInk,
+              styles.discInk,
               styles.save,
               { top: insets.top + spacing.sm },
               pressed && styles.discPressed,
@@ -745,50 +723,26 @@ export function PhotoViewer({ photos, index, onClose, onIndexChange }: PhotoView
               style={[styles.pager, { paddingBottom: insets.bottom + spacing.lg }]}
               pointerEvents="box-none"
             >
-              {v3Look ? (
-                <IconButton
-                  // The row reverses under RTL, so "previous" sits on the right.
-                  icon={isRtl ? 'chevron-right' : 'chevron-left'}
-                  iconSize={DISC_GLYPH}
-                  look="hue"
-                  accessibilityLabel={t('photo.previous')}
-                  onPress={() => turn(-1)}
-                  hitSlop={12}
-                />
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('photo.previous')}
-                  onPress={() => turn(-1)}
-                  hitSlop={12}
-                  style={({ pressed }) => [styles.pagerDisc, pressed && styles.discPressed]}
-                >
-                  <Text style={styles.pagerArrow}>‹</Text>
-                </Pressable>
-              )}
+              <IconButton
+                // The row reverses under RTL, so "previous" sits on the right.
+                icon={isRtl ? 'chevron-right' : 'chevron-left'}
+                iconSize={DISC_GLYPH}
+                look="hue"
+                accessibilityLabel={t('photo.previous')}
+                onPress={() => turn(-1)}
+                hitSlop={12}
+              />
               <Text style={styles.pagerCount}>
                 {t('photo.counter', { index: index + 1, total: photos.length })}
               </Text>
-              {v3Look ? (
-                <IconButton
-                  icon={isRtl ? 'chevron-left' : 'chevron-right'}
-                  iconSize={DISC_GLYPH}
-                  look="hue"
-                  accessibilityLabel={t('photo.next')}
-                  onPress={() => turn(1)}
-                  hitSlop={12}
-                />
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('photo.next')}
-                  onPress={() => turn(1)}
-                  hitSlop={12}
-                  style={({ pressed }) => [styles.pagerDisc, pressed && styles.discPressed]}
-                >
-                  <Text style={styles.pagerArrow}>›</Text>
-                </Pressable>
-              )}
+              <IconButton
+                icon={isRtl ? 'chevron-left' : 'chevron-right'}
+                iconSize={DISC_GLYPH}
+                look="hue"
+                accessibilityLabel={t('photo.next')}
+                onPress={() => turn(1)}
+                hitSlop={12}
+              />
             </View>
           ) : null}
         </Animated.View>
@@ -864,7 +818,6 @@ const useStyles = makeStyles(({ colors, font, spacing, v3 }) => ({
   discV3: { position: 'absolute' },
   close: { end: spacing.lg },
   save: { start: spacing.lg },
-  closeText: { color: colors.onScrim, fontSize: DISC_GLYPH, fontWeight: '600' },
   pager: {
     alignItems: 'center',
     bottom: 0,
@@ -875,15 +828,5 @@ const useStyles = makeStyles(({ colors, font, spacing, v3 }) => ({
     position: 'absolute',
     right: 0,
   },
-  // The arrows get a disc too: as bare glyphs they vanished over a light photo.
-  pagerDisc: {
-    alignItems: 'center',
-    backgroundColor: colors.scrimStrong,
-    borderRadius: DISC_SIZE / 2,
-    height: DISC_SIZE,
-    justifyContent: 'center',
-    width: DISC_SIZE,
-  },
-  pagerArrow: { color: colors.onScrim, fontSize: 32, lineHeight: 34 },
   pagerCount: { ...font.caption, color: colors.onScrim, fontVariant: ['tabular-nums'] },
 }))

@@ -39,7 +39,7 @@ const LOOK: Record<PushGuideStatus, { hue: PartnerHue; icon: Glyph }> = {
 
 /**
  * The notification permission guide in the redesign's look (`V-SetPush`),
- * behind `flags.v3Home`. The states, the re-read on every foreground, the
+ *. The states, the re-read on every foreground, the
  * steps and which button each state gets are `settings/push.tsx`'s.
  */
 export function PushGuideScreenV3() {

@@ -2,14 +2,14 @@ import type { MessageKey } from '../i18n'
 import type { SettingsSectionId } from './settingsRegistry'
 
 /**
- * How each Settings page is grouped under `flags.v3Home` (`V-Set*`).
+ * How each Settings page is grouped (`V-Set*`).
  *
  * Grouping only: which rows exist, and what each does, is still
- * `SETTINGS_SECTIONS` and the row components. The drawings put today's flat
- * lists into grey blocks, some under a heading, and this is that split —
- * kept apart from the components so a test can hold it to the registry: a
- * row added there and forgotten here would exist in the search and on the
- * old page, and silently nowhere on the new one.
+ * `SETTINGS_SECTIONS` and the row components. The drawings put each page's
+ * rows into grey blocks, some under a heading, and this is that split — kept
+ * apart from the components so a test can hold it to the registry: a row
+ * added there and forgotten here would exist in the search and silently
+ * nowhere on the page.
  */
 export interface SettingsGroupLayout {
   headingKey?: MessageKey

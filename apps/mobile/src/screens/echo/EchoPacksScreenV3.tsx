@@ -20,7 +20,7 @@ const SKELETON_ROWS = ['a', 'b', 'c']
 
 /**
  * Every pack for the languages you are learning, in the redesign's look
- * (`V-EchoPacks`), behind `flags.v3Home`.
+ * (`V-EchoPacks`).
  *
  * `echo/packs.tsx`'s list — a heading per language, a row per pack with how
  * far in you are — drawn as one grey block per language. A finished pack

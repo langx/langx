@@ -21,7 +21,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 import { showToast } from '../../lib/toast'
 
 /**
- * Reporting, in the v3 look (`V-Report`), behind `flags.v3Home`.
+ * Reporting, in the v3 look (`V-Report`).
  *
  * A report feeds moderation, so nothing here is this page's own: the
  * reasons are `REPORT_REASONS` in their order, the one hint is hate

@@ -16,8 +16,7 @@ import { makeStyles, useTheme } from '../../lib/theme'
 const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
 
 /**
- * Who liked one post or one correction, in the v3 look (`V-Likes`), behind
- * `flags.v3Home`. The list, the paging and where a row goes are
+ * Who liked one post or one correction, in the v3 look (`V-Likes`),. The list, the paging and where a row goes are
  * `likes.tsx`'s — and, as there, no count in the title: this list hides
  * people you blocked and the card's number does not.
  */

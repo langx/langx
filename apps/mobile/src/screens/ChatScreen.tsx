@@ -83,8 +83,6 @@ import * as Clipboard from 'expo-clipboard'
 import { track } from '../lib/analytics'
 import { setActiveConversation } from '../lib/activeConversation'
 import { useKeyboardInset } from '../hooks/useKeyboardInset'
-import { PresenceLine } from '../components/PresenceLine'
-import { ChatComposer } from '../components/ChatComposer'
 import { ComposerHint } from '../components/ComposerHint'
 import { useThreadCopilot } from '../components/copilot/useThreadCopilot'
 import { LoadFailed } from '../components/LoadFailed'
@@ -96,8 +94,6 @@ import { PhotoViewer } from '../components/PhotoViewer'
 import { ChatSearch } from '../components/ChatSearch'
 import { AttachmentPreviewRow, type PendingAttachment } from '../components/AttachmentPreview'
 import { MessageBubbleSkeleton } from '../components/skeletons/MessageBubbleSkeleton'
-import { Avatar } from '../components/ui/Avatar'
-import { Skeleton } from '../components/ui/Skeleton'
 import { Screen } from '../components/ui/Screen'
 import { useProfileCache, useProfileCacheStatus } from '../hooks/useProfileCache'
 import { useReviewPrompt } from '../hooks/useReviewPrompt'
@@ -170,7 +166,6 @@ import { TestimonialSheet } from '../components/testimonials/TestimonialSheet'
 import { ThreadTestimonialCard } from '../components/testimonials/ThreadTestimonialCard'
 import { FirstReplyCard } from '../components/FirstReplyCard'
 import { ArrivalEntrance } from '../components/thread/ArrivalEntrance'
-import { DiscardUnsentButton } from '../components/DiscardUnsentButton'
 import {
   addPending,
   advancePending,
@@ -208,15 +203,12 @@ import { flushPendingRead } from '../hooks/useSocket'
 import { EASE_OUT } from '../lib/theme/motionAnimated'
 import { DURATION } from '../lib/theme/motionValues'
 import { useWebFileDrop } from '../hooks/useWebFileDrop'
-import { CountryFlag } from '../components/CountryFlag'
-import { OfficialMark } from '../components/OfficialMark'
 import { WebTitle } from '../components/WebTitle'
 import { ComposerV3, type LatestActions } from '../components/thread/ComposerV3'
 import { WithRewardChips } from '../components/thread/RewardChipV3'
 import { EmojiBurstV3, type Burst } from '../components/thread/EmojiBurstV3'
 import { burstEmoji, drawsAsHero, shouldPlayBurst, type BurstTrigger } from '../lib/emojiBurst'
 import { ThreadHeaderV3 } from '../components/thread/ThreadHeaderV3'
-import { useV3Home } from '../hooks/useV3Home'
 import { useKeyboardUp } from '../hooks/useKeyboardUp'
 import { partnerHueFor } from '../lib/theme/partnerHue'
 import { latestToActOn } from '../lib/latestToActOn'
@@ -272,18 +264,12 @@ export function ChatScreen({
   useScreenInteractive(!embedded)
   const { colors, v3 } = useTheme()
   /**
-   * The redesign's header band and composer, behind `flags.v3Home` like the
-   * rest of v3 and read once per launch with it. Slice 1 of the thread: the
-   * messages, the corrections and the list itself keep the current look.
-   */
-  const v3Thread = useV3Home()
-  /**
    * The v3 thread folds its band and its chips while a soft keyboard is up
    * — on a small phone they left a sliver of the thread above it. The field's
    * focus is what tells a phone browser the keyboard is there.
    */
   const [fieldFocused, setFieldFocused] = useState(false)
-  const keyboardUp = useKeyboardUp(v3Thread, fieldFocused)
+  const keyboardUp = useKeyboardUp(true, fieldFocused)
   /**
    * The v3 thread's reward chips, by the id of the message that earned them:
    * what the server's ack said this screen's own sends paid, kept for as long
@@ -305,7 +291,6 @@ export function ChatScreen({
     award: SendAward | undefined,
     kind: 'message' | 'correction',
   ): void {
-    if (!v3Thread) return
     const chips = threadRewards(award, kind)
     if (chips.length === 0) return
     setRewards((all) => ({ ...all, [messageId]: { chips, at: Date.now() } }))
@@ -316,7 +301,7 @@ export function ChatScreen({
   const v3Styles = useThreadV3Styles()
   const t = useT()
   const names = useDisplayNames()
-  const { locale, isRtl } = useLocale()
+  const { locale } = useLocale()
 
   /*
    * The stack reads a screen's `animation` for its pop as well as its push.
@@ -586,11 +571,10 @@ export function ChatScreen({
   const lastById = useRef<ReadonlyMap<string, MessageDto>>(new Map())
   const items = useMemo(() => {
     const fresh = messagesNewestFirst(thread.data)
-    if (!v3Thread) return fresh
     const kept = keepIdentity(lastById.current, fresh)
     lastById.current = kept.byId
     return kept.items
-  }, [thread.data, v3Thread])
+  }, [thread.data])
   /*
    * Your own sends, drawn before the server has answered. Newest first like
    * `items`, and ahead of them: the inverted list puts index 0 nearest the
@@ -754,12 +738,12 @@ export function ChatScreen({
   )
   const pinnedLookup = usePinnedMessage(
     conversationId,
-    v3Thread && pinnedId && !pinnedInThread ? pinnedId : null,
+    pinnedId && !pinnedInThread ? pinnedId : null,
   )
   const pinnedMessage = pinnedInThread ?? (pinnedId ? pinnedLookup.data : undefined)
   const pinnedPartnerName = partner?.displayName
   const pinStrip = useMemo<PinnedStripContent | null>(() => {
-    if (!v3Thread || !pinnedId) return null
+    if (!pinnedId) return null
     const author = pinnedAuthor(pinnedMessage, viewerId, pinnedPartnerName)
     const line = pinnedLine(pinnedMessage)
     const words = 'text' in line ? line.text : t(line.key)
@@ -773,7 +757,7 @@ export function ChatScreen({
           })
         : words,
     }
-  }, [v3Thread, pinnedId, pinnedMessage, viewerId, pinnedPartnerName, t])
+  }, [pinnedId, pinnedMessage, viewerId, pinnedPartnerName, t])
   /**
    * A channel — `@langx` — rather than somebody to talk to.
    *
@@ -829,12 +813,12 @@ export function ChatScreen({
   /** What the header says in place of presence — the refusal included. */
   const partnerStatus = deleted ? 'deleted' : suspended ? 'suspended' : partner?.accountStatus
   /**
-   * Copilot, on the v3 thread only: the button beside send, its card, and
-   * Explain in the long-press menu. Off for everybody the server has not
-   * said yes to, and with `flags.v3Home` off it asks nothing at all.
+   * Copilot: the button beside send, its card, and Explain in the long-press
+   * menu. Off for everybody the server has not said yes to, and in a thread
+   * nobody can write in it asks nothing at all.
    */
   const copilot = useThreadCopilot({
-    enabled: v3Thread && !readOnly,
+    enabled: !readOnly,
     conversationId,
     draft,
     correcting: correcting !== null,
@@ -977,7 +961,6 @@ export function ChatScreen({
       trigger,
       body,
       hero,
-      v3: v3Thread,
       reduceMotion,
       focused,
       playing: burstPlaying.current,
@@ -1064,7 +1047,6 @@ export function ChatScreen({
    */
   const [arrivals] = useState(createArrivals)
   useEffect(() => {
-    if (!v3Thread) return
     const onArrival = (message: MessageDto) => {
       if (String(message.conversationId) !== conversationId) return
       arrivals.note(rowKeyOf(message), Date.now())
@@ -1075,7 +1057,7 @@ export function ChatScreen({
         socket.off('message:new', onArrival)
       }
     })
-  }, [arrivals, conversationId, v3Thread])
+  }, [arrivals, conversationId])
 
   const notifyTyping = useCallback(
     (typing: boolean) => {
@@ -3093,11 +3075,8 @@ export function ChatScreen({
           ]
         : []),
       // Beside Block and worded like the profile's sheet, so the person who
-      // wants out of this thread finds both ways in one place. The redesign
-      // only: the current look's menu stays as it shipped.
-      ...(v3Thread
-        ? [{ label: t('common.report'), value: 'report' as const, destructive: true }]
-        : []),
+      // wants out of this thread finds both ways in one place.
+      ...[{ label: t('common.report'), value: 'report' as const, destructive: true }],
       { label: t('common.block'), value: 'block', destructive: true },
     ])
     if (choice === 'profile') {
@@ -3227,7 +3206,7 @@ export function ChatScreen({
    */
   const theirLatest = useMemo(() => latestToActOn(items, viewerId), [items, viewerId])
   const latestActions: LatestActions | null =
-    v3Thread && !readOnly && jumpAnchor === null && theirLatest
+    !readOnly && jumpAnchor === null && theirLatest
       ? {
           // The menu's Correct, exactly: the whole message into the field.
           correct: () => {
@@ -3250,7 +3229,7 @@ export function ChatScreen({
    * Their bubbles' fill in the v3 look: the hue the band above is drawn in.
    * A string, so the bubbles' memo compares it by value.
    */
-  const partnerHue = v3Thread && partner ? v3.hues[partnerHueFor(partner._id)] : undefined
+  const partnerHue = partner ? v3.hues[partnerHueFor(partner._id)] : undefined
   /**
    * What the celebrating row draws. Share opens the streak's card — the one
    * the streak screen shares — with the sentence as its fallback: the days
@@ -3355,40 +3334,15 @@ export function ChatScreen({
                   preview: message.body,
                   discard,
                 })
-              if (v3Thread) {
-                return (
-                  <UnsentRowV3
-                    key={message.clientId}
-                    body={message.body}
-                    retrying={retrying.has(message.clientId)}
-                    onRetry={() => void headerActions.current.retry(message)}
-                    onDiscard={discard}
-                    onLongPress={openActions}
-                  />
-                )
-              }
               return (
-                <View key={message.clientId} style={styles.unsentRow}>
-                  <DiscardUnsentButton onPress={discard} />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('chat.notSentRetry')}
-                    onPress={() => void headerActions.current.retry(message)}
-                    onLongPress={() =>
-                      void headerActions.current.openUnsentActions({
-                        body: message.body,
-                        preview: message.body,
-                        discard,
-                      })
-                    }
-                    style={({ pressed }) => [styles.unsent, pressed && styles.unsentPressed]}
-                  >
-                    <Text style={styles.unsentBody}>{message.body}</Text>
-                    <Text style={styles.unsentNote}>
-                      <Feather name="alert-circle" size={12} /> {t('chat.notSentRetry')}
-                    </Text>
-                  </Pressable>
-                </View>
+                <UnsentRowV3
+                  key={message.clientId}
+                  body={message.body}
+                  retrying={retrying.has(message.clientId)}
+                  onRetry={() => void headerActions.current.retry(message)}
+                  onDiscard={discard}
+                  onLongPress={openActions}
+                />
               )
             })}
           </View>
@@ -3400,7 +3354,7 @@ export function ChatScreen({
         is the bottom of the thread, and the other person typing is
         the newest thing in it.
       */}
-        {partnerTyping ? <TypingIndicator v3={v3Thread} hue={partnerHue} /> : null}
+        {partnerTyping ? <TypingIndicator hue={partnerHue} /> : null}
         {/*
           Nearest the composer, and not a message: the first time
           somebody wrote back, once it has been answered. A jump
@@ -3437,7 +3391,6 @@ export function ChatScreen({
       t,
       conversationId,
       partnerTyping,
-      v3Thread,
       partnerHue,
       partner,
       partnerId,
@@ -3502,35 +3455,28 @@ export function ChatScreen({
     ({ item: row, index }: ListRenderItemInfo<MessageRow>) =>
       row.kind === 'day' ? (
         <View style={styles.dayRow}>
-          <Text style={[styles.dayLabel, v3Thread && v3Styles.dayChip]}>
+          <Text style={[styles.dayLabel, v3Styles.dayChip]}>
             {dayLabel(row.day, { t, locale })}
           </Text>
         </View>
       ) : row.kind === 'unread' ? (
         <View style={styles.unreadRow}>
-          <View style={[styles.unreadLine, v3Thread && rowsV3.unreadLine]} />
-          <Text style={[styles.unreadLabel, v3Thread && rowsV3.unreadLabel]}>
-            {t('chat.newMessages')}
-          </Text>
-          <View style={[styles.unreadLine, v3Thread && rowsV3.unreadLine]} />
+          <View style={[styles.unreadLine, rowsV3.unreadLine]} />
+          <Text style={[styles.unreadLabel, rowsV3.unreadLabel]}>{t('chat.newMessages')}</Text>
+          <View style={[styles.unreadLine, rowsV3.unreadLine]} />
         </View>
       ) : (
         // A stand-in has no server id yet, so a menu or a reply on it
         // would have nothing to act on until the server's copy
         // arrives.
         <ArrivalEntrance
-          play={
-            v3Thread &&
-            !reduceMotion &&
-            index < aheadOfSeen.current &&
-            arrivals.take(row.key, Date.now())
-          }
+          play={!reduceMotion && index < aheadOfSeen.current && arrivals.take(row.key, Date.now())}
         >
           <WithRewardChips
-            rewards={v3Thread ? rewards[row.message._id] : undefined}
+            rewards={rewards[row.message._id]}
             partnerName={partnerName}
             hue={partnerHue}
-            celebration={v3Thread && celebrating === row.message._id ? rowCelebration : undefined}
+            celebration={celebrating === row.message._id ? rowCelebration : undefined}
           >
             <MessageBubble
               message={row.message}
@@ -3584,8 +3530,8 @@ export function ChatScreen({
               onJumpTo={onJumpTo}
               onOpenMedia={onOpenMedia}
               onOpenViewOnce={onOpenViewOnce}
-              {...(v3Thread ? { onBurst: onBurstTap } : {})}
-              v3={v3Thread}
+              onBurst={onBurstTap}
+
               partnerHue={partnerHue}
             />
           </WithRewardChips>
@@ -3598,7 +3544,6 @@ export function ChatScreen({
       arrivals,
       t,
       locale,
-      v3Thread,
       rewards,
       partnerName,
       partnerHue,
@@ -3652,16 +3597,15 @@ export function ChatScreen({
      * background above the tab line. Pushed, this screen covers the bar and
      * owes the inset itself.
      *
-     * v3's ground under v3's header and composer: the dark scheme's is a step
-     * deeper than the current look's, and the composer's grey field would
-     * nearly vanish against the current one.
+     * v3's ground under v3's header and composer: the composer's grey field
+     * would nearly vanish against the base theme's.
      */
     <Screen
       fluid
       tabbed={embedded}
       style={styles.screen}
-      {...(v3Thread ? { ground: v3.colors.bg } : {})}
-      underStatusBar={v3Thread && !embedded}
+      ground={v3.colors.bg}
+      underStatusBar={!embedded}
     >
       {focused && partner ? <WebTitle page={partner.displayName} /> : null}
       {/*
@@ -3672,164 +3616,39 @@ export function ChatScreen({
         with dark glyphs on a dark ground. Before the partner is known the
         band is the surface grey and the root's style already fits it.
       */}
-      {v3Thread && !embedded && focused && partner ? <StatusBar style="dark" /> : null}
+      {!embedded && focused && partner ? <StatusBar style="dark" /> : null}
       {/*
         The whole screen pads for the keyboard, by the keyboard's own reported
         height — see `useKeyboardInset` for why `KeyboardAvoidingView` did not
         do this job here, around the composer or around the screen.
       */}
       <Animated.View style={[styles.avoid, { paddingBottom: keyboardInset }]}>
-        {v3Thread ? (
-          <ThreadHeaderV3
-            partner={partner}
-            accountStatus={partnerStatus}
-            loading={partnerLoading}
-            typing={partnerTyping}
-            onBack={embedded ? undefined : () => goBackTo('/(app)/(tabs)/chats')}
-            onOpenProfile={() =>
-              partner && openProfile(partner.handle, `/(app)/chat/${conversationId}`)
-            }
-            call={{ gate: callGate, anchor: callButton, onPress: openCallMenu }}
-            onMore={() => void openThreadMenu()}
-            compact={keyboardUp}
-            underStatusBar={!embedded}
-          />
-        ) : (
-          <View style={styles.header}>
-            {embedded ? null : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.backPlain')}
-                onPress={() => goBackTo('/(app)/(tabs)/chats')}
-                hitSlop={12}
-                style={styles.back}
-              >
-                <Feather
-                  name={isRtl ? 'arrow-right' : 'arrow-left'}
-                  size={22}
-                  color={colors.text}
-                />
-              </Pressable>
-            )}
-            <Pressable
-              style={styles.headerUser}
-              onPress={() =>
-                partner && openProfile(partner.handle, `/(app)/chat/${conversationId}`)
-              }
-            >
-              {partnerLoading ? (
-                <Skeleton width={40} height={40} radius={20} />
-              ) : (
-                <Avatar
-                  url={partner?.avatarUrl}
-                  name={partner?.displayName ?? '?'}
-                  seed={partner?._id}
-                  size={40}
-                  online={partner?.isOnline ?? false}
-                />
-              )}
-              <View style={styles.headerText}>
-                {partnerLoading ? (
-                  <>
-                    <Skeleton width={120} height={14} />
-                    <Skeleton width={80} height={12} style={styles.headerSkeletonGap} />
-                  </>
-                ) : (
-                  <View style={styles.headerNameRow}>
-                    <Text style={styles.headerName} numberOfLines={1}>
-                      {partner?.displayName ?? t('chat.title')}
-                    </Text>
-                    {partner?.official ? <OfficialMark size={14} /> : null}
-                    {partner?.country && partnerStatus === 'active' ? (
-                      <CountryFlag code={partner.country} size={14} />
-                    ) : null}
-                  </View>
-                )}
-                {/*
-              One line that is either presence or typing, never both stacked —
-              the header is 40px tall and a third line pushes the avatar out of
-              alignment with the name. `PresenceLine` keeps that true: online
-              and last-seen are mutually exclusive states of one line, not two.
-            */}
-                {partnerLoading ? null : partnerTyping ? (
-                  <Text style={styles.typing}>{t('chat.typing')}</Text>
-                ) : (
-                  <PresenceLine
-                    lastActiveAt={partner?.lastActiveAt}
-                    timezone={partner?.timezone}
-                    accountStatus={partnerStatus}
-                  />
-                )}
-              </View>
-            </Pressable>
-            {/*
-            Drawn faint while the consent gate is closed, and still pressable:
-            the press is what says how many more messages it takes. Not drawn
-            at all where a call could never happen — see `callAvailability`.
-          */}
-            <View style={styles.headerActions}>
-              {callGate !== 'hidden' ? (
-                <Pressable
-                  ref={callButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('calls.call')}
-                  hitSlop={6}
-                  onPress={openCallMenu}
-                  style={styles.more}
-                >
-                  <Feather
-                    name="phone"
-                    size={20}
-                    color={callGate === 'locked' ? colors.textFaint : colors.text}
-                  />
-                </Pressable>
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('messageMenu.more')}
-                hitSlop={8}
-                onPress={() => void openThreadMenu()}
-                style={styles.more}
-              >
-                <Feather name="more-horizontal" size={22} color={colors.text} />
-              </Pressable>
-            </View>
-          </View>
-        )}
+        <ThreadHeaderV3
+          partner={partner}
+          accountStatus={partnerStatus}
+          loading={partnerLoading}
+          typing={partnerTyping}
+          onBack={embedded ? undefined : () => goBackTo('/(app)/(tabs)/chats')}
+          onOpenProfile={() =>
+            partner && openProfile(partner.handle, `/(app)/chat/${conversationId}`)
+          }
+          call={{ gate: callGate, anchor: callButton, onPress: openCallMenu }}
+          onMore={() => void openThreadMenu()}
+          compact={keyboardUp}
+          underStatusBar={!embedded}
+        />
 
         {/*
         Above the thread rather than floating over it: a pin is a standing fact
         about the conversation, not a transient control, and it has to survive
         scrolling to the top of the history.
       */}
-        {v3Thread ? (
-          <PinnedStripV3
-            pin={pinStrip}
-            hue={partnerHue}
-            onJump={onJumpTo}
-            onUnpin={() => void emit('conversation:pin', { conversationId, messageId: null })}
-          />
-        ) : pinned ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('chat.goToPinned')}
-            onPress={() => onJumpTo(pinned.messageId)}
-            style={styles.pinBanner}
-          >
-            <Feather name="bookmark" size={14} color={colors.accent} />
-            <Text style={styles.pinText} numberOfLines={1}>
-              {items.find((m) => m._id === pinned.messageId)?.body ?? t('chat.pinnedMessage')}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('messageActions.unpin')}
-              hitSlop={8}
-              onPress={() => void emit('conversation:pin', { conversationId, messageId: null })}
-            >
-              <Feather name="x" size={15} color={colors.textMuted} />
-            </Pressable>
-          </Pressable>
-        ) : null}
+        <PinnedStripV3
+          pin={pinStrip}
+          hue={partnerHue}
+          onJump={onJumpTo}
+          onUnpin={() => void emit('conversation:pin', { conversationId, messageId: null })}
+        />
 
         <View style={styles.thread}>
           {/* The jump button floats over the thread, so it lives in the thread's
@@ -3964,7 +3783,6 @@ export function ChatScreen({
 
             {awayFrom !== null && jumpAnchor === null ? (
               <JumpToNewest
-                v3={v3Thread}
                 missed={missed}
                 label={missed > 0 ? t('chat.jumpToNew', { count: missed }) : t('chat.jumpToNewest')}
                 onPress={() => {
@@ -3991,7 +3809,7 @@ export function ChatScreen({
           {copilot.card}
           {readOnly ? (
             <View style={styles.channelNote}>
-              <Text style={[styles.channelNoteText, v3Thread && rowsV3.channelNoteText]}>
+              <Text style={[styles.channelNoteText, rowsV3.channelNoteText]}>
                 {t(
                   deleted
                     ? 'chat.deletedOnly'
@@ -4001,7 +3819,7 @@ export function ChatScreen({
                 )}
               </Text>
             </View>
-          ) : v3Thread ? (
+          ) : (
             <ComposerV3
               value={draft}
               onChangeText={onChangeDraft}
@@ -4044,137 +3862,6 @@ export function ChatScreen({
               compact={keyboardUp}
               onFocusChange={setFieldFocused}
               copilot={copilot.composer}
-            />
-          ) : (
-            <ChatComposer
-              value={draft}
-              onChangeText={onChangeDraft}
-              placeholder={composerPlaceholder}
-              onSend={() => void send()}
-              topicSeed={offerTopics ? conversationId : undefined}
-              topicInterests={partner?.interests}
-              {...(canSchedule ? { onSendLongPress: () => void openScheduleMenu() } : {})}
-              hasAttachment={pendingMedia.length > 0}
-              busy={sendingMedia}
-              above={
-                <>
-                  {/*
-                One shape for all three modes — reply, edit, correct. The label
-                says which; the line under it is the message it is about, cut
-                to one line because the field below already holds the text
-                being written.
-              */}
-                  {mode ? (
-                    <View style={styles.modeBanner}>
-                      <View style={styles.modeText}>
-                        <Text style={styles.modeLabel} numberOfLines={1}>
-                          {mode.label}
-                        </Text>
-                        <Text style={styles.modePreview} numberOfLines={1}>
-                          {mode.preview}
-                        </Text>
-                      </View>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('common.cancel')}
-                        hitSlop={8}
-                        onPress={mode.clear}
-                      >
-                        <Feather name="x" size={18} color={colors.textMuted} />
-                      </Pressable>
-                    </View>
-                  ) : null}
-                  {/* Above the row rather than inside it: the row holds the send
-                button, and anything that grows in there competes for width with
-                the only control that sends the message. */}
-                  <AttachmentPreviewRow
-                    pending={pendingMedia}
-                    onRemove={(index) =>
-                      setPendingMedia((items) => items.filter((_, at) => at !== index))
-                    }
-                  />
-                </>
-              }
-              leading={
-                recorder.isRecording ? (
-                  <View style={styles.recording}>
-                    <Text style={styles.recordingDot}>●</Text>
-                    <Text style={styles.recordingTime}>
-                      {Math.floor(recorder.seconds / 60)}:
-                      {String(recorder.seconds % 60).padStart(2, '0')}
-                    </Text>
-                    <Pressable onPress={() => void recorder.cancel()} hitSlop={8}>
-                      <Text style={styles.recordingCancel}>{t('common.cancel')}</Text>
-                    </Pressable>
-                  </View>
-                ) : (
-                  /*
-                Neither greyed nor disabled by the media lock any more: it
-                opens a menu, and the lock belongs to the rows inside that
-                carry bytes — which is where the sheet draws it, with the
-                number of messages still to come.
-              */
-                  <View style={styles.leadingRow}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('composer.attachMenu')}
-                      onPress={() => void openAttachMenu()}
-                      disabled={
-                        sendingMedia ||
-                        locating ||
-                        pendingMedia.length >= MAX_ATTACHMENTS ||
-                        // A voice draft is waiting for the send button, and a note
-                        // travels alone. Send it or throw it away first.
-                        pendingMedia.some((item) => item.kind === 'audio')
-                      }
-                      hitSlop={8}
-                      style={styles.attach}
-                    >
-                      {locating ? (
-                        <ActivityIndicator size="small" color={colors.textMuted} />
-                      ) : (
-                        <Feather name="plus" size={22} color={colors.textMuted} />
-                      )}
-                    </Pressable>
-                    {/*
-                      The camera beside it, where Instagram keeps its own: the
-                      way into a view-once photo, so it cannot live two taps
-                      down a sheet. Locked the way the sheet's rows are.
-                    */}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t('composer.attachCamera')}
-                      onPress={openCamera}
-                      disabled={sendingMedia}
-                      hitSlop={8}
-                      style={styles.attach}
-                    >
-                      <Feather name="camera" size={21} color={colors.textMuted} />
-                    </Pressable>
-                  </View>
-                )
-              }
-              idleAction={
-                /* A microphone when there is nothing to send, which is the gesture
-              people already expect from a chat app. */
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('chat.voiceMessage')}
-                  onPress={() => void toggleRecording()}
-                  disabled={sendingMedia}
-                  style={[
-                    styles.mic,
-                    recorder.isRecording && styles.recordButtonActive,
-                    sendingMedia && styles.micDisabled,
-                  ]}
-                >
-                  <Feather
-                    name={recorder.isRecording ? 'square' : 'mic'}
-                    size={20}
-                    color={recorder.isRecording ? colors.textInverse : colors.text}
-                  />
-                </Pressable>
-              }
             />
           )}
         </View>
@@ -4577,7 +4264,7 @@ const TYPING_DIM = 0.3
  * few seconds. Still when the reader has asked for less motion — three dots
  * already say what they mean.
  */
-function TypingIndicator({ v3, hue }: { v3: boolean; hue: string | undefined }) {
+function TypingIndicator({ hue }: { hue: string | undefined }) {
   const styles = useStyles()
   const v3Styles = useThreadV3Styles()
   const t = useT()
@@ -4610,8 +4297,8 @@ function TypingIndicator({ v3, hue }: { v3: boolean; hue: string | undefined }) 
         styles.typingBubble,
         // Their bubble as the v3 thread draws it: the partner's hue with ink
         // dots, or the surface grey until the partner is known.
-        v3 && v3Styles.typingBubble,
-        v3 && hue !== undefined ? { backgroundColor: hue } : null,
+        v3Styles.typingBubble,
+        hue !== undefined ? { backgroundColor: hue } : null,
       ]}
       accessibilityLabel={t('chat.typing')}
     >
@@ -4620,7 +4307,7 @@ function TypingIndicator({ v3, hue }: { v3: boolean; hue: string | undefined }) 
           key={index}
           style={[
             styles.typingDot,
-            v3 && (hue !== undefined ? v3Styles.typingDotOnHue : v3Styles.typingDot),
+            hue !== undefined ? v3Styles.typingDotOnHue : v3Styles.typingDot,
             { opacity: dot },
           ]}
         />
@@ -4643,16 +4330,13 @@ const JUMP_TICK_SCALE = 1.2
  * In the v3 look it is the flat ink pill — no shadow, v3 draws none — that
  * grows into place when it appears and ticks its count when another message
  * lands. On the native driver, transform and opacity only; simply there,
- * with the number changing, under reduced motion. The current look keeps
- * its blue shadowed button exactly as it was.
+ * with the number changing, under reduced motion.
  */
 function JumpToNewest({
-  v3,
   missed,
   label,
   onPress,
 }: {
-  v3: boolean
   missed: number
   label: string
   onPress: () => void
@@ -4661,12 +4345,11 @@ function JumpToNewest({
   const v3Styles = useThreadV3Styles()
   const theme = useTheme()
   const reduce = useReduceMotion()
-  const shown = useRef(new Animated.Value(v3 ? 0 : 1)).current
+  const shown = useRef(new Animated.Value(0)).current
   const tick = useRef(new Animated.Value(1)).current
   const lastMissed = useRef(missed)
 
   useEffect(() => {
-    if (!v3) return
     if (reduce) {
       shown.setValue(1)
       return
@@ -4680,12 +4363,12 @@ function JumpToNewest({
     })
     arrival.start()
     return () => arrival.stop()
-  }, [v3, reduce, shown])
+  }, [reduce, shown])
 
   useEffect(() => {
     const grew = missed > lastMissed.current
     lastMissed.current = missed
-    if (!v3 || reduce || !grew) return
+    if (reduce || !grew) return
     tick.setValue(1)
     const swell = Animated.sequence([
       Animated.timing(tick, {
@@ -4703,9 +4386,9 @@ function JumpToNewest({
     ])
     swell.start()
     return () => swell.stop()
-  }, [missed, v3, reduce, tick])
+  }, [missed, reduce, tick])
 
-  const ink = v3 ? theme.v3.colors.pillText : theme.colors.textInverse
+  const ink = theme.v3.colors.pillText
   return (
     <AnimatedPressable
       accessibilityRole="button"
@@ -4713,30 +4396,24 @@ function JumpToNewest({
       onPress={onPress}
       style={[
         styles.jump,
-        v3 && v3Styles.jump,
-        v3
-          ? {
-              opacity: shown,
-              transform: [
-                {
-                  scale: shown.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [JUMP_FROM_SCALE, 1],
-                  }),
-                },
-              ],
-            }
-          : null,
+        v3Styles.jump,
+        {
+          opacity: shown,
+          transform: [
+            {
+              scale: shown.interpolate({
+                inputRange: [0, 1],
+                outputRange: [JUMP_FROM_SCALE, 1],
+              }),
+            },
+          ],
+        },
       ]}
     >
       <Feather name="arrow-down" size={18} color={ink} />
       {missed > 0 ? (
         <Animated.Text
-          style={[
-            styles.jumpCount,
-            v3 && v3Styles.jumpCount,
-            v3 ? { transform: [{ scale: tick }] } : null,
-          ]}
+          style={[styles.jumpCount, v3Styles.jumpCount, { transform: [{ scale: tick }] }]}
         >
           {missed}
         </Animated.Text>
@@ -4748,7 +4425,7 @@ function JumpToNewest({
 /**
  * The v3 thread's overrides for what this file draws itself — the typing
  * bubble, the day chip and the jump pill. Same keys idea as `bubbleLookV3`:
- * layered over the current look's sheet, so v2 is untouched.
+ * layered over this file's base sheet.
  */
 const useThreadV3Styles = makeStyles(({ v3 }) => ({
   // Their bubble's corners and padding, from `bubbleLookV3`.

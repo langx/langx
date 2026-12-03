@@ -11,7 +11,7 @@ const EMAIL_MARK = String.fromCharCode(0)
 
 /**
  * "Check your email" after sign-up, in the redesign's look (`V-CheckEmail`),
- * behind `flags.v3Home`. `app/(auth)/check-email.tsx` keeps the resend.
+ *. `app/(auth)/check-email.tsx` keeps the resend.
  *
  * Going to sign-in is blue, not yellow: it commits to nothing, and the
  * committing act — opening the mail — happens somewhere else.

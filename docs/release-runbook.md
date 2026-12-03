@@ -1371,13 +1371,12 @@ therefore matters, and the first step is not in Stripe at all:
       remote digital seller, 30,000 CAD), and British Columbia, Saskatchewan
       and Manitoba's own sales taxes. Decide with the same accountant whether
       any of them applies yet
-- [ ] **Before** the Stripe registration goes in, the web paywall must say that
+- [x] **Before** the Stripe registration goes in, the web paywall must say that
       tax may be added. With the price shown tax-exclusive (below), a
       Canadian buyer who sees $9.99 pays $9.99 plus 5–15% depending on the
-      province, and nothing in the app says so today — no string in
-      `src/i18n/messages/en.ts` mentions tax. One line under the web price, in
-      all eight catalogues, shown only on the web build (the stores already
-      quote their own final price)
+      province. Done 1 December 2026 as a closing sentence of
+      `paywall.legalWeb`, in all eight catalogues — the line only the web
+      build shows (the stores already quote their own final price)
 - [ ] Add the registration in Stripe (_Tax → Registrations_, country Canada,
       type `simplified` or `standard`, plus a `province_standard` per
       province registered) with the CRA's effective date — never earlier. Tax
