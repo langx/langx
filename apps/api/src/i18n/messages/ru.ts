@@ -92,6 +92,8 @@ export const ru: Localized<ServerMessages> = {
         other: 'Ждут {count} токена',
       },
       tokensWaitingBody: 'Открой кошелёк.',
+      blackFridayTitle: 'Чёрная пятница: скидка {percent}% на Pro',
+      blackFridayBody: 'На первый месяц или год, до 31 декабря.',
       inviteFriendTitle: 'Пригласи знакомого',
       inviteFriendBody: 'Токены получите оба.',
     },
@@ -539,6 +541,13 @@ export const ru: Localized<ServerMessages> = {
         'За токены покупают заморозки серии, починку дней, рамки и титулы. Твои лежат уже две недели.',
 
       tokensWaitingButton: 'Открыть кошелёк',
+
+      blackFridaySubject: 'Чёрная пятница: скидка {percent}% на первый месяц или год Pro',
+
+      blackFridayBody:
+        'До 31 декабря первый месяц или первый год Pro стоит на {percent}% меньше. Потом подписка продлевается по обычной цене, а отменить её можно в любой момент.',
+
+      blackFridayButton: 'Посмотреть предложение',
 
       inviteFriendSubject: 'Вдвоём заниматься лучше',
 

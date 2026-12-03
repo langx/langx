@@ -1527,13 +1527,18 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         bodies: request.body.bodies,
         pushTitle: request.body.pushTitle,
         createdBy: request.userId,
+        audience: request.body.audience,
       })
 
       await recordAdminAction(app.mongo.db, request.log, {
         adminId: request.userId,
         action: 'broadcast.create',
         refId: job._id,
-        payload: { total: job.total, locales: Object.keys(job.bodies) },
+        payload: {
+          total: job.total,
+          locales: Object.keys(job.bodies),
+          audience: job.audience ?? 'everyone',
+        },
       })
       return reply.code(201).send(job)
     },

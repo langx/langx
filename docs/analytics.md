@@ -198,6 +198,9 @@ Some of these carry a number that needs a caveat rather than a footnote:
   `notification_opened` with `kind: promotion` counts the tapped pushes. They
   are declared in `@langx/shared` (`PROMOTION_PAYWALL_SOURCES`), since the
   server writes them into the links.
+  `nudge_black_friday` is the Black Friday 2026 sale's mail, push and
+  `@langx` broadcast. It opens the paywall whatever `promoPaywallLinks` says,
+  because a sale has no older destination to fall back to.
 - **The Boosted strip's three** need reading together. `boosted_strip_shown`
   means the strip was in the list on that visit, not that pixels reached an
   eye — there is deliberately no viewability maths on a horizontal scroller of

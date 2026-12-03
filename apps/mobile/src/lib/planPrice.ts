@@ -1,4 +1,5 @@
 import type { BillingPeriod } from '@langx/shared'
+import { discountPercent, type OfferDiscount } from './campaign'
 import { perMonthPriceString } from './perMonthPrice'
 import { yearlyFreeMonths, yearlySavingPercent, type SavingInput } from './planSaving'
 
@@ -8,6 +9,8 @@ export interface PricedOffer extends SavingInput {
   priceString: string
   /** The store's own per-month text, when it gives one. */
   perMonthPriceString?: string
+  /** A discounted first period, when the store will sell one (`campaign.ts`). */
+  discount?: OfferDiscount
 }
 
 /** What a year saves, in the unit the card states it in. */
@@ -29,6 +32,12 @@ export interface PlanPrice {
   perMonth: string | null
   /** What the year gives away against twelve months, when there is an honest figure. Beneath `billed` too. */
   saving: PlanSaving | null
+  /**
+   * The full price a discounted first period renews at, and what the first
+   * period saves against it; `null` without a discount. When present,
+   * `billed` is the first period's charge.
+   */
+  intro: { renews: string; percent: number | null } | null
 }
 
 /**
@@ -49,9 +58,28 @@ export interface PlanPrice {
  * vitest reaches it.
  */
 export function planPrice(offer: PricedOffer, monthly: SavingInput | undefined): PlanPrice {
+  /*
+   * A discounted first period is the charge the tap makes, so it leads, by
+   * the same rule as everything above. What it renews at sits beneath it, and
+   * the figures computed from a full year — a month's worth, months free —
+   * are dropped: set beside a first-year price they would describe a price
+   * nobody is being charged today.
+   */
+  if (offer.discount) {
+    return {
+      billed: offer.discount.priceString,
+      period: offer.period,
+      perMonth: null,
+      saving: null,
+      intro: {
+        renews: offer.priceString,
+        percent: discountPercent(offer.price, offer.discount),
+      },
+    }
+  }
   const billed = offer.priceString
   if (offer.period !== 'yearly') {
-    return { billed, period: offer.period, perMonth: null, saving: null }
+    return { billed, period: offer.period, perMonth: null, saving: null, intro: null }
   }
 
   const months = yearlyFreeMonths(offer, monthly)
@@ -62,5 +90,6 @@ export function planPrice(offer: PricedOffer, monthly: SavingInput | undefined):
     perMonth:
       perMonthPriceString(offer.priceString, offer.price) ?? offer.perMonthPriceString ?? null,
     saving: months !== null ? { months } : percent !== null ? { percent } : null,
+    intro: null,
   }
 }

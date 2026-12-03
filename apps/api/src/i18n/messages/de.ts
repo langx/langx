@@ -63,6 +63,8 @@ export const de: Localized<ServerMessages> = {
       winBackBody: 'Alles, was du erstellt hast, ist noch da.',
       tokensWaitingTitle: { one: '{count} Token wartet', other: '{count} Token warten' },
       tokensWaitingBody: 'Öffne dein Wallet.',
+      blackFridayTitle: 'Black Friday: {percent}% Rabatt auf Pro',
+      blackFridayBody: 'Auf deinen ersten Monat oder dein erstes Jahr, bis 31. Dezember.',
       inviteFriendTitle: 'Lade jemanden ein',
       inviteFriendBody: 'Ihr bekommt beide Token.',
     },
@@ -424,6 +426,14 @@ export const de: Localized<ServerMessages> = {
         'Token kaufen Streak-Freezes, Tagesreparaturen, Rahmen und Titel. Deine liegen seit zwei Wochen da.',
 
       tokensWaitingButton: 'Wallet öffnen',
+
+      blackFridaySubject:
+        'Black Friday: {percent}% Rabatt auf deinen ersten Monat oder dein erstes Jahr Pro',
+
+      blackFridayBody:
+        'Bis zum 31. Dezember kostet dein erster Monat oder dein erstes Jahr Pro {percent}% weniger. Danach verlängert es sich zum normalen Preis, und du kannst jederzeit kündigen.',
+
+      blackFridayButton: 'Angebot ansehen',
 
       inviteFriendSubject: 'Zu zweit übt es sich besser',
 

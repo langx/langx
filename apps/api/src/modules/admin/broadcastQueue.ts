@@ -93,7 +93,7 @@ export async function runBroadcastQueuePass(
           .collection<Profile>(COLLECTIONS.profiles)
           .find(
             {
-              ...broadcastAudience(now),
+              ...broadcastAudience(now, job.audience),
               ...(job.cursorUserId ? { _id: { $gt: job.cursorUserId } } : {}),
             },
             { projection: { _id: 1 }, sort: { _id: 1 }, limit: share },
@@ -174,7 +174,7 @@ async function dueInLocalHour(
   share: number,
 ): Promise<Pick<Profile, '_id'>[]> {
   const due = await profilesInLocalHour(db, hour, now, {
-    ...broadcastAudience(now),
+    ...broadcastAudience(now, job.audience),
     createdAt: { $lte: job.createdAt },
   })
   if (due.length === 0) return []

@@ -61,6 +61,18 @@ const TEST_AMOUNTS: Record<keyof typeof PACKAGES, number> = {
 const TEST_FREE_TRIAL_DAYS = 7
 
 /**
+ * A campaign in the harness, behind a flag of its own so the ordinary screen
+ * stays the default: `EXPO_PUBLIC_FAKE_CAMPAIGN=1` gives each subscription a
+ * discounted first period and no trial, as a campaign offering does. The
+ * price is 60% of the full one, read off the same `TEST_AMOUNTS` the full
+ * price is, so the paywall's percentage is computed rather than asserted.
+ */
+function fakeCampaignOn(): boolean {
+  return process.env.EXPO_PUBLIC_FAKE_CAMPAIGN === '1'
+}
+const TEST_CAMPAIGN_SHARE = 0.6
+
+/**
  * Every package the app sells, in `PACKAGES` order.
  *
  * Read off the shared table rather than a list of its own, so the harness
@@ -88,8 +100,20 @@ export function fakeOffers(): PurchaseOffer[] {
       : {}),
     period: PACKAGES[id].period,
     price: TEST_AMOUNTS[id],
-    freeTrialDays: PACKAGES[id].period === 'lifetime' ? null : TEST_FREE_TRIAL_DAYS,
+    ...(PACKAGES[id].period !== 'lifetime' && fakeCampaignOn()
+      ? {
+          freeTrialDays: null,
+          discount: fakeDiscount(TEST_AMOUNTS[id]),
+          campaign: { id: 'test', endsOn: '2026-12-31' },
+        }
+      : { freeTrialDays: PACKAGES[id].period === 'lifetime' ? null : TEST_FREE_TRIAL_DAYS }),
   }))
+}
+
+/** A price ending in .99, like every price the stores were set to. */
+function fakeDiscount(full: number): { priceString: string; price: number } {
+  const price = Math.floor(full * TEST_CAMPAIGN_SHARE) + 0.99
+  return { priceString: `TEST $${price.toFixed(2)}`, price }
 }
 
 /**

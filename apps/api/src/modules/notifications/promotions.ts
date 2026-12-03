@@ -1,4 +1,5 @@
 import {
+  BLACK_FRIDAY_SALE,
   MARKETING_MIN_GAP_DAYS,
   PROMOTION_LOCAL_HOUR,
   QUOTA_KINDS,
@@ -11,6 +12,7 @@ import type { Db } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { sendNotificationEmail, type NotificationEmailContext } from '../../email/notify'
 import {
+  PROMOTION_ALWAYS_PAYWALL,
   PROMOTION_PAYWALL_SOURCE,
   promotionEmail,
   type PromotionScenario,
@@ -156,6 +158,30 @@ function pastTheFarewell(promotion: Promotion, candidate: PromotionCandidate): b
 }
 
 export const PROMOTIONS: Promotion[] = [
+  {
+    /*
+     * The Black Friday sale, once per free account, while the switch is on and
+     * the sale has not ended. First, because it is the only nudge with a
+     * closing date: anything below it is still true next week, and this is
+     * not. Free accounts only — somebody who holds Pro, paid for or given,
+     * is not who a sale on Pro is for, and telling a subscriber the price
+     * just halved is how a sale turns into refund requests.
+     *
+     * The percentage is the one the consoles were set to
+     * (`BLACK_FRIDAY_SALE`); the paywall it opens states its own, from the
+     * store's prices.
+     */
+    job: 'promo.blackFriday2026',
+    scenario: 'blackFriday',
+    type: 'promotions',
+    periodKey: () => 'once',
+    eligible: async ({ profile, now, db }) => {
+      if (now.getTime() >= Date.parse(BLACK_FRIDAY_SALE.endsAt)) return false
+      if ((profile.entitlement?.tier ?? 'free') !== 'free') return false
+      return (await getAppConfig(db)).flags.blackFridaySale
+    },
+    detail: () => ({ percent: BLACK_FRIDAY_SALE.percent }),
+  },
   {
     /*
      * First, because it is the one whose absence costs somebody everything
@@ -364,6 +390,7 @@ export const PROMOTIONS: Promotion[] = [
  * `promotions.test.ts` pins both orders.
  */
 const MONEY_BEFORE_TOKENS: readonly Promotion['job'][] = [
+  'promo.blackFriday2026',
   'promo.photo',
   'promo.streakRepair',
   'promo.away7',
@@ -520,7 +547,10 @@ async function pushIt(
   // A field beside the kind rather than a kind of its own: every installed
   // build knows `promotion` and opens Discover for it, and only a build that
   // reads `paywallSource` opens the paywall instead.
-  const paywallSource = paywallLinks ? PROMOTION_PAYWALL_SOURCE[promotion.scenario] : undefined
+  const paywallSource =
+    paywallLinks || PROMOTION_ALWAYS_PAYWALL.has(promotion.scenario)
+      ? PROMOTION_PAYWALL_SOURCE[promotion.scenario]
+      : undefined
   if (!notificationsAllowed(profile.settings?.notifications, promotion.type, 'push')) return
   for (const [locale, tokens] of await tokensByLocale(db, profile._id)) {
     if (tokens.length === 0) continue

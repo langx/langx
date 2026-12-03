@@ -1073,6 +1073,76 @@ Per store:
 21 October) and its per-month figure, so a dashboard edit that breaks the rule
 fails a test rather than shipping.
 
+## Black Friday 2026
+
+40% off the first month or first year of Pro, until the end of 31 December
+(Toronto). Why it is shaped this way: `decisions.md` → _A sale is an offering,
+and the app only reads it_. The app half shipped as an OTA; everything below is
+console work, and nothing in the repo can see whether it was done.
+
+Prices: half of nothing is written by hand. Each first-period price is the
+largest `.99` price point at or under 60% of that storefront's full price —
+$5.99 for $9.99, $47.99 for $79.99. The percentage in the mail, the push and
+the broadcast is `BLACK_FRIDAY_SALE.percent` and must match.
+
+### Open
+
+- [ ] **App Store, new subscribers:** on the monthly and the yearly product,
+      end the free one-week introductory offer at the sale's start; add an
+      introductory offer for the sale's window — monthly _Pay as you go, 1
+      month_, yearly _Pay up front, 1 year_ — at the sale price in every
+      territory; and schedule the one-week free trial again from 1 January
+      with no end date. Territories are written through the iris API as on 24
+      September and read back
+- [ ] **App Store, lapsed subscribers:** promotional offers `bf2026_monthly`
+      and `bf2026_yearly`, same shapes and prices. RevenueCat must hold the
+      In-App Purchase Key, or `getPromotionalOffer` returns nothing and the
+      purchase fails rather than charging full price
+- [ ] **Play:** an offer `bf-2026` on the `monthly` and `yearly` base plans —
+      eligibility _Developer determined_, one phase, one period, 40% off — tagged
+      `rc-ignore-offer`
+- [ ] **Web (RevenueCat Billing):** `langx_pro_monthly_bf26` ($9.99) and
+      `langx_pro_yearly_bf26` ($79.99), the `pro` entitlement, **no trial**, an
+      introductory price of one period at $5.99 / $47.99, eligibility _Didn't
+      have this subscription yet_
+- [ ] **Offering `black_friday_2026`:** `$rc_monthly` and `$rc_annual`, the
+      usual native products and the two web products above. Metadata:
+
+  ```json
+  {
+    "campaign": "bf2026",
+    "endsOn": "2026-12-31",
+    "iosPromoOffers": { "$rc_monthly": "bf2026_monthly", "$rc_annual": "bf2026_yearly" },
+    "playOfferId": "bf-2026"
+  }
+  ```
+
+- [ ] **Sandbox, before the rule goes live:** an iOS account that never
+      subscribed (introductory price), one that had the trial (promotional
+      offer), a Play licence tester, and a web sandbox purchase. Each shows
+      the first-period price on the card, the "then …" line, and lands Pro
+      after `/billing/refresh`
+- [ ] **Targeting rule:** all customers, offering `black_friday_2026`, live
+      until `2027-01-01 04:59 UTC`
+- [ ] **Announce:** `flags.blackFridaySale` on in the panel (mail and push, once
+      per free account, at 20:00 local), and the broadcast:
+
+  ```bash
+  cd apps/api && pnpm exec tsx --env-file=../../.env --env-file=../../.env.prod \
+    scripts/send-announcement.ts --id black-friday-2026 \
+    --body announcements/black-friday-2026 --local-hour 19 --audience free
+  ```
+
+  Send it to yourself from the panel, then re-run with `--confirm`.
+
+### Close, 1 January
+
+The Targeting rule ends and the App Store's trial returns by itself. By hand:
+
+- [ ] Play: deactivate the two `bf-2026` offers
+- [ ] `flags.blackFridaySale` off (the nudge stops at `endsAt` anyway)
+- [ ] App Store: the free trial is back on both products
+
 ## Calling is off until it is given a relay
 
 The API half of calling deploys dormant: with no relay configured,

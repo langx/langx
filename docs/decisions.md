@@ -9909,3 +9909,61 @@ written; this entry is what changed since.
 DSA Article 28 asks for streak pushes to be off by default for them. That is a
 rule about what is pushed at a minor rather than about who can reach one, so
 it is a separate decision and this change leaves it as it was.
+
+## A sale is an offering, and the app only reads it
+
+_1 December 2026._ Black Friday 2026: 40% off the **first** month or the first
+year of Pro, from now to the end of 31 December (Toronto), for anybody who does
+not already pay — never subscribed, or subscribed and lapsed. No free week
+during the sale, on any store: the discount takes its place.
+
+**A RevenueCat offering carries the whole sale.** `black_friday_2026` has the
+same `$rc_*` package ids as `default`, so `PACKAGES` does not change, and a
+Targeting rule makes it `current` for the sale's window — it starts and ends on
+its own. Its metadata says that a campaign is running and which store offer
+carries it (`apps/mobile/src/lib/campaign.ts`). Without that metadata the app
+behaves exactly as on any other day, which is why the code could merge before
+anything was set up in a console.
+
+Each store sells the first period its own way, and the app reads each one off
+the product data it already fetches:
+
+- **App Store, never subscribed:** the introductory offer — the slot the free
+  week lives in, and Apple allows one per group per Apple ID. For the sale it
+  holds a paid first period; the free week is scheduled back for 1 January.
+- **App Store, lapsed:** their introductory offer is spent, so a promotional
+  offer, signed per purchase. If it cannot be signed nothing is bought: the
+  card showed the discounted price, and charging the full one behind it is the
+  thing not to do.
+- **Play:** a "developer determined" offer on each base plan, tagged
+  `rc-ignore-offer` so RevenueCat never picks it by itself; the app buys that
+  option by name.
+- **Web:** two new RevenueCat Billing products without a trial and with an
+  introductory price. Web prices are immutable and so is a product's trial,
+  hence new products, in the campaign offering's web slots only. Not discount
+  codes: `purchases.purchase()` has no public parameter for one in the SDK we
+  ship, and an introductory price comes back through `getOfferings` like any
+  other, so the paywall reads it the same way.
+
+**The percentage is never written into the app.** The paywall computes it from
+the two prices the store reported (`discountPercent`), for the reason
+`planSaving.ts` gives for the yearly saving. The mail, the push and the
+broadcast cannot ask a store, so they say the one number the consoles were set
+to, `BLACK_FRIDAY_SALE.percent` in `packages/shared`.
+
+**Nobody who holds Pro is told.** The paywall shows a held plan instead of
+cards, so a subscriber never sees the sale. The nudge (`promo.blackFriday2026`)
+and the broadcast (`--audience free`) leave out every account whose
+`entitlement.tier` is not free — paid for or given. A subscriber reading that
+the price just fell is how a sale becomes refund requests, and their renewals
+are untouched.
+
+**One OTA, no build.** Every SDK call used — `getPromotionalOffer`,
+`purchaseDiscountedPackage`, `purchaseSubscriptionOption` — is already in
+`react-native-purchases` 10.10.
+
+**Known, and accepted for one month:** somebody can take the monthly discount,
+let it lapse and take it again inside December; and a build that never picked
+up the OTA shows full prices while the App Store still applies the
+introductory offer it holds. Steps to open and close the sale are in
+`release-runbook.md` → _Black Friday 2026_.

@@ -754,6 +754,8 @@ export const ADMIN = {
         'A first message to an account in its first days does not count against the sender’s new chats.',
       promoPaywallLinks:
         'The "free limits" and "plan ended" nudges open the paywall instead of Settings → Subscription and Discover.',
+      blackFridaySale:
+        'The Black Friday nudge, by mail and push, once to each free account that allows promotions. Stops by itself after 31 December. Prices are set in the stores, not here.',
       stickerGifts:
         'Giving a sticker pack to a chat partner — tokens spent on another person’s account.',
       whatsappStickers:

@@ -612,7 +612,7 @@ badge push was for the people who had already come back.
 
 ## 3. Promotions — `promotions.email` must allow it
 
-### The nine nudges
+### The ten nudges
 
 `modules/notifications/promotions.ts` — a table walked in **priority order**
 for each candidate. The first match is sent, the loop breaks, and
@@ -626,6 +626,7 @@ and leave the evening's real news with nowhere to go.
 
 | #   | Nudge                                   | Trigger                                                                                   | Kind       |
 | --- | --------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- |
+| 0   | Black Friday: 40% off Pro               | `flags.blackFridaySale` on, before `BLACK_FRIDAY_SALE.endsAt`, still on free; once each   | promotions |
 | 1   | Add a photo, and people will find you   | no `avatarUrl`, account > 48 h                                                            | promotions |
 | 2   | Your streak broke — repair it           | `streakRepairDay`: broke **yesterday**, repairable                                        | **streak** |
 | 3   | People are still practising without you | `lastActiveAt` 7–8 days ago (7–15 with the switch)                                        | promotions |

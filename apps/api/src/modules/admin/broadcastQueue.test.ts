@@ -288,6 +288,36 @@ describe('the in-app broadcast queue', () => {
     expect(recipients.flatMap((row) => row.participants ?? []).includes('banned')).toBe(false)
   })
 
+  it('leaves out everybody holding Pro when the audience is free accounts', async () => {
+    const pro = (store: string) =>
+      ({ tier: 'pro', store, willRenew: true, updatedAt: NOON }) as Profile['entitlement']
+    await Promise.all([
+      member('never-bought'),
+      member('lapsed', {
+        entitlement: { tier: 'free', updatedAt: NOON },
+      }),
+      member('subscriber', { entitlement: pro('app_store') }),
+      member('gifted', { entitlement: pro('gift') }),
+    ])
+    const job = await createBroadcast(db, {
+      id: 'sale',
+      bodies: { en: 'Black Friday' },
+      pushTitle: 'LangX',
+      createdBy: 'test',
+      audience: 'free',
+    })
+    expect(job.total).toBe(2)
+    await arm(db, 'sale')
+
+    expect(await runBroadcastQueuePass(db, push, NOON)).toEqual({ sent: 2 })
+    const recipients = (
+      await db.collection<{ participants?: string[] }>(COLLECTIONS.conversations).find({}).toArray()
+    ).flatMap((row) => row.participants ?? [])
+    expect(recipients).toEqual(expect.arrayContaining(['never-bought', 'lapsed']))
+    expect(recipients).not.toContain('subscriber')
+    expect(recipients).not.toContain('gifted')
+  })
+
   it('sends nothing while it is a draft, and nothing once it is paused', async () => {
     await member('frida')
     await createBroadcast(db, {

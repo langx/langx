@@ -35,10 +35,14 @@
  * of as fast as the UTC window allows — a day to go round rather than an hour,
  * and nobody's push lands at night. Read only when the draft is written.
  *
+ * `--audience free` leaves out everybody who holds Pro, paid for or given —
+ * for an announcement of a sale, which is not news to somebody who already
+ * bought what is on sale. Read only when the draft is written.
+ *
  * Usage:
  *   pnpm --filter @langx/api exec tsx --env-file=../../.env \
  *     scripts/send-announcement.ts --id 2026-09-copilot --body announcements/copilot \
- *     [--local-hour 19] [--confirm]
+ *     [--local-hour 19] [--audience free] [--confirm]
  *
  * Without `--confirm` it writes the draft and stops there — which is a real
  * preview now rather than a printed one: the row is in the panel, where it can
@@ -50,8 +54,10 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  BROADCAST_AUDIENCES,
   broadcastInteractiveSchema,
   SUPPORTED_LOCALES,
+  type BroadcastAudience,
   type BroadcastInteractive,
   type Locale,
   type MessageMedia,
@@ -155,6 +161,14 @@ async function main(): Promise<void> {
     throw new Error(`--local-hour must be a whole hour, 0-23 — got "${hourFlag}"`)
   }
 
+  const audienceFlag = flag('audience') ?? 'everyone'
+  if (!(BROADCAST_AUDIENCES as readonly string[]).includes(audienceFlag)) {
+    throw new Error(
+      `--audience must be one of ${BROADCAST_AUDIENCES.join(', ')} — got "${audienceFlag}"`,
+    )
+  }
+  const audience = audienceFlag as BroadcastAudience
+
   const env = loadEnv()
   const bodies = loadBodies(dir)
   const interactive = loadInteractive(dir)
@@ -191,11 +205,13 @@ async function main(): Promise<void> {
         ...(localHour !== undefined ? { localHour } : {}),
         pushTitle: 'LangX',
         createdBy: 'script:send-announcement',
+        audience,
       }))
 
     console.log(`announcement ${slug} on ${env.MONGODB_DB}`)
     console.log(`  status:     ${job.status}${existing ? ' (already queued — left as it is)' : ''}`)
     console.log(`  recipients: ${job.total}`)
+    console.log(`  audience:   ${job.audience ?? 'everyone'}`)
     console.log(`  locales:    ${Object.keys(job.bodies).join(', ')}`)
     console.log(`  interactive: ${job.interactive?.kind ?? 'none'}`)
     console.log(

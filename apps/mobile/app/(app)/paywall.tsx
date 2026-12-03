@@ -59,6 +59,7 @@ import {
   showsViewerCount,
   type PaywallRoad,
 } from '../../src/lib/paywallRoad'
+import { discountPercent } from '../../src/lib/campaign'
 import { planPrice } from '../../src/lib/planPrice'
 import { PRODUCT_TEXT_SCALE } from '../../src/lib/productPage'
 import {
@@ -479,21 +480,29 @@ export default function PaywallScreen() {
         // that nothing renews, never "Cancel anytime".
         offer.period === 'lifetime'
         ? `${t('paywall.pricePerPeriod', { price: billedPrice, period: billedPeriod })} · ${t('paywall.lifetimeDetail')}`
-        : trialDays !== null
-          ? `${
-              trialWeeks !== null
-                ? t('paywall.trialWeeks', {
-                    count: trialWeeks,
-                    price: billedPrice,
-                    period: billedPeriod,
-                  })
-                : t('paywall.trialTerms', {
-                    count: trialDays,
-                    price: billedPrice,
-                    period: billedPeriod,
-                  })
-            } · ${t('paywall.cancelAnytime')}`
-          : t('paywall.renewsSummary', { price: billedPrice, period: billedPeriod })
+        : // A campaign's first period, then the price it renews at — the
+          // whole sequence, as 3.1.2 asks for any introductory price.
+          offer.discount
+          ? `${t(offer.period === 'yearly' ? 'paywall.introTermsYear' : 'paywall.introTermsMonth', {
+              intro: emphasise(offer.discount.priceString),
+              price: billedPrice,
+              period: billedPeriod,
+            })} · ${t('paywall.cancelAnytime')}`
+          : trialDays !== null
+            ? `${
+                trialWeeks !== null
+                  ? t('paywall.trialWeeks', {
+                      count: trialWeeks,
+                      price: billedPrice,
+                      period: billedPeriod,
+                    })
+                  : t('paywall.trialTerms', {
+                      count: trialDays,
+                      price: billedPrice,
+                      period: billedPeriod,
+                    })
+              } · ${t('paywall.cancelAnytime')}`
+            : t('paywall.renewsSummary', { price: billedPrice, period: billedPeriod })
       : null
 
   // Over a gate, the reasons lead and the whole table follows the plans; with
@@ -525,6 +534,39 @@ export default function PaywallScreen() {
     tier === 'free' && (remaining === 0 || (remaining === undefined && road === 'chatLimit'))
   if (spent) {
     contextLines.push({ icon: 'clock', text: chatLimitLine })
+  }
+  /*
+   * A running sale, named once, above the plans it applies to. Its percentage
+   * is the largest the store's own prices give (`campaign.ts`), and its last
+   * day comes from the offering — the app holds neither. Never over a plan
+   * already paid for: somebody who subscribes is not who the sale is for, and
+   * the cards it describes are not on their screen.
+   */
+  const sale = isCurrent
+    ? null
+    : tierOffers.find((item) => item.discount && item.campaign)?.campaign
+  const salePercent = Math.max(
+    0,
+    ...tierOffers.map((item) =>
+      item.discount ? (discountPercent(item.price, item.discount) ?? 0) : 0,
+    ),
+  )
+  if (sale && salePercent > 0) {
+    contextLines.unshift({
+      icon: 'tag',
+      text: sale.endsOn
+        ? t('paywall.campaignUntil', {
+            percent: salePercent,
+            // A calendar day, not an instant: read in UTC so nobody east or
+            // west of the dashboard sees the day before or after.
+            date: new Date(`${sale.endsOn}T12:00:00Z`).toLocaleDateString(locale, {
+              day: 'numeric',
+              month: 'long',
+              timeZone: 'UTC',
+            }),
+          })
+        : t('paywall.campaign', { percent: salePercent }),
+    })
   }
   if (road === 'viewers' && showsViewerCount(weekPeople)) {
     contextLines.push({ icon: 'eye', text: t('paywall.viewersWeek', { count: weekPeople }) })
@@ -918,8 +960,30 @@ function cardCopy(
   monthly: PurchaseOffer | undefined,
   t: ReturnType<typeof useT>,
 ): Omit<Parameters<typeof PlanCard>[0], 'selected' | 'onSelect'> {
-  const { billed, period, perMonth, saving } = planPrice(offer, monthly)
+  const { billed, period, perMonth, saving, intro } = planPrice(offer, monthly)
   const title = t(PERIOD_LABEL[period])
+  /*
+   * A discounted first period: the card's largest words are what the first
+   * month or year costs, and the badge says what it saves and what it renews
+   * at. Lifetime has no period to discount.
+   */
+  if (intro !== null && period !== 'lifetime') {
+    const price = t(period === 'yearly' ? 'paywall.introFirstYear' : 'paywall.introFirstMonth', {
+      price: billed,
+    })
+    const then = t('paywall.introThen', { price: intro.renews, period: t(PERIOD_PHRASE[period]) })
+    const badge =
+      intro.percent !== null
+        ? `${t('paywall.introOff', { percent: intro.percent })} · ${then}`
+        : then
+    return {
+      title,
+      price,
+      badge,
+      detail: null,
+      accessibilityLabel: [title, price, badge].join('. '),
+    }
+  }
   const price = t('paywall.pricePerPeriod', { price: billed, period: t(PERIOD_PHRASE[period]) })
   const month =
     perMonth !== null

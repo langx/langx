@@ -35,12 +35,34 @@ export const PAYWALL_RULES = {
  * are the same sentence on the same evening, and `notification_opened`
  * already tells a tapped push from a followed link.
  */
-export const PROMOTION_PAYWALL_SOURCES = ['nudge_limits', 'nudge_win_back'] as const
+export const PROMOTION_PAYWALL_SOURCES = [
+  'nudge_limits',
+  'nudge_win_back',
+  'nudge_black_friday',
+] as const
 export type PromotionPaywallSource = (typeof PROMOTION_PAYWALL_SOURCES)[number]
 
 export function isPromotionPaywallSource(value: unknown): value is PromotionPaywallSource {
   return (PROMOTION_PAYWALL_SOURCES as readonly unknown[]).includes(value)
 }
+
+/**
+ * The Black Friday 2026 sale, as the server needs to know it to announce it.
+ *
+ * The paywall never reads this. Its prices, and the percentage it states,
+ * come from the store's own offers (`apps/mobile/src/lib/campaign.ts`); a
+ * figure written into the app would stop being true the first time a
+ * storefront was edited. A mail and a push cannot ask a store, so the number
+ * they say lives here, once, and has to match what the consoles were set to
+ * — `docs/release-runbook.md` → _Black Friday 2026_.
+ *
+ * `endsAt` is the end of 31 December in Toronto. The nudge stops there even
+ * if `flags.blackFridaySale` is left on.
+ */
+export const BLACK_FRIDAY_SALE = {
+  percent: 40,
+  endsAt: '2027-01-01T05:00:00.000Z',
+} as const
 
 /**
  * The paywall's path, naming the road. The same path on the web build and in

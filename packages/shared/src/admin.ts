@@ -322,6 +322,10 @@ export function broadcastTickShare(now: Date): number {
 export const BROADCAST_STATUSES = ['draft', 'queued', 'sending', 'paused', 'done'] as const
 export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number]
 
+/** Who a broadcast may reach; see `broadcastCreateSchema`. */
+export const BROADCAST_AUDIENCES = ['everyone', 'free'] as const
+export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number]
+
 /**
  * The slug is the primary key, so "you cannot start the same broadcast twice"
  * is the database's answer rather than a check. Same shape as the `--id` the
@@ -338,6 +342,13 @@ export const broadcastCreateSchema = z
     /** One body per locale. `en` is required — it is the fallback. */
     bodies: z.record(z.string(), z.string().trim().min(1).max(4000)),
     pushTitle: z.string().trim().min(1).max(60).default('LangX'),
+    /**
+     * `free` leaves out every account that holds Pro, paid for or given — an
+     * announcement of a sale is not for somebody who already bought what is
+     * on sale. Fixed at create, like the slug: the count the panel shows is
+     * the audience it was armed with.
+     */
+    audience: z.enum(BROADCAST_AUDIENCES).default('everyone'),
   })
   .refine((input) => typeof input.bodies.en === 'string', {
     message: 'An English body is required — it is the fallback',

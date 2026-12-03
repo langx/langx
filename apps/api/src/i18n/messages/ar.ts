@@ -106,6 +106,8 @@ export const ar: Localized<ServerMessages> = {
         other: '{count} رمز في الانتظار',
       },
       tokensWaitingBody: 'افتح محفظتك.',
+      blackFridayTitle: 'الجمعة السوداء: خصم {percent}% على Pro',
+      blackFridayBody: 'على شهرك أو سنتك الأولى، حتى 31 ديسمبر.',
       inviteFriendTitle: 'ادعُ صديقاً',
       inviteFriendBody: 'ستحصلان كلاكما على رموز.',
     },
@@ -581,6 +583,13 @@ export const ar: Localized<ServerMessages> = {
         'الرموز تشتري تجميد السلسلة وإصلاح الأيام والإطارات والألقاب. رموزك لم تُستخدم منذ أسبوعين.',
 
       tokensWaitingButton: 'افتح محفظتي',
+
+      blackFridaySubject: 'الجمعة السوداء: خصم {percent}% على شهرك أو سنتك الأولى في Pro',
+
+      blackFridayBody:
+        'حتى 31 ديسمبر، يكلّف شهرك الأول أو سنتك الأولى في Pro أقل بنسبة {percent}%. بعد ذلك يتجدد بالسعر المعتاد، ويمكنك الإلغاء في أي وقت.',
+
+      blackFridayButton: 'اطّلع على العرض',
 
       inviteFriendSubject: 'التدرب مع شخص تعرفه أفضل',
 

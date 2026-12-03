@@ -12,6 +12,7 @@ describe('planPrice', () => {
       period: 'yearly',
       perMonth: '$6.66',
       saving: { months: 3 },
+      intro: null,
     })
   })
 
@@ -21,6 +22,7 @@ describe('planPrice', () => {
       period: 'monthly',
       perMonth: null,
       saving: null,
+      intro: null,
     })
   })
 
@@ -31,6 +33,7 @@ describe('planPrice', () => {
       period: 'lifetime',
       perMonth: null,
       saving: null,
+      intro: null,
     })
   })
 
@@ -56,5 +59,20 @@ describe('planPrice', () => {
   it('claims no saving without a monthly plan to measure against', () => {
     expect(planPrice(yearly, undefined).saving).toBeNull()
     expect(planPrice(yearly, undefined).billed).toBe('$79.99')
+  })
+
+  /** A campaign's first period is the charge the tap makes, so it leads. */
+  it('leads a discounted plan with the first period, and says what it renews at', () => {
+    const discount = { priceString: '$47.99', price: 47.99 }
+    expect(planPrice({ ...yearly, discount }, monthly)).toEqual({
+      billed: '$47.99',
+      period: 'yearly',
+      perMonth: null,
+      saving: null,
+      intro: { renews: '$79.99', percent: 40 },
+    })
+    expect(
+      planPrice({ ...monthly, discount: { priceString: '$5.99', price: 5.99 } }, monthly).intro,
+    ).toEqual({ renews: '$9.99', percent: 40 })
   })
 })

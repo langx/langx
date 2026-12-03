@@ -5,6 +5,7 @@ import { packageDefinition, type Locale } from '@langx/shared'
 // `purchases.ts` follows for the native SDK.
 import type * as PurchasesSdk from '@revenuecat/purchases-js'
 import { currentLocale } from '../i18n/runtime'
+import { parseCampaign, webDiscount } from './campaign'
 import { TERMS_URL } from './externalLinks'
 import type { PurchaseOffer, PurchaseOutcome } from './purchases'
 import type * as WebBillingContract from './webBilling'
@@ -205,6 +206,10 @@ export async function getWebBillingOffers(): Promise<PurchaseOffer[]> {
   try {
     const offerings = await purchases.getOfferings()
     const available = offerings.current?.availablePackages ?? []
+    // The web offering carries the same campaign metadata as the native one;
+    // only the id and the last day matter here, because the discount itself is
+    // the product's own introductory price and the checkout applies it.
+    const campaign = parseCampaign(offerings.current?.metadata)
     packagesById.clear()
 
     const offers: PurchaseOffer[] = []
@@ -216,6 +221,7 @@ export async function getWebBillingOffers(): Promise<PurchaseOffer[]> {
       // RevenueCat's own monthly conversion of the base phase, formatted by
       // it — the one number this file may show that is not the charge itself.
       const perMonth = product.defaultSubscriptionOption?.base.pricePerMonth?.formattedPrice
+      const discount = webDiscount(product.introPricePhase)
       offers.push({
         id: pkg.identifier,
         tier: definition.tier,
@@ -225,7 +231,13 @@ export async function getWebBillingOffers(): Promise<PurchaseOffer[]> {
         ...(perMonth ? { perMonthPriceString: perMonth } : {}),
         period: definition.period,
         price: product.price.amountMicros / MICROS_PER_UNIT,
-        freeTrialDays: freeTrialDays(product.freeTrialPhase),
+        // A trial and an introductory price can both sit on a web product, the
+        // trial first. The campaign's products carry no trial, so with a
+        // discount there is none to state; this keeps it that way should one
+        // be configured by mistake, rather than promising both.
+        freeTrialDays: discount ? null : freeTrialDays(product.freeTrialPhase),
+        ...(discount ? { discount } : {}),
+        ...(campaign ? { campaign: { id: campaign.id, endsOn: campaign.endsOn } } : {}),
       })
     }
     return offers

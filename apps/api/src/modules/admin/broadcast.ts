@@ -1,5 +1,6 @@
 import {
   resolveInteractive,
+  type BroadcastAudience,
   type BroadcastInteractive,
   type BroadcastStatus,
   type Locale,
@@ -90,6 +91,8 @@ export interface BroadcastJob {
    * that, and the reason is in `sendBroadcastTest`.
    */
   rev?: number
+  /** `free` skips anybody holding Pro. Absent on rows from before it existed: everyone. */
+  audience?: BroadcastAudience
   /** The audience counted at create — a number to watch progress against. */
   total: number
   sent: number
@@ -109,12 +112,18 @@ export interface BroadcastJob {
  * announcement at somebody we suspended last week is the wrong call, and
  * `requireAuth` would refuse them the app it invited them into.
  */
-export function broadcastAudience(now: Date = new Date()) {
+export function broadcastAudience(
+  now: Date = new Date(),
+  audience: BroadcastAudience = 'everyone',
+) {
   return {
     deletedAt: { $exists: false },
     guest: { $exists: false },
     official: { $exists: false },
     ...notSuspended(now),
+    // `null` in `$in` also matches a profile with no entitlement at all,
+    // which is what every account that never bought anything looks like.
+    ...(audience === 'free' ? { 'entitlement.tier': { $in: [null, 'free'] } } : {}),
   }
 }
 
@@ -122,8 +131,14 @@ export function broadcasts(db: Db) {
   return db.collection<BroadcastJob>(COLLECTIONS.broadcastQueue)
 }
 
-export async function countBroadcastAudience(db: Db, now: Date = new Date()): Promise<number> {
-  return db.collection<Profile>(COLLECTIONS.profiles).countDocuments(broadcastAudience(now))
+export async function countBroadcastAudience(
+  db: Db,
+  now: Date = new Date(),
+  audience: BroadcastAudience = 'everyone',
+): Promise<number> {
+  return db
+    .collection<Profile>(COLLECTIONS.profiles)
+    .countDocuments(broadcastAudience(now, audience))
 }
 
 export async function createBroadcast(
@@ -136,9 +151,11 @@ export async function createBroadcast(
     localHour?: number
     pushTitle: string
     createdBy: string
+    audience?: BroadcastAudience
   },
   now: Date = new Date(),
 ): Promise<BroadcastJob> {
+  const audience = input.audience ?? 'everyone'
   const job: BroadcastJob = {
     _id: input.id,
     bodies: input.bodies,
@@ -151,7 +168,8 @@ export async function createBroadcast(
     status: 'draft',
     createdAt: now,
     createdBy: input.createdBy,
-    total: await countBroadcastAudience(db, now),
+    ...(audience === 'everyone' ? {} : { audience }),
+    total: await countBroadcastAudience(db, now, audience),
     sent: 0,
     failed: 0,
     rev: 1,
