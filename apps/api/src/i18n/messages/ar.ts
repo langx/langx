@@ -830,6 +830,14 @@ export const ar: Localized<ServerMessages> = {
       many: '🔥 سلسلتك وصلت إلى {days}، أحسنت! تقديرًا لك، {count} أسبوعًا من Pro هدية منّا.',
       other: '🔥 سلسلتك وصلت إلى {days}، أحسنت! تقديرًا لك، {count} أسبوع من Pro هدية منّا.',
     },
+    introPartner: {
+      zero: '🎁 أهداك {name} {count} أسبوع من LangX Pro. اشكره في محادثتكما!',
+      one: '🎁 أهداك {name} أسبوعًا من LangX Pro. اشكره في محادثتكما!',
+      two: '🎁 أهداك {name} أسبوعين من LangX Pro. اشكره في محادثتكما!',
+      few: '🎁 أهداك {name} {count} أسابيع من LangX Pro. اشكره في محادثتكما!',
+      many: '🎁 أهداك {name} {count} أسبوعًا من LangX Pro. اشكره في محادثتكما!',
+      other: '🎁 أهداك {name} {count} أسبوع من LangX Pro. اشكره في محادثتكما!',
+    },
     introCode: {
       zero: '🎟️ نجح الرمز {code}: {count} شهر من LangX Pro لك.',
       one: '🎟️ نجح الرمز {code}: شهر من LangX Pro لك.',

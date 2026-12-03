@@ -1,8 +1,11 @@
 import {
   ERROR_CODES,
   giftCodeRedeemSchema,
+  giveProPartnerGiftSchema,
   revenueCatWebhookBodySchema,
+  shortDisplayName,
   type GiftCodeRedeemResult,
+  type ProPartnerGiftResult,
   type ProWeekRecapResponse,
 } from '@langx/shared'
 import { timingSafeEqual } from 'node:crypto'
@@ -12,7 +15,8 @@ import { ApiError } from '../lib/ApiError'
 import { requireMember } from '../middleware/requireAuth'
 import { asFakeRevenueCat } from '../modules/billing/fakeRevenueCat'
 import { redeemGiftCode } from '../modules/billing/giftCodes'
-import { grantProGiftNow } from '../modules/billing/proGifts'
+import { grantProGiftNow, type ProGiftDeps } from '../modules/billing/proGifts'
+import { getProPartnerGiftOptions, giveProPartnerGift } from '../modules/billing/proPartnerGifts'
 import { acknowledgeProWeekRecap, readProWeekRecap } from '../modules/billing/proWeek'
 import { refreshEntitlement } from '../modules/billing/refresh'
 import { processRevenueCatWebhook } from '../modules/billing/webhook'
@@ -107,22 +111,50 @@ export const billingRoutes: FastifyPluginAsyncZod = async (app) => {
       }
 
       const granted =
-        (await grantProGiftNow(
-          db,
-          {
-            revenueCat: app.revenueCat,
-            email: app.email,
-            fanOut: (delivery, { push }) =>
-              fanOutMessage(app, app.io, delivery.conversation, delivery.message, {
-                pushWhenAway: push,
-              }),
-            warn: (error, message) => request.log.warn({ err: error }, message),
-          },
-          outcome.gift._id,
-        )) ?? outcome.gift
+        (await grantProGiftNow(db, grantDeps(request.log), outcome.gift._id)) ?? outcome.gift
 
       const result: GiftCodeRedeemResult = {
         months: granted.months,
+        endsAt: granted.endsAt ? granted.endsAt.toISOString() : null,
+        status: granted.status === 'granted' ? 'granted' : 'pending',
+      }
+      return reply.send(result)
+    },
+  )
+
+  /**
+   * What the plan screen's "Give a week of Pro" card draws — see
+   * `getProPartnerGiftOptions`. Always 200: a refusal is the card's state,
+   * not an error.
+   */
+  app.get('/me/pro-gift/options', { preHandler: requireMember }, async (request, reply) => {
+    return reply.send(await getProPartnerGiftOptions(app.mongo.db, request.userId))
+  })
+
+  /**
+   * A paying subscriber gives the other person in a thread a week of Pro,
+   * granted at once like a gift code so the sheet can say it landed. Refused
+   * as `disabled` where nothing could grant it. REST only: no socket event
+   * reaches this, so there is no second door to guard.
+   */
+  app.post(
+    '/me/pro-gift',
+    { preHandler: requireMember, schema: { body: giveProPartnerGiftSchema } },
+    async (request, reply) => {
+      const db = app.mongo.db
+      if (!app.env.REVENUECAT_SECRET_API_KEY && !app.env.REVENUECAT_FAKE_STORE) {
+        throw new ApiError(ERROR_CODES.PRO_PARTNER_GIFT_REFUSED, 'Gifting Pro is not available', {
+          reason: 'disabled',
+        })
+      }
+      const { gift, recipient } = await giveProPartnerGift(
+        db,
+        request.userId,
+        request.body.conversationId,
+      )
+      const granted = (await grantProGiftNow(db, grantDeps(request.log), gift._id)) ?? gift
+      const result: ProPartnerGiftResult = {
+        displayName: shortDisplayName(recipient.displayName ?? recipient.handle),
         endsAt: granted.endsAt ? granted.endsAt.toISOString() : null,
         status: granted.status === 'granted' ? 'granted' : 'pending',
       }
@@ -150,6 +182,19 @@ export const billingRoutes: FastifyPluginAsyncZod = async (app) => {
   })
 
   if (app.env.REVENUECAT_FAKE_STORE) registerTestStoreRoute(app)
+
+  /** What a gift granted from a request needs: the store, the mail, the @langx fan-out. */
+  function grantDeps(log: { warn: (obj: object, msg: string) => void }): ProGiftDeps {
+    return {
+      revenueCat: app.revenueCat,
+      email: app.email,
+      fanOut: (delivery, { push }) =>
+        fanOutMessage(app, app.io, delivery.conversation, delivery.message, {
+          pushWhenAway: push,
+        }),
+      warn: (error, message) => log.warn({ err: error }, message),
+    }
+  }
 }
 
 /**

@@ -634,6 +634,10 @@ export const ptBR: Localized<ServerMessages> = {
       other:
         '🔥 {days} dias seguidos, que dedicação! Para agradecer, a gente te dá {count} semanas de Pro.',
     },
+    introPartner: {
+      one: '🎁 {name} te deu {count} semana de LangX Pro. Agradeça na conversa de vocês!',
+      other: '🎁 {name} te deu {count} semanas de LangX Pro. Agradeça na conversa de vocês!',
+    },
     introCode: {
       one: '🎟️ O código {code} funcionou: {count} mês de LangX Pro é seu.',
       other: '🎟️ O código {code} funcionou: {count} meses de LangX Pro são seus.',

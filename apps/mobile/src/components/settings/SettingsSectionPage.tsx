@@ -3,6 +3,7 @@ import { useV3Home } from '../../hooks/useV3Home'
 import { useT } from '../../i18n'
 import { goBackTo } from '../../lib/navigation'
 import { settingsSection, type SettingsSectionId } from '../../lib/settingsRegistry'
+import { ProPerksBlock } from '../ProPerksBlock'
 import { Screen } from '../ui/Screen'
 import { ScreenHeader } from '../ui/ScreenHeader'
 import { SettingsRow } from './SettingsRow'
@@ -34,6 +35,8 @@ function CurrentSectionPage({ id }: { id: SettingsSectionId }) {
           last={index === section.items.length - 1}
         />
       ))}
+      {/* Not a registry row: it draws itself only for a paying subscriber. */}
+      {id === 'plan' ? <ProPerksBlock /> : null}
     </Screen>
   )
 }

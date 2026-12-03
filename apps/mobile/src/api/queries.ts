@@ -36,6 +36,9 @@ import {
   type MessageGift,
   type GiveStickerPackInput,
   type StickerGiftOptions,
+  type GiveProPartnerGiftInput,
+  type ProPartnerGiftOptions,
+  type ProPartnerGiftResult,
   type StickerGiftResult,
   type BroadcastInteractive,
   type MessageInteractive,
@@ -290,6 +293,7 @@ export const keys = {
   wallet: ['wallet'] as const,
   /** Under `wallet`, so a purchase's invalidation refreshes who can be given a pack. */
   stickerGiftOptions: (packId: string) => ['wallet', 'stickerGifts', packId] as const,
+  proGiftOptions: ['proGift', 'options'] as const,
   badges: ['badges'] as const,
   referrals: ['referrals'] as const,
   /**
@@ -2589,6 +2593,33 @@ export function useStickerGiftOptions(packId: string, enabled: boolean) {
         `/me/wallet/sticker-gifts/options?packId=${encodeURIComponent(packId)}`,
       ),
     enabled,
+  })
+}
+
+/**
+ * Whether this subscriber can give a week of Pro this month, and to whom —
+ * behind `flags.proPerks`. The caller passes `enabled`.
+ */
+export function useProGiftOptions(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.proGiftOptions,
+    queryFn: () => api.get<ProPartnerGiftOptions>('/me/pro-gift/options'),
+    enabled,
+  })
+}
+
+/**
+ * Give a chat partner a week of Pro. The server keys the gift on the giver's
+ * month, so a retry of the same tap is answered with the same gift.
+ */
+export function useGiveProGift() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: GiveProPartnerGiftInput) =>
+      api.post<ProPartnerGiftResult>('/me/pro-gift', input),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: keys.proGiftOptions })
+    },
   })
 }
 

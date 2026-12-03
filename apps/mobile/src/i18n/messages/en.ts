@@ -3512,6 +3512,7 @@ export const en = {
     reportReward: 'Report reward',
     moderatorReward: 'Moderator reward',
     adminGift: 'Gift from LangX',
+    proMonthly: 'Pro monthly gift',
     echo: 'Echo session',
   },
 
@@ -3553,6 +3554,42 @@ export const en = {
     addToWhatsAppFailed: 'WhatsApp did not open. Try again in a moment.',
     addToTelegram: 'Add to Telegram',
     seePack: 'See the pack',
+  },
+
+  /**
+   * What paying for Pro brings beyond the plan, on the plan page, behind
+   * `flags.proPerks`: the monthly tokens and a week of Pro to give a chat
+   * partner. Drawn only for a plan bought in a store and past its free week.
+   */
+  proPerks: {
+    monthlyTitle: { one: '{amount} token every month', other: '{amount} tokens every month' },
+    monthlyBody: 'Added to your wallet at the start of each month while you pay for Pro.',
+    giftTitle: 'Give a week of Pro',
+    giftBody: 'Once a month, give somebody you talk to Pro. It costs you nothing.',
+    giftUsed: 'This month’s gift is given. The next one opens on {date}.',
+    giftButton: 'Choose a partner',
+    pickTitle: 'Who gets Pro?',
+    pickNote: 'People you talk to. Your own plan does not change.',
+    empty: 'Nobody to give to yet. A gift goes to somebody you talk to.',
+    stateKeepTalking: 'Keep talking a little longer',
+    stateAlreadyPro: 'Already has Pro',
+    stateUnavailable: 'Can’t be given a gift',
+    rowAccessibility: '{name}, {state}',
+    confirmTitle: {
+      one: 'Give {name} {count} week of Pro?',
+      other: 'Give {name} {count} weeks of Pro?',
+    },
+    confirmBody: 'We’ll tell them it’s from you. Nothing is charged, to you or to them.',
+    confirm: 'Give Pro',
+    sent: '{name} has Pro now. We told them it’s from you.',
+    sentPending: 'Your gift to {name} is on its way.',
+    failedTitle: 'Couldn’t give the gift',
+    refusalKeepTalking: 'Talk a little longer first, then try again.',
+    refusalAlreadyPro: 'They already have Pro.',
+    refusalMonthly: 'This month’s gift is already given.',
+    refusalNotPaying: 'Only a Pro plan you pay for can give Pro.',
+    refusalUnavailable: 'A gift can’t be given to this person.',
+    refusalGeneric: 'Something went wrong. Try again in a moment.',
   },
 
   /**

@@ -3144,6 +3144,7 @@ export const ptBR: Localized<EnMessages> = {
     reportReward: 'Recompensa por denúncia',
     moderatorReward: 'Recompensa de moderação',
     adminGift: 'Presente do LangX',
+    proMonthly: 'Presente mensal do Pro',
     echo: 'Sessão do Echo',
   },
 
@@ -3186,6 +3187,38 @@ export const ptBR: Localized<EnMessages> = {
     addToWhatsAppFailed: 'O WhatsApp não abriu. Tente de novo daqui a pouco.',
     addToTelegram: 'Adicionar ao Telegram',
     seePack: 'Ver o pacote',
+  },
+
+  proPerks: {
+    monthlyTitle: { one: '{amount} token todo mês', other: '{amount} tokens todo mês' },
+    monthlyBody: 'Adicionados à sua carteira no início de cada mês enquanto você paga o Pro.',
+    giftTitle: 'Dê uma semana de Pro',
+    giftBody:
+      'Uma vez por mês, dê Pro para alguém com quem você conversa. Não custa nada para você.',
+    giftUsed: 'O presente deste mês já foi dado. O próximo abre em {date}.',
+    giftButton: 'Escolher alguém',
+    pickTitle: 'Quem ganha o Pro?',
+    pickNote: 'Pessoas com quem você conversa. O seu plano não muda.',
+    empty: 'Ainda não há para quem dar. O presente vai para alguém com quem você conversa.',
+    stateKeepTalking: 'Conversem mais um pouco',
+    stateAlreadyPro: 'Já tem Pro',
+    stateUnavailable: 'Não pode receber presentes',
+    rowAccessibility: '{name}, {state}',
+    confirmTitle: {
+      one: 'Dar {count} semana de Pro para {name}?',
+      other: 'Dar {count} semanas de Pro para {name}?',
+    },
+    confirmBody: 'Vamos dizer que é seu. Nada é cobrado, nem de você nem da outra pessoa.',
+    confirm: 'Dar Pro',
+    sent: '{name} agora tem Pro. Dissemos que é seu.',
+    sentPending: 'Seu presente para {name} está a caminho.',
+    failedTitle: 'Não foi possível dar o presente',
+    refusalKeepTalking: 'Conversem mais um pouco e tente de novo.',
+    refusalAlreadyPro: 'Essa pessoa já tem Pro.',
+    refusalMonthly: 'O presente deste mês já foi dado.',
+    refusalNotPaying: 'Só um plano Pro pago pode dar Pro.',
+    refusalUnavailable: 'Não é possível dar presente para essa pessoa.',
+    refusalGeneric: 'Algo deu errado. Tente de novo daqui a pouco.',
   },
 
   stickerGift: {

@@ -3,6 +3,7 @@ import {
   TIER_ENTITLEMENTS,
   addMonthsUtc,
   effectivePlanTier,
+  shortDisplayName,
   webUrl,
   type Locale,
   type ProGiftReminderKey,
@@ -89,6 +90,8 @@ export interface ProGift {
    * whatever the `_id` says.
    */
   welcome?: 1 | 2
+  /** Who gave it, on a `partner` gift — the paying subscriber whose month it used. */
+  giverId?: string
   status: ProGiftStatus
   /** `null` until the first attempt decides it; fixed from then on. */
   endsAt: Date | null
@@ -141,6 +144,13 @@ export const proGiftKey = {
   code: (codeId: string, userId: string): string => `code:${codeId}:${userId}`,
   /** The Pro Week's two weeks; `welcome_once` holds the same line on `{userId, welcome}`. */
   welcome: (week: 1 | 2, userId: string): string => `welcome:${week}:${userId}`,
+  /**
+   * A subscriber's gift to a partner, by its slot in the giver's calendar
+   * month: the slots run from 0 below `PRO_PARTNER_GIFT_RULES.sendsPerMonth`,
+   * so the monthly cap is the key space, as `referralWeek`'s yearly one is.
+   */
+  partner: (giverId: string, month: string, slot: number): string =>
+    `partner:${giverId}:${month}:${slot}`,
 }
 
 /** The one entitlement Pro is granted under. */
@@ -201,6 +211,7 @@ export async function queueProGift(
     | 'code'
     | 'invitee'
     | 'welcome'
+    | 'giverId'
   >,
   now: Date = new Date(),
 ): Promise<{ gift: ProGift; created: boolean }> {
@@ -215,6 +226,7 @@ export async function queueProGift(
     ...(input.code ? { code: input.code } : {}),
     ...(input.invitee ? { invitee: input.invitee } : {}),
     ...(input.welcome ? { welcome: input.welcome } : {}),
+    ...(input.giverId ? { giverId: input.giverId } : {}),
     status: 'pending',
     endsAt: null,
     lockedUntil: now,
@@ -591,7 +603,7 @@ async function notifyProGift(
   const date = formatGiftDate(gift.endsAt, reader.locale, reader.timezone)
   const count = gift.months
 
-  const intro = introFor(gift, t, count)
+  const intro = introFor(gift, t, count, await giverNameOf(db, gift))
 
   await sayFromLangx(
     db,
@@ -622,7 +634,12 @@ async function notifyProGift(
  * `ProGiftSource` does not compile until it has a sentence of its own —
  * rather than quietly borrowing the streak's.
  */
-function introFor(gift: ProGift, t: ReturnType<typeof translator>, count: number): string {
+function introFor(
+  gift: ProGift,
+  t: ReturnType<typeof translator>,
+  count: number,
+  giverName: string | null,
+): string {
   switch (gift.source) {
     case 'admin':
       return gift.weeks && !gift.months
@@ -649,7 +666,18 @@ function introFor(gift: ProGift, t: ReturnType<typeof translator>, count: number
     case 'welcome':
       // `grantProGift` returns before any letter for the Pro Week.
       throw new Error('the Pro Week has no letter')
+    case 'partner':
+      return t('proGift.introPartner', { count: gift.weeks ?? 0, name: giverName ?? '' })
   }
+}
+
+/** The short name of whoever gave a `partner` gift, as everybody else sees it. */
+async function giverNameOf(db: Db, gift: ProGift): Promise<string | null> {
+  if (!gift.giverId) return null
+  const giver = await db
+    .collection<Profile>(COLLECTIONS.profiles)
+    .findOne({ _id: gift.giverId }, { projection: { displayName: 1, handle: 1 } })
+  return giver ? shortDisplayName(giver.displayName ?? giver.handle) : null
 }
 
 /** The milestone a streak gift is for, read back off its key. */
@@ -691,8 +719,10 @@ function isEarned(source: ProGiftSource): boolean {
     case 'referral':
     case 'welcome':
       return true
+    // A partner's gift too: somebody chose this person on purpose.
     case 'admin':
     case 'code':
+    case 'partner':
       return false
   }
 }

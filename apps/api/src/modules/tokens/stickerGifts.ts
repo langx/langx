@@ -102,7 +102,7 @@ function giverRefusal(profile: Profile | null, now: Date): StickerGiftRefusal | 
  * reads as `unavailable`: these are facts about them, and the giver is owed a
  * no rather than which one.
  */
-function recipientClosed(profile: Profile | null, now: Date): boolean {
+export function recipientClosed(profile: Profile | null, now: Date): boolean {
   if (!profile || profile.guest || profile.deletedAt || profile.official) return true
   if (isOfficialId(profile._id)) return true
   if (isSuspended(profile, now) || profile.tokenFrozenAt) return true
@@ -114,7 +114,11 @@ function recipientClosed(profile: Profile | null, now: Date): boolean {
  * Any report at all, whatever its status: somebody who reported a person has
  * said something about them that a gift should not be able to answer.
  */
-async function reportedAmong(db: Db, giverId: string, others: string[]): Promise<Set<string>> {
+export async function reportedAmong(
+  db: Db,
+  giverId: string,
+  others: string[],
+): Promise<Set<string>> {
   if (others.length === 0) return new Set()
   const rows = await db
     .collection<Report>(COLLECTIONS.reports)

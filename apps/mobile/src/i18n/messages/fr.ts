@@ -3209,6 +3209,7 @@ export const fr: Localized<EnMessages> = {
     reportReward: 'Prime de signalement',
     moderatorReward: 'Prime de modération',
     adminGift: 'Cadeau de LangX',
+    proMonthly: 'Cadeau mensuel Pro',
     echo: 'Séance Echo',
   },
 
@@ -3253,6 +3254,38 @@ export const fr: Localized<EnMessages> = {
     addToWhatsAppFailed: 'WhatsApp ne s’est pas ouvert. Réessaie dans un instant.',
     addToTelegram: 'Ajouter à Telegram',
     seePack: 'Voir le pack',
+  },
+
+  proPerks: {
+    monthlyTitle: { one: '{amount} jeton chaque mois', other: '{amount} jetons chaque mois' },
+    monthlyBody: 'Ajoutés à ton portefeuille au début de chaque mois tant que tu paies Pro.',
+    giftTitle: 'Offrir une semaine de Pro',
+    giftBody: 'Une fois par mois, offre Pro à quelqu’un avec qui tu discutes. Ça ne te coûte rien.',
+    giftUsed: 'Le cadeau de ce mois est offert. Le prochain s’ouvre le {date}.',
+    giftButton: 'Choisir quelqu’un',
+    pickTitle: 'Qui reçoit Pro ?',
+    pickNote: 'Les personnes avec qui tu discutes. Ton propre abonnement ne change pas.',
+    empty: 'Personne à qui offrir pour l’instant. Un cadeau va à quelqu’un avec qui tu discutes.',
+    stateKeepTalking: 'Discute encore un peu',
+    stateAlreadyPro: 'A déjà Pro',
+    stateUnavailable: 'Ne peut pas recevoir de cadeau',
+    rowAccessibility: '{name}, {state}',
+    confirmTitle: {
+      one: 'Offrir {count} semaine de Pro à {name} ?',
+      other: 'Offrir {count} semaines de Pro à {name} ?',
+    },
+    confirmBody:
+      'On lui dira que ça vient de toi. Rien n’est facturé, ni à toi ni à cette personne.',
+    confirm: 'Offrir Pro',
+    sent: '{name} a Pro maintenant. On lui a dit que ça vient de toi.',
+    sentPending: 'Ton cadeau pour {name} est en route.',
+    failedTitle: 'Impossible d’offrir le cadeau',
+    refusalKeepTalking: 'Discute encore un peu, puis réessaie.',
+    refusalAlreadyPro: 'Cette personne a déjà Pro.',
+    refusalMonthly: 'Le cadeau de ce mois est déjà offert.',
+    refusalNotPaying: 'Seul un abonnement Pro payant peut offrir Pro.',
+    refusalUnavailable: 'Impossible d’offrir un cadeau à cette personne.',
+    refusalGeneric: 'Un problème est survenu. Réessaie dans un instant.',
   },
 
   stickerGift: {

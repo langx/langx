@@ -307,6 +307,8 @@ export const ERROR_CODES = {
    * request was well-formed; the conflict is with somebody's state.
    */
   STICKER_GIFT_REFUSED: 'STICKER_GIFT_REFUSED',
+  /** A week of Pro a subscriber could not give. `reason` from `PRO_PARTNER_GIFT_REFUSALS`. */
+  PRO_PARTNER_GIFT_REFUSED: 'PRO_PARTNER_GIFT_REFUSED',
 
   // tokens
   /**
@@ -402,6 +404,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   LOCATION_REQUIRED: 409,
   GIFT_CODE_REJECTED: 409,
   STICKER_GIFT_REFUSED: 409,
+  PRO_PARTNER_GIFT_REFUSED: 409,
   REPAIR_BEFORE_ACCOUNT: 409,
   CALLS_LOCKED: 409,
   CALLS_REFUSED: 403,

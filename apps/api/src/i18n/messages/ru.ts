@@ -776,6 +776,12 @@ export const ru: Localized<ServerMessages> = {
       other:
         '🔥 {days} дней подряд, вот это настрой! В благодарность дарим тебе {count} недели Pro.',
     },
+    introPartner: {
+      one: '🎁 {name} дарит тебе {count} неделю LangX Pro. Скажи спасибо в чате!',
+      few: '🎁 {name} дарит тебе {count} недели LangX Pro. Скажи спасибо в чате!',
+      many: '🎁 {name} дарит тебе {count} недель LangX Pro. Скажи спасибо в чате!',
+      other: '🎁 {name} дарит тебе {count} недели LangX Pro. Скажи спасибо в чате!',
+    },
     introCode: {
       one: '🎟️ Код {code} сработал: {count} месяц LangX Pro — твой.',
       few: '🎟️ Код {code} сработал: {count} месяца LangX Pro — твои.',
