@@ -808,6 +808,7 @@ export type PromotionScenario =
   | 'winBack'
   | 'tokensWaiting'
   | 'inviteFriend'
+  | 'blackFriday'
 
 /**
  * One nudge, worded from the catalogue rather than assembled here.
@@ -825,13 +826,18 @@ export function promotionEmail(
   scenario: PromotionScenario,
   input: {
     count?: number
+    /** The sale's percentage, for the one nudge that states a price. */
+    percent?: number
     unsubscribe: string
     /** `flags.promoPaywallLinks`: a nudge about the plans opens the paywall. */
     paywallLinks?: boolean
   },
 ): Email {
   const t = translator(locale)
-  const params = input.count === undefined ? {} : { count: input.count }
+  const params = {
+    ...(input.count === undefined ? {} : { count: input.count }),
+    ...(input.percent === undefined ? {} : { percent: input.percent }),
+  }
   const subject = t(`email.promo.${scenario}Subject` as never, params)
   const body = t(`email.promo.${scenario}Body` as never, params)
   const cta = {
@@ -866,6 +872,7 @@ const PROMOTION_DESTINATIONS: Record<PromotionScenario, string> = {
   winBack: webUrl('/settings/plan'),
   tokensWaiting: webUrl('/wallet'),
   inviteFriend: webUrl('/settings/share'),
+  blackFriday: webUrl(paywallPath('nudge_black_friday')),
 }
 
 /**
@@ -883,11 +890,22 @@ export const PROMOTION_PAYWALL_SOURCE: Partial<Record<PromotionScenario, Promoti
   {
     limitReached: 'nudge_limits',
     winBack: 'nudge_win_back',
+    blackFriday: 'nudge_black_friday',
   }
+
+/**
+ * Nudges that open the paywall whatever `flags.promoPaywallLinks` says. The
+ * sale's sentence is a price, and the only screen that answers a price is the
+ * one that shows it; there is no older destination for it to fall back to.
+ */
+export const PROMOTION_ALWAYS_PAYWALL: ReadonlySet<PromotionScenario> = new Set(['blackFriday'])
 
 /** Where a nudge's button points, with the switch as the pass read it. */
 export function promotionDestination(scenario: PromotionScenario, paywallLinks: boolean): string {
-  const source = paywallLinks ? PROMOTION_PAYWALL_SOURCE[scenario] : undefined
+  const source =
+    paywallLinks || PROMOTION_ALWAYS_PAYWALL.has(scenario)
+      ? PROMOTION_PAYWALL_SOURCE[scenario]
+      : undefined
   return source ? webUrl(paywallPath(source)) : PROMOTION_DESTINATIONS[scenario]
 }
 

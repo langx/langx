@@ -1,5 +1,12 @@
 import { packageDefinition, type BillingPeriod, type PaidPlanTier } from '@langx/shared'
 import { Platform } from 'react-native'
+import {
+  iosDiscount,
+  parseCampaign,
+  playDiscount,
+  type Campaign,
+  type OfferDiscount,
+} from './campaign'
 import { fakeOffers, fakePurchase, isFakePurchasesEnabled } from './fakePurchases'
 import { iosIneligibleForTrial, nativeFreeTrialDays } from './trialDays'
 /*
@@ -119,6 +126,15 @@ export interface PurchaseOffer {
    * this package has no trial.
    */
   freeTrialDays: number | null
+  /**
+   * A discounted first period the store would sell this person, when there is
+   * one (`campaign.ts`). Present only while a campaign offering is current,
+   * apart from an App Store introductory offer, which the store applies to the
+   * product whether or not the app asked — so it is stated either way.
+   */
+  discount?: OfferDiscount
+  /** The running campaign, from the offering's metadata; absent outside one. */
+  campaign?: Pick<Campaign, 'id' | 'endsOn'>
 }
 
 /**
@@ -157,6 +173,13 @@ export type PurchaseOutcome = 'purchased' | 'cancelled' | 'unavailable' | 'faile
 
 let configuredFor: string | null = null
 const packagesById = new Map<string, unknown>()
+/**
+ * How each discounted package has to be bought: an App Store promotional
+ * offer must be signed and passed, a Play campaign offer must be named. An
+ * introductory offer needs neither — the store applies it — so it has no row.
+ */
+type DiscountRoute = { promoOfferId: string } | { optionId: string }
+const discountRoutes = new Map<string, DiscountRoute>()
 
 type PurchasesModule = typeof PurchasesSdk
 
@@ -221,6 +244,7 @@ export async function forgetPurchasesIdentity(): Promise<void> {
   const sdk = await loadSdk()
   configuredFor = null
   packagesById.clear()
+  discountRoutes.clear()
   try {
     await sdk?.default.logOut()
   } catch {
@@ -243,7 +267,9 @@ export async function getOffers(): Promise<PurchaseOffer[]> {
   try {
     const offerings = await sdk.default.getOfferings()
     const available = offerings.current?.availablePackages ?? []
+    const campaign = parseCampaign(offerings.current?.metadata)
     packagesById.clear()
+    discountRoutes.clear()
 
     /*
      * One eligibility call for the whole offering rather than one per package:
@@ -268,6 +294,7 @@ export async function getOffers(): Promise<PurchaseOffer[]> {
       if (definition === null || definition.tier === 'free') continue
       packagesById.set(pkg.identifier, pkg)
       const perMonth = pkg.product.pricePerMonthString
+      const discount = nativeDiscount(pkg.identifier, pkg.product, ineligible, campaign)
       offers.push({
         id: pkg.identifier,
         tier: definition.tier,
@@ -275,15 +302,50 @@ export async function getOffers(): Promise<PurchaseOffer[]> {
         ...(perMonth ? { perMonthPriceString: perMonth } : {}),
         period: definition.period,
         price: pkg.product.price,
-        freeTrialDays: ineligible.has(pkg.product.identifier)
-          ? null
-          : nativeFreeTrialDays(pkg.product),
+        // A campaign's first period replaces the free week rather than
+        // following it: on Play the tap buys the campaign offer, which has no
+        // free phase, and on the App Store the introductory slot holds the
+        // discount instead of the trial for the campaign's length.
+        freeTrialDays:
+          discount !== null || ineligible.has(pkg.product.identifier)
+            ? null
+            : nativeFreeTrialDays(pkg.product),
+        ...(discount ? { discount } : {}),
+        ...(campaign ? { campaign: { id: campaign.id, endsOn: campaign.endsOn } } : {}),
       })
     }
     return offers
   } catch {
     return []
   }
+}
+
+/**
+ * The discounted first period on one native product, remembering how it has
+ * to be bought. Both stores' answers are read from what the SDK returned for
+ * this person, so nothing is promised the store would not give.
+ */
+function nativeDiscount(
+  packageId: string,
+  product: PurchasesSdk.PurchasesStoreProduct,
+  ineligible: ReadonlySet<string>,
+  campaign: Campaign | null,
+): OfferDiscount | null {
+  if (Platform.OS === 'android') {
+    const found = playDiscount(product.subscriptionOptions, campaign?.playOfferId ?? null)
+    if (!found) return null
+    discountRoutes.set(packageId, { optionId: found.optionId })
+    return { priceString: found.priceString, price: found.price }
+  }
+  const found = iosDiscount(
+    product,
+    ineligible.has(product.identifier),
+    campaign?.iosPromoOffers[packageId],
+  )
+  if (!found) return null
+  if (found.promoOfferId !== null)
+    discountRoutes.set(packageId, { promoOfferId: found.promoOfferId })
+  return { priceString: found.priceString, price: found.price }
 }
 
 /**
@@ -306,7 +368,30 @@ export async function purchaseOffer(offerId: string): Promise<PurchaseOutcome> {
   if (!sdk || !pkg) return 'unavailable'
 
   try {
-    await sdk.default.purchasePackage(pkg as Parameters<typeof sdk.default.purchasePackage>[0])
+    const Purchases = sdk.default
+    const rcPackage = pkg as Parameters<typeof Purchases.purchasePackage>[0]
+    const route = discountRoutes.get(offerId)
+    if (route && 'optionId' in route) {
+      const option = rcPackage.product.subscriptionOptions?.find(
+        (candidate) => candidate.id === route.optionId,
+      )
+      if (!option) return 'unavailable'
+      await Purchases.purchaseSubscriptionOption(option)
+    } else if (route) {
+      const offer = rcPackage.product.discounts?.find(
+        (candidate) => candidate.identifier === route.promoOfferId,
+      )
+      // The App Store signs a promotional offer per purchase. If it will not,
+      // the price the card showed is not one we can charge — so nothing is
+      // bought, rather than the full price behind a discounted card.
+      const signed = offer
+        ? await Purchases.getPromotionalOffer(rcPackage.product, offer)
+        : undefined
+      if (!signed) return 'failed'
+      await Purchases.purchaseDiscountedPackage(rcPackage, signed)
+    } else {
+      await Purchases.purchasePackage(rcPackage)
+    }
     return 'purchased'
   } catch (error) {
     if (isUserCancelled(error)) return 'cancelled'

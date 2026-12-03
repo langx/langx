@@ -4550,6 +4550,19 @@ export const en = {
     timelineStartsBody: '{price} {period} from then on, until you cancel.',
     cancelAnytime: 'Cancel anytime',
     renewsSummary: '{price} {period}. Cancel anytime.',
+    /**
+     * A campaign's discounted first period (`src/lib/campaign.ts`). `{price}`
+     * and `{intro}` are the store's own text; `{period}` is `perMonth` or
+     * `perYear`; `{percent}` is computed from two store prices.
+     */
+    introFirstMonth: '{price} for the first month',
+    introFirstYear: '{price} for the first year',
+    introThen: 'then {price} {period}',
+    introOff: '{percent}% off',
+    introTermsMonth: '{intro} for the first month, then {price} {period}',
+    introTermsYear: '{intro} for the first year, then {price} {period}',
+    campaign: 'Black Friday: {percent}% off your first month or year',
+    campaignUntil: 'Black Friday: {percent}% off your first month or year, until {date}',
     subscribe: 'Subscribe',
     startFreeTrial: 'Start your free trial',
     eula: 'Terms of Use (EULA)',

@@ -63,6 +63,8 @@ export const ptBR: Localized<ServerMessages> = {
       winBackBody: 'Tudo o que você criou continua aqui.',
       tokensWaitingTitle: { one: '{count} token esperando', other: '{count} tokens esperando' },
       tokensWaitingBody: 'Abra sua carteira.',
+      blackFridayTitle: 'Black Friday: {percent}% de desconto no Pro',
+      blackFridayBody: 'No seu primeiro mês ou ano, até 31 de dezembro.',
       inviteFriendTitle: 'Convide alguém',
       inviteFriendBody: 'Vocês dois ganham tokens.',
     },
@@ -422,6 +424,13 @@ export const ptBR: Localized<ServerMessages> = {
         'Tokens compram congelamentos, reparos de dia, molduras e títulos. Os seus estão parados há quinze dias.',
 
       tokensWaitingButton: 'Abrir minha carteira',
+
+      blackFridaySubject: 'Black Friday: {percent}% de desconto no seu primeiro mês ou ano de Pro',
+
+      blackFridayBody:
+        'Até 31 de dezembro, seu primeiro mês ou seu primeiro ano de Pro custa {percent}% menos. Depois, ele é renovado pelo preço normal, e você pode cancelar quando quiser.',
+
+      blackFridayButton: 'Ver a oferta',
 
       inviteFriendSubject: 'Praticar é melhor com alguém conhecido',
 

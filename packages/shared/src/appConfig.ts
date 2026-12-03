@@ -173,6 +173,17 @@ export const appConfigSchema = z.object({
      */
     promoPaywallLinks: z.boolean(),
     /**
+     * The Black Friday sale's one nudge, by mail and by push
+     * (`BLACK_FRIDAY_SALE`). Free accounts only, once each, through the same
+     * evening pass, consent and weekly gap as every other promotion. The
+     * prices themselves are not switched here: they are the store's, and a
+     * RevenueCat Targeting rule decides when the sale offering is shown. This
+     * only decides whether people are told about it. Starts off; Behic turns
+     * it on once the stores are set up, and it stops on its own at
+     * `BLACK_FRIDAY_SALE.endsAt` whatever it says.
+     */
+    blackFridaySale: z.boolean(),
+    /**
      * Giving a sticker pack to a chat partner (`stickerGift.ts`). Starts
      * off, like `captchaRequired`, and for a stronger reason: it spends
      * tokens on another person's account, which Terms §7 said could not
@@ -252,6 +263,7 @@ export const DEFAULT_APP_CONFIG: Omit<AppConfig, 'updatedAt'> = {
     proWeek: false,
     newcomerHello: false,
     promoPaywallLinks: false,
+    blackFridaySale: false,
     stickerGifts: false,
     whatsappStickers: false,
     telegramStickers: false,

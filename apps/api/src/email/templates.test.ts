@@ -174,7 +174,7 @@ describe('promotionEmail: limitReached', () => {
 })
 
 describe('where a nudge about the plans lands', () => {
-  const SCENARIOS: PromotionScenario[] = [
+  const SCENARIOS: Exclude<PromotionScenario, 'blackFriday'>[] = [
     'addPhoto',
     'streakBroke',
     'away',
@@ -196,7 +196,7 @@ describe('where a nudge about the plans lands', () => {
   // Pinned to the links main sent before the switch existed, so "off" is
   // checked against today's mail rather than against the new code's own idea of it.
   it('the switch off sends every button where it pointed before the switch', () => {
-    const before: Record<PromotionScenario, string> = {
+    const before: Record<Exclude<PromotionScenario, 'blackFriday'>, string> = {
       addPhoto: '/me/edit',
       streakBroke: '/wallet',
       away: '/discover',
@@ -228,6 +228,15 @@ describe('where a nudge about the plans lands', () => {
     expect(built.text).toContain('https://app.langx.io/paywall?source=nudge_win_back')
     expect(built.html).toContain('https://app.langx.io/paywall?source=nudge_win_back')
     expect(built.text).not.toContain('/settings/plan')
+  })
+
+  it('opens the paywall from the sale nudge whatever the switch says, and states its percentage', () => {
+    const url = 'https://app.langx.io/paywall?source=nudge_black_friday'
+    expect(promotionDestination('blackFriday', false)).toBe(url)
+    expect(promotionDestination('blackFriday', true)).toBe(url)
+    const built = promotionEmail('en', 'blackFriday', { unsubscribe, percent: 40 })
+    expect(built.subject).toBe('Black Friday: 40% off your first month or year of Pro')
+    expect(built.text).toContain(url)
   })
 
   it('moves no other nudge, and never the trial, whose reader holds Pro', () => {

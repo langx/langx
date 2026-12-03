@@ -521,6 +521,62 @@ describe('the nudges that need permission', () => {
     expect(push.sent).toHaveLength(0)
   })
 
+  describe('the Black Friday sale', () => {
+    async function setSale(on: boolean): Promise<void> {
+      await updateAppConfig(handle.db, {
+        flags: { ...DEFAULT_APP_CONFIG.flags, blackFridaySale: on },
+      })
+      invalidateAppConfigCache()
+    }
+
+    it('tells a free account once, by mail and push, straight to the paywall', async () => {
+      await setSale(true)
+      await newProfile({ avatar: true, invited: true, device: true })
+      expect(await runPromotionsPass(handle.db, senders, NOW)).toEqual({ sent: 1 })
+      expect(email.messages[0]?.subject).toBe(
+        'Black Friday: 40% off your first month or year of Pro',
+      )
+      expect(email.messages[0]?.text).toContain(
+        'https://app.langx.io/paywall?source=nudge_black_friday',
+      )
+      expect(push.sent[0]?.data).toEqual({
+        kind: 'promotion',
+        paywallSource: 'nudge_black_friday',
+      })
+      // Once: a week later the gap has passed and it is still not said again.
+      email.messages.length = 0
+      await runPromotionsPass(handle.db, senders, new Date(NOW.getTime() + 8 * DAY))
+      expect(email.messages.map((message) => message.subject)).not.toContain(
+        'Black Friday: 40% off your first month or year of Pro',
+      )
+    })
+
+    it('says nothing to anybody who holds Pro, paid for or given', async () => {
+      await setSale(true)
+      await newProfile({
+        avatar: true,
+        invited: true,
+        entitlement: { tier: 'pro', willRenew: true, updatedAt: NOW },
+      })
+      await newProfile({
+        avatar: true,
+        invited: true,
+        entitlement: { tier: 'pro', store: 'gift', willRenew: false, updatedAt: NOW },
+      })
+      expect(await runPromotionsPass(handle.db, senders, NOW)).toEqual({ sent: 0 })
+    })
+
+    it('says nothing with the switch off, or once the sale has ended', async () => {
+      await setSale(false)
+      await newProfile({ avatar: true, invited: true })
+      expect(await runPromotionsPass(handle.db, senders, NOW)).toEqual({ sent: 0 })
+
+      await setSale(true)
+      const after = new Date('2027-01-01T20:00:00Z')
+      expect(await runPromotionsPass(handle.db, senders, after)).toEqual({ sent: 0 })
+    })
+  })
+
   describe('with promoPaywallLinks, the plans nudges open the paywall', () => {
     async function setPaywallLinks(on: boolean): Promise<void> {
       await updateAppConfig(handle.db, {
@@ -647,6 +703,7 @@ describe('the nudges that need permission', () => {
      */
     it('walks money before idle tokens with the switch on, and the old order off', () => {
       const before = [
+        'promo.blackFriday2026',
         'promo.photo',
         'promo.streakRepair',
         'promo.away7',
@@ -658,6 +715,7 @@ describe('the nudges that need permission', () => {
         'promo.invite',
       ]
       const after = [
+        'promo.blackFriday2026',
         'promo.photo',
         'promo.streakRepair',
         'promo.away7',

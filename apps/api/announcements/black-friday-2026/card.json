@@ -1,0 +1,29 @@
+{
+  "kind": "card",
+  "title": {
+    "en": "Black Friday: 40% off",
+    "tr": "Black Friday: %40 indirim",
+    "es": "Black Friday: 40% de descuento",
+    "ru": "Чёрная пятница: −40%",
+    "ar": "الجمعة السوداء: خصم 40%",
+    "fr": "Black Friday : -40%",
+    "de": "Black Friday: 40% Rabatt",
+    "pt-BR": "Black Friday: 40% de desconto"
+  },
+  "button": {
+    "label": {
+      "en": "See the offer",
+      "tr": "Teklifi gör",
+      "es": "Ver la oferta",
+      "ru": "Посмотреть предложение",
+      "ar": "اطّلع على العرض",
+      "fr": "Voir l’offre",
+      "de": "Angebot ansehen",
+      "pt-BR": "Ver a oferta"
+    },
+    "action": {
+      "type": "openRoute",
+      "route": "/paywall?source=nudge_black_friday"
+    }
+  }
+}

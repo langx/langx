@@ -85,6 +85,8 @@ export const en = {
       winBackBody: 'Everything you made is still here.',
       tokensWaitingTitle: { one: '{count} token waiting', other: '{count} tokens waiting' },
       tokensWaitingBody: 'Open your wallet.',
+      blackFridayTitle: 'Black Friday: {percent}% off Pro',
+      blackFridayBody: 'Your first month or year, until 31 December.',
       inviteFriendTitle: 'Invite a friend',
       inviteFriendBody: 'You both get tokens when they join.',
     },
@@ -470,6 +472,13 @@ export const en = {
         'Tokens buy streak freezes, day repairs, frames and titles. Yours have been sitting there a fortnight.',
 
       tokensWaitingButton: 'Open my wallet',
+
+      blackFridaySubject: 'Black Friday: {percent}% off your first month or year of Pro',
+
+      blackFridayBody:
+        'Until 31 December, your first month or your first year of Pro costs {percent}% less. After that it renews at the usual price, and you can cancel anytime.',
+
+      blackFridayButton: 'See the offer',
 
       inviteFriendSubject: 'Practising is better with someone you know',
 

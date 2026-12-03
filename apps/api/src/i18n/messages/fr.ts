@@ -70,6 +70,8 @@ export const fr: Localized<ServerMessages> = {
         other: '{count} jetons t’attendent',
       },
       tokensWaitingBody: 'Ouvre ton portefeuille.',
+      blackFridayTitle: 'Black Friday : -{percent}% sur Pro',
+      blackFridayBody: 'Sur ton premier mois ou ta première année, jusqu’au 31 décembre.',
       inviteFriendTitle: 'Invite quelqu’un',
       inviteFriendBody: 'Vous gagnez tous les deux des jetons.',
     },
@@ -435,6 +437,14 @@ export const fr: Localized<ServerMessages> = {
         'Les jetons achètent des gels de série, des réparations, des cadres et des titres. Les tiens dorment depuis quinze jours.',
 
       tokensWaitingButton: 'Ouvrir mon portefeuille',
+
+      blackFridaySubject:
+        'Black Friday : -{percent}% sur ton premier mois ou ta première année de Pro',
+
+      blackFridayBody:
+        'Jusqu’au 31 décembre, ton premier mois ou ta première année de Pro coûte {percent}% de moins. Ensuite, l’abonnement se renouvelle au prix normal, et tu peux le résilier à tout moment.',
+
+      blackFridayButton: 'Voir l’offre',
 
       inviteFriendSubject: 'On pratique mieux à deux',
 

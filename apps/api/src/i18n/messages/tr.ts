@@ -57,6 +57,8 @@ export const tr: Localized<ServerMessages> = {
       winBackBody: 'Oluşturduğun her şey hâlâ burada.',
       tokensWaitingTitle: { one: '{count} jeton bekliyor', other: '{count} jeton bekliyor' },
       tokensWaitingBody: 'Cüzdanını aç.',
+      blackFridayTitle: "Black Friday: Pro'da %{percent} indirim",
+      blackFridayBody: "İlk ay ya da ilk yıl, 31 Aralık'a kadar.",
       inviteFriendTitle: 'Bir arkadaşını davet et',
       inviteFriendBody: 'O katılınca ikiniz de jeton kazanırsınız.',
     },
@@ -407,6 +409,13 @@ export const tr: Localized<ServerMessages> = {
         'Jetonlar seri dondurma, gün onarımı, çerçeve ve unvan alır. Seninkiler iki haftadır duruyor.',
 
       tokensWaitingButton: 'Cüzdanımı aç',
+
+      blackFridaySubject: "Black Friday: Pro'nun ilk ayında ya da ilk yılında %{percent} indirim",
+
+      blackFridayBody:
+        "31 Aralık'a kadar Pro'nun ilk ayı ya da ilk yılı %{percent} daha ucuz. Sonrasında normal fiyattan yenilenir ve istediğin zaman iptal edebilirsin.",
+
+      blackFridayButton: 'Teklifi gör',
 
       inviteFriendSubject: 'Tanıdığınla pratik daha iyi',
 
