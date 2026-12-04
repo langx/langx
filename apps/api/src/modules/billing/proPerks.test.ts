@@ -6,7 +6,6 @@ import { connectToDatabase, type DbHandle } from '../../db/client'
 import { COLLECTIONS } from '../../db/collections'
 import { ensureIndexes } from '../../db/indexes'
 import { ApiError } from '../../lib/ApiError'
-import { setAppConfigFlag } from '../appConfig/appConfig'
 import type { Conversation } from '../chat/conversations'
 import type { Profile } from '../profiles/profiles'
 import type { TokenLedgerEntry } from '../tokens/ledger'
@@ -99,7 +98,6 @@ describe('what paying for Pro brings', () => {
     ]) {
       await db.collection(name).deleteMany({})
     }
-    await setAppConfigFlag(db, 'proPerks', true)
   })
 
   const profiles = () => db.collection<Profile>(COLLECTIONS.profiles)
@@ -147,7 +145,7 @@ describe('what paying for Pro brings', () => {
       expect(await runProMonthlyTokensPass(db, next)).toEqual({ sent: 1, skipped: 0 })
     })
 
-    it('pays nobody who did not pay: a free week, a gift, a lapsed plan, or with the flag off', async () => {
+    it('pays nobody who did not pay: a free week, a gift, or a lapsed plan', async () => {
       const now = new Date()
       await profiles().insertMany([
         person(id(), { ...PAID, periodType: 'trial' }),
@@ -156,10 +154,6 @@ describe('what paying for Pro brings', () => {
         person(id()),
       ])
       expect((await runProMonthlyTokensPass(db, now)).sent).toBe(0)
-
-      await profiles().insertOne(person(id(), PAID))
-      await setAppConfigFlag(db, 'proPerks', false)
-      expect(await runProMonthlyTokensPass(db, now)).toEqual({ sent: 0, skipped: 0 })
     })
   })
 
@@ -235,14 +229,6 @@ describe('what paying for Pro brings', () => {
       )
       const options = await getProPartnerGiftOptions(db, giver)
       expect(options.partners.map((partner) => partner.state)).toEqual(['alreadyPro'])
-    })
-
-    it('is refused as disabled while the flag is off', async () => {
-      const { giver, conversation } = await pair()
-      await setAppConfigFlag(db, 'proPerks', false)
-      expect(await reasonOf(giveProPartnerGift(db, giver, conversation._id.toHexString()))).toBe(
-        'disabled',
-      )
     })
   })
 })

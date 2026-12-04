@@ -4851,6 +4851,14 @@ export const ru: Localized<EnMessages> = {
     restorePurchases: 'Восстановить покупки',
     unlimitedChats: 'Безлимитные новые чаты',
     unlimitedChatsBody: '{count} в день на бесплатном тарифе.',
+    monthlyTokens: 'Токены каждый месяц',
+    monthlyTokensBody:
+      '{amount} токенов в начале каждого оплаченного месяца. Не в бесплатную неделю.',
+    compareMonthlyTokens: 'Токены каждый месяц, после бесплатной недели',
+    comparePartnerGift: 'Неделя Pro в подарок, после бесплатной недели',
+    partnerGift: 'Неделя Pro в подарок',
+    partnerGiftBody:
+      'Раз в месяц дари неделю Pro тому, с кем переписываешься. После бесплатной недели.',
     welcomePack: 'Приветственный набор',
     welcomePackBody: 'Рамки профиля, титулы и две заморозки серии для начала.',
     advancedFilters: 'Расширенные фильтры',

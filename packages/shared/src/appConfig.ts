@@ -233,17 +233,6 @@ export const appConfigSchema = z.object({
      * `docs/social-autoposting.md`.
      */
     socialAutopost: z.boolean(),
-    /**
-     * What paying for Pro brings beyond the plan: `TOKEN_RULES.proMonthly`
-     * tokens each calendar month, and one week of Pro a month to give a chat
-     * partner (`proPartnerGift.ts`). Only for a plan bought in a store and
-     * past its free week. Starts off because the first breaks the published
-     * promise that tokens cannot be bought, and the website, the GitBook docs
-     * and the Terms must say otherwise before it goes on — Behic switches it,
-     * a merge never does. Off, no month is paid, the gift endpoint refuses
-     * with `disabled`, and no client draws either. What was given stays given.
-     */
-    proPerks: z.boolean(),
   }),
   updatedAt: z.string(),
 })
@@ -280,7 +269,6 @@ export const DEFAULT_APP_CONFIG: Omit<AppConfig, 'updatedAt'> = {
     telegramStickers: false,
     venusStories: false,
     socialAutopost: false,
-    proPerks: false,
   },
 }
 
@@ -316,6 +304,13 @@ export const appConfigResponseSchema = appConfigSchema.extend({
      * saying yes until `minVersion` has moved past them.
      */
     v3Home: z.literal(true),
+    /**
+     * Always true, and no longer a switch: what paying for Pro brings is on
+     * for everybody who pays. The build that shipped the plan page's perks
+     * block draws it only when this is true, so the API keeps saying yes
+     * until `minVersion` has moved past it.
+     */
+    proPerks: z.literal(true),
   }),
   /** True when the calling client is older than its platform's minimum. */
   updateRequired: z.boolean(),

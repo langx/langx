@@ -1,4 +1,11 @@
-import { PLAN_LIMITS, PRO_BENEFITS, type PlanLimits, type PlanTier } from '@langx/shared'
+import {
+  PLAN_LIMITS,
+  PRO_BENEFITS,
+  TOKEN_RULES,
+  type PlanLimits,
+  type PlanTier,
+  type ProBenefit,
+} from '@langx/shared'
 import { describe, expect, it } from 'vitest'
 import { en } from '../i18n/messages/en'
 import {
@@ -148,13 +155,37 @@ describe('sellableFeature', () => {
 })
 
 describe('benefitsHeld', () => {
+  const PAID_ONLY: readonly ProBenefit[] = ['monthlyTokens', 'partnerGift']
+  const ticked = PRO_BENEFITS.filter((benefit) => !PAID_ONLY.includes(benefit))
+
   it('ticks the welcome pack only for somebody who was handed it', () => {
-    expect(benefitsHeld({ pro: '2026-10-01T00:00:00.000Z' })).toEqual(PRO_BENEFITS)
-    expect(benefitsHeld({ pro_plus: '2026-09-01T00:00:00.000Z' })).toEqual(PRO_BENEFITS)
+    expect(benefitsHeld({ pro: '2026-10-01T00:00:00.000Z' })).toEqual(ticked)
+    expect(benefitsHeld({ pro_plus: '2026-09-01T00:00:00.000Z' })).toEqual(ticked)
     const gift = benefitsHeld(undefined)
     expect(gift).not.toContain('welcomePack')
-    expect(gift).toHaveLength(PRO_BENEFITS.length - 1)
+    expect(gift).toHaveLength(ticked.length - 1)
     expect(benefitsHeld({})).toEqual(gift)
+  })
+
+  it('never ticks the paid-only perks, which the plan page draws as its own cards', () => {
+    for (const held of [
+      benefitsHeld(undefined),
+      benefitsHeld({ pro: '2026-10-01T00:00:00.000Z' }),
+    ]) {
+      expect(held).not.toContain('monthlyTokens')
+      expect(held).not.toContain('partnerGift')
+    }
+  })
+})
+
+describe('the paid-only perks', () => {
+  it('quote the monthly amount from TOKEN_RULES and say a free week does not count', () => {
+    expect(BENEFIT_COPY.monthlyTokens.vars).toEqual({
+      amount: TOKEN_RULES.proMonthly.toLocaleString('en-US'),
+    })
+    expect(en.paywall.monthlyTokensBody).toContain('{amount}')
+    expect(en.paywall.monthlyTokensBody).toMatch(/free week/)
+    expect(en.paywall.partnerGiftBody).toMatch(/free week/)
   })
 })
 

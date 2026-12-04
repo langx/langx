@@ -2,6 +2,7 @@ import type Feather from '@expo/vector-icons/Feather'
 import {
   PLAN_LIMITS,
   PRO_BENEFITS,
+  TOKEN_RULES,
   type PlanFeature,
   type PlanLimits,
   type PlanTier,
@@ -153,6 +154,25 @@ export const BENEFIT_COPY: Record<ProBenefit, BenefitCopy> = {
     shipped: true,
     beta: true,
   },
+  // Paid plans only, never a free week or a gift: the body says so, because
+  // somebody starting a trial would otherwise expect the tokens on day one.
+  monthlyTokens: {
+    title: 'paywall.monthlyTokens',
+    body: 'paywall.monthlyTokensBody',
+    icon: 'star',
+    hue: 'tangerine',
+    vars: { amount: TOKEN_RULES.proMonthly.toLocaleString('en-US') },
+    compare: 'paywall.compareMonthlyTokens',
+    shipped: true,
+  },
+  partnerGift: {
+    title: 'paywall.partnerGift',
+    body: 'paywall.partnerGiftBody',
+    icon: 'gift',
+    hue: 'lilac',
+    compare: 'paywall.comparePartnerGift',
+    shipped: true,
+  },
   welcomePack: {
     title: 'paywall.welcomePack',
     body: 'paywall.welcomePackBody',
@@ -187,18 +207,28 @@ export function highlightsFor(refused: PlanFeature | null): readonly ProBenefit[
 }
 
 /**
+ * Paying-only benefits the plan page draws as cards of their own
+ * (`ProPerksBlock`), which asks the server whether this plan is paid. Ticking
+ * them in "What you have" too would say it twice for a payer and falsely for
+ * a free week or a gift of Pro.
+ */
+const PAID_ONLY: readonly ProBenefit[] = ['monthlyTokens', 'partnerGift']
+
+/**
  * What the plan page's "What you have" ticks for somebody on Pro: every
- * benefit, less the welcome pack unless it was handed over. The pack comes
- * with a purchase or a store's free week and never with a gift of Pro (the
- * API's `earnsWelcomePack`), so a gift's plan page would otherwise tick a
- * pack that is not in the wallet. `welcomePackAt` is the profile's own record
- * of the hand-over.
+ * benefit, less the paid-only ones (above), and less the welcome pack unless
+ * it was handed over. The pack comes with a purchase or a store's free week
+ * and never with a gift of Pro (the API's `earnsWelcomePack`), so a gift's
+ * plan page would otherwise tick a pack that is not in the wallet.
+ * `welcomePackAt` is the profile's own record of the hand-over.
  */
 export function benefitsHeld(
   welcomePackAt: Readonly<Record<string, string | undefined>> | undefined,
 ): readonly ProBenefit[] {
   const given = Object.values(welcomePackAt ?? {}).some((at) => at !== undefined)
-  return given ? PRO_BENEFITS : PRO_BENEFITS.filter((benefit) => benefit !== 'welcomePack')
+  return PRO_BENEFITS.filter(
+    (benefit) => !PAID_ONLY.includes(benefit) && (given || benefit !== 'welcomePack'),
+  )
 }
 
 /**
@@ -269,6 +299,8 @@ const BENEFIT_SOURCE: Record<ProBenefit, BenefitSource> = {
   sendTranslation: { feature: 'sendTranslation' },
   deckExport: { feature: 'deckExport' },
   copilot: { limit: 'copilotPer24h' },
+  monthlyTokens: { proOnly: true },
+  partnerGift: { proOnly: true },
   welcomePack: { proOnly: true },
 }
 

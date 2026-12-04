@@ -525,6 +525,14 @@ export const PRO_BENEFITS = [
   'learningLanguages',
   'copilot',
   /**
+   * `TOKEN_RULES.proMonthly` tokens each calendar month, and once a month a
+   * week of Pro to give a chat partner (`PRO_PARTNER_GIFT_RULES`). Only for a
+   * plan bought in a store and past its free week — never a free week or a
+   * gift of Pro — which is why the paywall's copy for both says so.
+   */
+  'monthlyTokens',
+  'partnerGift',
+  /**
    * A one-off welcome pack — cosmetics and streak freezes, never token. See
    * `PRO_WELCOME_PACKS`, and the note there on why granting token for money is
    * the one thing this economy cannot do.

@@ -1,8 +1,7 @@
 import { z } from 'zod'
 
 /**
- * A week of Pro, given by a paying Pro subscriber to somebody they talk to,
- * behind `flags.proPerks`.
+ * A week of Pro, given by a paying Pro subscriber to somebody they talk to.
  *
  * The gift goes through the same `proGifts` row and RevenueCat grant every
  * other gift of Pro does (`source: 'partner'`), so it ends on its own date,
@@ -25,7 +24,7 @@ export const PRO_PARTNER_GIFT_RULES = {
  * Why a gift was refused — the `reason` on a `PRO_PARTNER_GIFT_REFUSED`
  * error, and the options' `refusal`.
  *
- * - `disabled` — `flags.proPerks` is off, or this deployment has no billing.
+ * - `disabled` — this deployment has no billing, so nothing could grant it.
  * - `notPaying` — the giver is not paying for Pro in a store.
  * - `monthlyLimit` — this month's gift is given.
  * - `keepTalking` — the thread has not reached the sticker gift's threshold.
