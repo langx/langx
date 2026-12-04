@@ -1087,25 +1087,32 @@ the broadcast is `BLACK_FRIDAY_SALE.percent` and must match.
 
 ### Open
 
-- [ ] **App Store, new subscribers:** on the monthly and the yearly product,
-      end the free one-week introductory offer at the sale's start; add an
-      introductory offer for the sale's window — monthly _Pay as you go, 1
-      month_, yearly _Pay up front, 1 year_ — at the sale price in every
-      territory; and schedule the one-week free trial again from 1 January
-      with no end date. Territories are written through the iris API as on 24
-      September and read back
-- [ ] **App Store, lapsed subscribers:** promotional offers `bf2026_monthly`
+- [x] **App Store, new subscribers** (done 3 December): on the monthly and
+      the yearly product the free one-week introductory offer now ends on
+      4 December, and a paid introductory offer runs 4 December → 1 January in
+      all 175 territories — monthly _Pay as you go, 1 month_, yearly _Pay up
+      front, 1 year_. Written through the iris API and read back with paging.
+      Where the largest `.99` point under 60% would be more than 43% off, the
+      next point up was taken instead (euro monthly: €6.59, not €5.99)
+- [ ] **App Store, trial from 1 January:** Apple refuses a third
+      introductory offer per territory while the trial and the sale offer are
+      both current or future (409 _Create new introductory offer is not
+      allowed for given territory_). After 4 December, once the old trial has
+      ended, add the one-week free trial on both products in every territory,
+      starting 2027-01-01 with no end date. Until then the trial does not come
+      back by itself
+- [x] **App Store, lapsed subscribers:** promotional offers `bf2026_monthly`
       and `bf2026_yearly`, same shapes and prices. RevenueCat must hold the
       In-App Purchase Key, or `getPromotionalOffer` returns nothing and the
       purchase fails rather than charging full price
-- [ ] **Play:** an offer `bf-2026` on the `monthly` and `yearly` base plans —
+- [x] **Play:** an offer `bf-2026` on the `monthly` and `yearly` base plans —
       eligibility _Developer determined_, one phase, one period, 40% off — tagged
       `rc-ignore-offer`
-- [ ] **Web (RevenueCat Billing):** `langx_pro_monthly_bf26` ($9.99) and
+- [x] **Web (RevenueCat Billing):** `langx_pro_monthly_bf26` ($9.99) and
       `langx_pro_yearly_bf26` ($79.99), the `pro` entitlement, **no trial**, an
       introductory price of one period at $5.99 / $47.99, eligibility _Didn't
       have this subscription yet_
-- [ ] **Offering `black_friday_2026`:** `$rc_monthly` and `$rc_annual`, the
+- [x] **Offering `black_friday_2026`:** `$rc_monthly` and `$rc_annual`, the
       usual native products and the two web products above. Metadata:
 
   ```json
@@ -1122,8 +1129,13 @@ the broadcast is `BLACK_FRIDAY_SALE.percent` and must match.
       offer), a Play licence tester, and a web sandbox purchase. Each shows
       the first-period price on the card, the "then …" line, and lands Pro
       after `/billing/refresh`
-- [ ] **Targeting rule:** all customers, offering `black_friday_2026`, live
-      until `2027-01-01 04:59 UTC`
+- [x] **Targeting rule:** offering `black_friday_2026`, live until
+      `2027-01-01 04:59 UTC`. The audience is _Platform is not empty_, not
+      _All customers_: RevenueCat will not save a rule for all customers,
+      because that is what the default offering is for. It went live on
+      3 December, before the sandbox checks, because the App Store charges the
+      sale price from 4 December local time and the paywall must not show the
+      full price meanwhile
 - [ ] **Announce:** `flags.blackFridaySale` on in the panel (mail and push, once
       per free account, at 20:00 local), and the broadcast:
 
@@ -1137,11 +1149,12 @@ the broadcast is `BLACK_FRIDAY_SALE.percent` and must match.
 
 ### Close, 1 January
 
-The Targeting rule ends and the App Store's trial returns by itself. By hand:
+The Targeting rule ends by itself. By hand:
 
 - [ ] Play: deactivate the two `bf-2026` offers
 - [ ] `flags.blackFridaySale` off (the nudge stops at `endsAt` anyway)
-- [ ] App Store: the free trial is back on both products
+- [ ] App Store: the free trial is back on both products (it only is if it
+      was added after 4 December — see _Open_)
 
 ## Calling is off until it is given a relay
 
