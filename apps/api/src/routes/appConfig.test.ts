@@ -167,22 +167,25 @@ describe('app config, maintenance and the version gate', () => {
       }
     })
 
-    it('tells the builds that still read v3Home that the redesign is on', async () => {
-      // A document written while it was a switch, turned off.
-      await handle.db
-        .collection<{ _id: string }>('appConfig')
-        .updateOne({ _id: 'current' }, { $set: { 'flags.v3Home': false } }, { upsert: true })
-      invalidateAppConfigCache()
-      try {
-        const response = await get('/app-config')
-        expect(response.json<{ flags: { v3Home: boolean } }>().flags.v3Home).toBe(true)
-      } finally {
+    it.each(['v3Home', 'proPerks'] as const)(
+      'tells the builds that still read %s that it is on',
+      async (flag) => {
+        // A document written while it was a switch, turned off.
         await handle.db
           .collection<{ _id: string }>('appConfig')
-          .updateOne({ _id: 'current' }, { $unset: { 'flags.v3Home': '' } })
+          .updateOne({ _id: 'current' }, { $set: { [`flags.${flag}`]: false } }, { upsert: true })
         invalidateAppConfigCache()
-      }
-    })
+        try {
+          const response = await get('/app-config')
+          expect(response.json<{ flags: Record<string, boolean> }>().flags[flag]).toBe(true)
+        } finally {
+          await handle.db
+            .collection<{ _id: string }>('appConfig')
+            .updateOne({ _id: 'current' }, { $unset: { [`flags.${flag}`]: '' } })
+          invalidateAppConfigCache()
+        }
+      },
+    )
 
     it('computes updateRequired per platform', async () => {
       await updateAppConfig(handle.db, {

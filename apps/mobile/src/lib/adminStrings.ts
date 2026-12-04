@@ -765,8 +765,6 @@ export const ADMIN = {
         'Venus’s daily streak video opens full screen once a day when the streak counts; the flame replays it. Nothing shows for a day with no file.',
       socialAutopost:
         'The API posts every approved row of Venus’s social calendar at its time, to the accounts it has credentials for. Off, nothing posts; a post already uploading finishes.',
-      proPerks:
-        'Paying Pro subscribers get 1,500 tokens each month and can give one chat partner a week of Pro each month. Store purchases past the free week only.',
     } satisfies Record<AdminFlagName, string>,
     /**
      * Flags whose pull requests asked for a condition before they go on
@@ -780,8 +778,6 @@ export const ADMIN = {
         'Asked for first: the videos and manifest.json uploaded under venus/v1/ in the media bucket.',
       socialAutopost:
         'Asked for first: the calendar imported and approved, and each platform’s credentials set on the API. Check Social posts for both.',
-      proPerks:
-        'Asked for first: the website, the GitBook docs and the Terms no longer say tokens cannot be bought — the monthly tokens make that false.',
     } satisfies Partial<Record<AdminFlagName, string>>,
   },
 

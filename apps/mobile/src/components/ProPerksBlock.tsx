@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { ApiRequestError } from '../api/client'
 import { useGiveProGift, useProGiftOptions } from '../api/queries'
-import { useAppConfig } from '../hooks/useAppConfig'
 import { useReduceMotion } from '../hooks/useReduceMotion'
 import { useLocale, useT, type MessageKey } from '../i18n'
 import { showAlert } from '../lib/alert'
@@ -40,26 +39,24 @@ function refusalKey(reason: string | undefined): MessageKey {
 }
 
 /**
- * What paying for Pro brings beyond the plan, on the plan page, behind
- * `flags.proPerks`: the monthly tokens, and once a month a week of Pro to give
- * somebody you talk to.
+ * What paying for Pro brings beyond the plan, on the plan page: the monthly
+ * tokens, and once a month a week of Pro to give somebody you talk to.
  *
  * Whether to draw it at all is the server's answer, not the app's: the options
  * say `notPaying` for a free week, a gift of Pro or the free plan, and the
  * block is then not drawn. A store's own idea of "paying" lives in one place
  * (`isPaidPurchase`) and the app does not keep a second copy of it.
  */
-export function ProPerksBlock() {
+export function ProPerksBlock({ enabled }: { enabled: boolean }) {
   const t = useT()
   const { locale } = useLocale()
   const { v3 } = useTheme()
   const styles = useStyles()
-  const on = useAppConfig().data?.flags.proPerks === true
-  const options = useProGiftOptions(on)
+  const options = useProGiftOptions(enabled)
   const [open, setOpen] = useState(false)
 
   const data = options.data
-  if (!on || !data || data.refusal === 'disabled' || data.refusal === 'notPaying') return null
+  if (!enabled || !data || data.refusal === 'disabled' || data.refusal === 'notPaying') return null
 
   const amount = TOKEN_RULES.proMonthly
   const used = data.refusal === 'monthlyLimit'

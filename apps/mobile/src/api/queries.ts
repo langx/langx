@@ -2588,8 +2588,8 @@ export function useStickerGiftOptions(packId: string, enabled: boolean) {
 }
 
 /**
- * Whether this subscriber can give a week of Pro this month, and to whom —
- * behind `flags.proPerks`. The caller passes `enabled`.
+ * Whether this subscriber can give a week of Pro this month, and to whom.
+ * The caller passes `enabled`: nobody on the free plan needs to ask.
  */
 export function useProGiftOptions(enabled: boolean) {
   return useQuery({

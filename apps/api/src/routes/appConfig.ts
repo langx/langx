@@ -40,7 +40,7 @@ export const appConfigRoutes: FastifyPluginAsyncZod = async (app) => {
       ...config,
       // See `appConfigResponseSchema`: installed builds older than the
       // redesign's removal of the switch still read it.
-      flags: { ...config.flags, v3Home: true },
+      flags: { ...config.flags, v3Home: true, proPerks: true },
       updateRequired: isUpdateRequired(version, minimum),
       updateAvailable: isUpdateAvailable(version, latest),
       authProviders: {

@@ -4034,6 +4034,13 @@ export const tr: Localized<EnMessages> = {
     restorePurchases: 'Satın alımları geri yükle',
     unlimitedChats: 'Sınırsız yeni sohbet',
     unlimitedChatsBody: 'Ücretsiz planda günde {count} tane.',
+    monthlyTokens: 'Her ay jeton',
+    monthlyTokensBody: 'Ödediğin her ayın başında {amount} jeton. Ücretsiz haftada verilmez.',
+    compareMonthlyTokens: 'Her ay jeton, ücretsiz haftadan sonra',
+    comparePartnerGift: 'Hediye edilecek bir hafta Pro, ücretsiz haftadan sonra',
+    partnerGift: 'Hediye edilecek bir hafta Pro',
+    partnerGiftBody:
+      'Ayda bir kez, yazıştığın birine bir hafta Pro hediye et. Ücretsiz haftadan sonra başlar.',
     welcomePack: 'Hoş geldin paketi',
     welcomePackBody: 'Başlangıç için profil çerçeveleri, unvanlar ve iki seri dondurma.',
     advancedFilters: 'Gelişmiş filtreler',

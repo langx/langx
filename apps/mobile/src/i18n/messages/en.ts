@@ -4476,6 +4476,14 @@ export const en = {
     restorePurchases: 'Restore purchases',
     unlimitedChats: 'Unlimited new chats',
     unlimitedChatsBody: '{count} a day on the free plan.',
+    monthlyTokens: 'Tokens every month',
+    monthlyTokensBody:
+      '{amount} tokens at the start of each month you pay for. Not during the free week.',
+    compareMonthlyTokens: 'Tokens every month, after the free week',
+    comparePartnerGift: 'A week of Pro to give, after the free week',
+    partnerGift: 'A week of Pro to give',
+    partnerGiftBody:
+      'Once a month, give somebody you talk to a week of Pro. Starts after the free week.',
     welcomePack: 'A welcome pack',
     welcomePackBody: 'Profile frames, titles and two streak freezes to start with.',
     advancedFilters: 'Advanced filters',

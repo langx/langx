@@ -130,8 +130,7 @@ export const TOKEN_KINDS = [
   'adminGift',
   /**
    * What a paying Pro subscriber is given each calendar month (UTC):
-   * `TOKEN_RULES.proMonthly`, behind `flags.proPerks`. `refId` is the month
-   * key, so the ledger's unique index pays one month once however often the
+   * `TOKEN_RULES.proMonthly`. `refId` is the month key, so the ledger's unique index pays one month once however often the
    * pass runs. Only for a plan bought in a store and past its free week
    * (`isPaidPurchase`): a gift of Pro, a store trial and the v1 lifetime grant
    * earn nothing here.

@@ -44,6 +44,8 @@ export const BENEFIT_TITLE: Record<ProBenefit, MessageKey> = {
   deckExport: 'paywall.deckExport',
   translationQuota: 'paywall.translationQuota',
   learningLanguages: 'paywall.learningLanguages',
+  monthlyTokens: 'paywall.monthlyTokens',
+  partnerGift: 'paywall.partnerGift',
   welcomePack: 'paywall.welcomePack',
   profileViewerIdentities: 'paywall.whoViewed',
   incognito: 'paywall.incognito',

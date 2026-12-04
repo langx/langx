@@ -14,7 +14,6 @@ import {
 import type { Db } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { ApiError } from '../../lib/ApiError'
-import { getAppConfig } from '../appConfig/appConfig'
 import { assertConversationAccess } from '../chat/access'
 import type { Conversation } from '../chat/conversations'
 import { blockedUserIds } from '../moderation/blocks'
@@ -102,8 +101,6 @@ export async function giveProPartnerGift(
   conversationId: string,
   now: Date = new Date(),
 ): Promise<{ gift: ProGift; recipient: Profile }> {
-  if (!(await getAppConfig(db)).flags.proPerks) refuse('disabled', 'Gifting Pro is not available')
-
   const profiles = db.collection<Profile>(COLLECTIONS.profiles)
   const giver = await profiles.findOne({ _id: giverId }, { projection: PERSON_PROJECTION })
   if (!giverMayGive(giver, now)) refuse('notPaying', 'Only a paid Pro plan can give Pro')
@@ -170,7 +167,6 @@ export async function getProPartnerGiftOptions(
     partners: [],
   })
 
-  if (!(await getAppConfig(db)).flags.proPerks) return none('disabled')
   const profiles = db.collection<Profile>(COLLECTIONS.profiles)
   const giver = await profiles.findOne({ _id: giverId }, { projection: PERSON_PROJECTION })
   if (!giverMayGive(giver, now)) return none('notPaying')

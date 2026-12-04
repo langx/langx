@@ -9915,7 +9915,7 @@ it is a separate decision and this change leaves it as it was.
 ## Paying for Pro brings tokens each month, and a week of Pro to give
 
 _1 December 2026._ Behic decided two things a paid Pro plan adds, both behind
-`flags.proPerks`, which starts off:
+`flags.proPerks`, which started off (retired 3 December — see the end):
 
 - **1,500 tokens each calendar month** (`TOKEN_RULES.proMonthly`, kind
   `proMonthly`). Paid by a pass on the notification timer, keyed on the month
@@ -9965,6 +9965,15 @@ their language, with the giver's name; the giver's sheet says it landed.
 and the Terms must stop saying tokens cannot be bought. The website and
 GitBook changes are drafted beside this one; token.langx.io and the Terms are
 not.
+
+_Amended 3 December 2026._ Behic retired the flag: both perks are on for
+every payer from the merge that removed it, and the paywall lists them
+(`monthlyTokens`, `partnerGift` in `PRO_BENEFITS`), each body saying the free
+week does not count. The plan page's "What you have" never ticks them — the
+perks block above it draws them, asking the server whether the plan is paid.
+`GET /app-config` keeps answering `flags.proPerks: true` for the build that
+read it, as it does `v3Home`. The website and GitBook pages went out with it;
+token.langx.io and the Terms were still to change.
 
 ## The redesign is the only look, and `v3Home` is no longer a switch
 

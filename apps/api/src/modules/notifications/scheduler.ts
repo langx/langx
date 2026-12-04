@@ -195,8 +195,7 @@ export function startNotificationScheduler(
         /*
          * Not a notification: it writes tokens and sends nothing. It rides
          * this timer because a month's payment is a question the clock asks,
-         * like a gift's end, and the timer is already here. Off until
-         * `flags.proPerks` is on.
+         * like a gift's end, and the timer is already here.
          */
         () => run('pro monthly tokens', () => runProMonthlyTokensPass(db, now)),
         () => run('pool payout', () => runPoolPayoutPass(db, senders.push, now)),

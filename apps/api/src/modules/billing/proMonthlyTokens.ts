@@ -1,7 +1,6 @@
 import { TOKEN_RULES, monthKey } from '@langx/shared'
 import type { Db } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
-import { getAppConfig } from '../appConfig/appConfig'
 import type { Profile } from '../profiles/profiles'
 import { isPaidPurchase } from '../referrals/settle'
 import { awardTokens } from '../tokens/ledger'
@@ -11,7 +10,7 @@ const PAID_PER_PASS = 500
 
 /**
  * Pays this month's `TOKEN_RULES.proMonthly` to everybody paying for Pro who
- * has not had it yet, behind `flags.proPerks`.
+ * has not had it yet.
  *
  * On the notification timer rather than at renewal: a yearly subscriber
  * renews once a year, and the month is what is paid for here. Somebody who
@@ -29,8 +28,6 @@ export async function runProMonthlyTokensPass(
   db: Db,
   now: Date = new Date(),
 ): Promise<{ sent: number; skipped: number }> {
-  if (!(await getAppConfig(db)).flags.proPerks) return { sent: 0, skipped: 0 }
-
   const month = monthKey(now)
   const profiles = db.collection<Profile>(COLLECTIONS.profiles)
   const candidates = await profiles

@@ -4072,6 +4072,14 @@ export const es: Localized<EnMessages> = {
     restorePurchases: 'Restaurar compras',
     unlimitedChats: 'Chats nuevos ilimitados',
     unlimitedChatsBody: '{count} al día en el plan gratuito.',
+    monthlyTokens: 'Tokens cada mes',
+    monthlyTokensBody:
+      '{amount} tokens al empezar cada mes que pagas. No durante la semana gratis.',
+    compareMonthlyTokens: 'Tokens cada mes, tras la semana gratis',
+    comparePartnerGift: 'Una semana de Pro para regalar, tras la semana gratis',
+    partnerGift: 'Una semana de Pro para regalar',
+    partnerGiftBody:
+      'Una vez al mes, regala una semana de Pro a alguien con quien hablas. Empieza tras la semana gratis.',
     welcomePack: 'Un pack de bienvenida',
     welcomePackBody: 'Marcos de perfil, títulos y dos congelaciones de racha para empezar.',
     advancedFilters: 'Filtros avanzados',

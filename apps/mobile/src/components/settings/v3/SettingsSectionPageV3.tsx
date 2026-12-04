@@ -423,7 +423,7 @@ function PlanPage({ model }: { model: SettingsModel }) {
         </SettingsGroupV3>
       ) : null}
       {/* What paying brings beyond the plan; draws nothing for anybody else. */}
-      <ProPerksBlock />
+      <ProPerksBlock enabled={model.tier !== 'free'} />
       {benefits.length > 0 ? (
         <>
           <SettingsHeadingV3 title={t('settings.whatYouHave')} />
