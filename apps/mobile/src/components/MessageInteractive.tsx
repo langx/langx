@@ -115,6 +115,8 @@ const useStyles = makeStyles(({ colors, radius }) => ({
     borderRadius: radius.pill,
     paddingVertical: 9,
   },
-  cardButtonText: { color: colors.textInverse, fontSize: 15, fontWeight: '700' },
+  // `bg`, not `textInverse`: ink turns near-white after dark and `textInverse`
+  // does not, so the label vanished on a dark-mode phone.
+  cardButtonText: { color: colors.bg, fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.6 },
 }))
