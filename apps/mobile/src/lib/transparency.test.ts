@@ -12,7 +12,6 @@ import {
   formatCount,
   insightLink,
   linksFor,
-  PROJECT_FOR_MS,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -123,9 +122,9 @@ describe('today between counts', () => {
     expect(projectToday(daily, 'members', counted, at('2026-10-27T12:05:00Z'))).toBe(1)
   })
 
-  it('stops once the count is as old as an answer can be', () => {
-    const minutes = PROJECT_FOR_MS / 60_000
-    expect(projectToday(daily, 'messages', counted, at('2026-10-27T18:00:00Z'))).toBe(700 + minutes)
+  it('keeps going however old the count is', () => {
+    // Six hours at one a minute.
+    expect(projectToday(daily, 'messages', counted, at('2026-10-27T18:00:00Z'))).toBe(1060)
   })
 
   it('stops at the end of the UTC day the count belongs to', () => {
