@@ -1,5 +1,18 @@
-import { Text, View } from 'react-native'
+import { useEffect } from 'react'
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated'
+import { useReduceMotion } from '../../hooks/useReduceMotion'
 import { makeStyles, useTheme } from '../../lib/theme'
+import { LOOP, STAGGER_TIGHT, TIMING } from '../../lib/theme/motion'
 
 export interface ColumnPoint {
   /** Unique within the series — a day key, a minute. */
@@ -21,6 +34,13 @@ interface ColumnsProps {
    * at 2 the 95 gaps would take more width than the 96 bars between them.
    */
   gap?: number
+  /**
+   * A series that is still being counted: the columns rise from the baseline
+   * when they first appear, move to their new heights when the numbers change,
+   * and the newest one — today so far — breathes. Off by default; the
+   * operator panel's charts stand still.
+   */
+  live?: boolean
   accessibilityLabel: string
 }
 
@@ -41,7 +61,14 @@ interface ColumnsProps {
  * the same hairline trace `WeekBars` uses. The two must not look alike: one
  * says nobody was counted, the other says nobody was there.
  */
-export function Columns({ points, color, height = 72, gap = 2, accessibilityLabel }: ColumnsProps) {
+export function Columns({
+  points,
+  color,
+  height = 72,
+  gap = 2,
+  live = false,
+  accessibilityLabel,
+}: ColumnsProps) {
   const { v3 } = useTheme()
   const styles = useStyles()
 
@@ -52,23 +79,31 @@ export function Columns({ points, color, height = 72, gap = 2, accessibilityLabe
   return (
     <View accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
       <View style={[styles.plot, { height, gap }]}>
-        {points.map((point) => (
-          <View key={point.key} style={styles.column}>
-            {point.value === null ? null : (
-              <View
-                style={[
-                  styles.bar,
-                  { backgroundColor: color ?? v3.colors.blue },
-                  point.value > 0
-                    ? // MIN_BAR: a slot that counted something never disappears,
-                      // however tall the peak beside it.
-                      { height: Math.max(4, (point.value / peak) * height) }
-                    : styles.empty,
-                ]}
-              />
-            )}
-          </View>
-        ))}
+        {points.map((point, index) => {
+          if (point.value === null) return <View key={point.key} style={styles.column} />
+          // MIN_BAR: a slot that counted something never disappears, however
+          // tall the peak beside it.
+          const barHeight = point.value > 0 ? Math.max(4, (point.value / peak) * height) : null
+          const style = [
+            styles.bar,
+            { backgroundColor: color ?? v3.colors.blue },
+            barHeight === null ? styles.empty : { height: barHeight },
+          ]
+          return (
+            <View key={point.key} style={styles.column}>
+              {live && barHeight !== null ? (
+                <LiveBar
+                  style={style}
+                  height={barHeight}
+                  delay={index * STAGGER_TIGHT}
+                  newest={index === points.length - 1}
+                />
+              ) : (
+                <View style={style} />
+              )}
+            </View>
+          )
+        })}
       </View>
       {/* The hairline the columns stand on — the only axis this chart has. */}
       <View style={styles.baseline} />
@@ -88,6 +123,67 @@ export function Columns({ points, color, height = 72, gap = 2, accessibilityLabe
       ) : null}
     </View>
   )
+}
+
+/** How faint the newest column gets at the bottom of a breath. */
+const BREATH_LOW = 0.45
+
+/**
+ * One column of a `live` chart. Rises from nothing on its first frame, a
+ * little after the column before it, so the chart fills left to right towards
+ * today; after that it moves to each new height on the `enter` timing, which
+ * is what a metric switch or a fresh count looks like. The newest column then
+ * breathes on `LOOP.breathe`, the one thing on the page that says the last day
+ * is not over. Under reduce motion every column is simply at its height and
+ * nothing breathes.
+ */
+function LiveBar({
+  style,
+  height,
+  delay,
+  newest,
+}: {
+  style: StyleProp<ViewStyle>
+  height: number
+  delay: number
+  newest: boolean
+}) {
+  const reduce = useReduceMotion()
+  const shown = useSharedValue(reduce ? height : 0)
+  const opacity = useSharedValue(1)
+  // Started from an effect, never during render: see `lib/theme/motion`.
+  useEffect(() => {
+    if (reduce) {
+      shown.set(height)
+      return
+    }
+    // Only the first rise waits its turn; a change after that moves at once.
+    const first = shown.get() === 0
+    const to = withTiming(height, TIMING.enter)
+    shown.set(first ? withDelay(delay, to) : to)
+  }, [height, delay, reduce, shown])
+
+  useEffect(() => {
+    if (reduce || !newest) {
+      cancelAnimation(opacity)
+      opacity.set(1)
+      return
+    }
+    const ease = Easing.inOut(Easing.sin)
+    opacity.set(
+      withRepeat(
+        withSequence(
+          withTiming(BREATH_LOW, { duration: LOOP.breathe / 2, easing: ease }),
+          withTiming(1, { duration: LOOP.breathe / 2, easing: ease }),
+        ),
+        -1,
+      ),
+    )
+    return () => cancelAnimation(opacity)
+  }, [newest, reduce, opacity])
+
+  const animated = useAnimatedStyle(() => ({ height: shown.get(), opacity: opacity.get() }))
+  return <Animated.View style={[style, animated]} />
 }
 
 const useStyles = makeStyles(({ v3 }) => ({

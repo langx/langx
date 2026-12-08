@@ -7,7 +7,7 @@ import {
 } from '@langx/shared'
 import { useFonts } from 'expo-font'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Platform, Text, View, type StyleProp, type TextStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { usePublicStats } from '../api/publicStats'
@@ -57,6 +57,7 @@ import {
   insightLink,
   linksFor,
   linkTitle,
+  projectToday,
   seriesOf,
   seriesTotal,
   SUPPORT_LINKS,
@@ -122,7 +123,7 @@ export function TransparencyScreenV3() {
   const isPro = useIsPro()
   const { data: session } = authClient.useSession()
   const guest = shouldGateGuest(session?.user)
-  const stats = usePublicStats()
+  const stats = usePublicStats({ live: true })
   const { refreshing, onRefresh } = usePullToRefresh(stats.refetch)
   const data = stats.data
   const failed = !data && queryFailed(stats)
@@ -564,7 +565,15 @@ function DayChart({
   const styles = useStyles()
   const { v3 } = useTheme()
 
-  const sum = seriesTotal(stats.daily, metric)
+  // Today's column and the sum carry on from the last count between counts;
+  // the next count replaces the carry with the real number.
+  const today = stats.daily[stats.daily.length - 1]
+  const projected = useProjectedToday(stats, metric)
+  const carried = projected - (today?.[metric] ?? 0)
+  const points = seriesOf(stats.daily, metric).map((point, index, all) =>
+    index === all.length - 1 ? { ...point, value: projected } : point,
+  )
+  const sum = seriesTotal(stats.daily, metric) + carried
   const sumText = t(SUM_KEYS[metric], { count: sum, amount: formatCount(sum, locale) })
 
   return (
@@ -579,9 +588,10 @@ function DayChart({
         {sumText}
       </WordFitText>
       <Columns
-        points={seriesOf(stats.daily, metric)}
+        points={points}
         color={v3.hues[TONE]}
         height={CHART_HEIGHT}
+        live
         accessibilityLabel={t('transparency.page.chartA11y', {
           count: stats.days,
           total: sumText,
@@ -594,6 +604,24 @@ function DayChart({
       ) : null}
     </View>
   )
+}
+
+/** How often the carried number is worked out again: the busiest series moves about once in tens of seconds. */
+const PROJECT_TICK_MS = 1000
+
+/**
+ * `projectToday`, worked out again every tick. The state is the whole number,
+ * so React skips the render on a tick where it did not move.
+ */
+function useProjectedToday(stats: PublicStats, metric: TransparencyMetric): number {
+  const [value, setValue] = useState(() => projectToday(stats.daily, metric, stats.generatedAt))
+  useEffect(() => {
+    const tick = () => setValue(projectToday(stats.daily, metric, stats.generatedAt))
+    tick()
+    const id = setInterval(tick, PROJECT_TICK_MS)
+    return () => clearInterval(id)
+  }, [stats.daily, stats.generatedAt, metric])
+  return value
 }
 
 /** Where the chart and the lists will be, while the numbers are on their way. */

@@ -17,11 +17,19 @@ export const PUBLIC_STATS_KEY = ['publicStats'] as const
  * those ten minutes cannot see a different number. Parsed with the shared
  * schema, so an answer of the wrong shape is a load failure the page can say,
  * not a `NaN` drawn in a total.
+ *
+ * `live` asks again on the same ten minutes for as long as the screen is
+ * open, so a page left open keeps today's column growing. Only the
+ * Transparency page asks for it: Home keeps this hook mounted all session,
+ * and polling there would be a request every ten minutes from everyone for
+ * a number nobody is looking at. React Query stops the interval while the
+ * app is in the background.
  */
-export function usePublicStats() {
+export function usePublicStats({ live = false }: { live?: boolean } = {}) {
   return useQuery({
     queryKey: PUBLIC_STATS_KEY,
     queryFn: async () => publicStatsSchema.parse(await api.get<unknown>('/public/stats')),
     staleTime: PUBLIC_STATS_TTL_MS,
+    refetchInterval: live ? PUBLIC_STATS_TTL_MS : false,
   })
 }

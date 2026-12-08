@@ -12,6 +12,8 @@ import {
   formatCount,
   insightLink,
   linksFor,
+  PROJECT_FOR_MS,
+  projectToday,
   seriesOf,
   seriesTotal,
   SUPPORT_LINKS,
@@ -99,6 +101,46 @@ describe('the 30-day series', () => {
     expect(seriesTotal(daily, 'members')).toBe(7)
     expect(seriesTotal(daily, 'corrections')).toBe(4)
     expect(seriesTotal([], 'messages')).toBe(0)
+  })
+})
+
+describe('today between counts', () => {
+  // Yesterday: 1,440 messages, one a minute. Counted at 12:00 UTC with 700 today.
+  const daily: PublicStatsDay[] = [
+    { day: '2026-10-26', members: 3, messages: 1440, corrections: 0 },
+    { day: '2026-10-27', members: 1, messages: 700, corrections: 2 },
+  ]
+  const counted = '2026-10-27T12:00:00.000Z'
+  const at = (iso: string) => new Date(iso)
+
+  it('is the count itself at the moment it was counted', () => {
+    expect(projectToday(daily, 'messages', counted, at(counted))).toBe(700)
+  })
+
+  it('carries on at yesterday’s pace, rounded down', () => {
+    expect(projectToday(daily, 'messages', counted, at('2026-10-27T12:05:30Z'))).toBe(705)
+    // Three a day is one every eight hours: nothing in five minutes.
+    expect(projectToday(daily, 'members', counted, at('2026-10-27T12:05:00Z'))).toBe(1)
+  })
+
+  it('stops once the count is as old as an answer can be', () => {
+    const minutes = PROJECT_FOR_MS / 60_000
+    expect(projectToday(daily, 'messages', counted, at('2026-10-27T18:00:00Z'))).toBe(700 + minutes)
+  })
+
+  it('stops at the end of the UTC day the count belongs to', () => {
+    const late = '2026-10-27T23:55:00.000Z'
+    expect(projectToday(daily, 'messages', late, at('2026-10-28T00:10:00Z'))).toBe(705)
+  })
+
+  it('does not run backwards from a clock behind the server’s', () => {
+    expect(projectToday(daily, 'messages', counted, at('2026-10-27T11:00:00Z'))).toBe(700)
+  })
+
+  it('has nothing to carry with no yesterday or no count time', () => {
+    expect(projectToday(daily.slice(1), 'messages', counted, at('2026-10-27T12:10:00Z'))).toBe(700)
+    expect(projectToday(daily, 'messages', 'never', at('2026-10-27T12:10:00Z'))).toBe(700)
+    expect(projectToday([], 'messages', counted)).toBe(0)
   })
 })
 

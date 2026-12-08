@@ -61,6 +61,47 @@ export function seriesTotal(daily: readonly PublicStatsDay[], metric: Transparen
   return daily.reduce((sum, day) => sum + day[metric], 0)
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * How long after a count today's column keeps moving on its own: two of the
+ * server's windows, which is the oldest an answer can be (`countedAgo`). Past
+ * that the page has stopped hearing from the server, and a column that kept
+ * growing would be drawing numbers nobody counted.
+ */
+export const PROJECT_FOR_MS = 2 * PUBLIC_STATS_TTL_MS
+
+/**
+ * Today's value for one series, carried on from the last count at
+ * yesterday's pace, so the column grows between counts instead of in a step
+ * every ten minutes.
+ *
+ * Yesterday because it is the last whole day: today's own pace is a few
+ * minutes of data just after UTC midnight and swings wildly, while a whole
+ * day already holds the night and the evening. The carry is rounded down,
+ * stops at `PROJECT_FOR_MS` and at the end of the UTC day the count belongs
+ * to, and is thrown away by the next count — the real number always wins.
+ */
+export function projectToday(
+  daily: readonly PublicStatsDay[],
+  metric: TransparencyMetric,
+  generatedAt: string,
+  now: Date = new Date(),
+): number {
+  const today = daily[daily.length - 1]
+  if (!today) return 0
+  const yesterday = daily[daily.length - 2]
+  const counted = Date.parse(generatedAt)
+  if (!yesterday || Number.isNaN(counted)) return today[metric]
+  const until = Math.min(
+    now.getTime(),
+    counted + PROJECT_FOR_MS,
+    Date.parse(`${today.day}T00:00:00Z`) + DAY_MS,
+  )
+  const elapsed = Math.max(0, until - counted)
+  return today[metric] + Math.floor((yesterday[metric] / DAY_MS) * elapsed)
+}
+
 /**
  * "Counted 4 minutes ago", from when the server counted, not from when the
  * answer arrived — a kept answer can be most of twenty minutes old (ten on
