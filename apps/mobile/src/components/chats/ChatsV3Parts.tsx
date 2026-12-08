@@ -8,6 +8,7 @@ import { callRowIcon, callRowLabel } from '../../lib/calls/callLabels'
 import { acceptsSends } from '../../lib/conversationPicker'
 import { ROW_BADGE_SIZE, countBadgeText } from '../../lib/countBadge'
 import { relativeTimeCompact } from '../../lib/format'
+import { openProfile } from '../../lib/navigation'
 import { makeStyles, useTheme } from '../../lib/theme'
 import { partnerHueFor } from '../../lib/theme/partnerHue'
 import { CountryFlag } from '../CountryFlag'
@@ -75,9 +76,10 @@ interface WaitingBlockProps {
  * have on every screen (`partnerHueFor`). Ink on the hue in both schemes,
  * because the hues are light in both.
  *
- * The Reply button is the one way in, as on Home's next step: everything
- * above it is read rather than pressed. The ⋯ beside "Your turn" is the menu,
- * so archiving a hello you will not answer is a tap, not only a long press.
+ * The Reply button opens the thread; a tap anywhere else on the block opens
+ * their profile, so "who is this?" is answered before the reply is written.
+ * The ⋯ beside "Your turn" is the menu, so archiving a hello you will not
+ * answer is a tap, not only a long press.
  */
 export const WaitingBlock = memo(function WaitingBlock({
   thread,
@@ -97,12 +99,15 @@ export const WaitingBlock = memo(function WaitingBlock({
   const callLabel = call ? callRowLabel(call, false) : null
   const quote = call ? null : thread.lastMessage.body || null
   const reply = () => handlers.open(thread._id)
+  const profile = () => openProfile(partner.handle, CHATS_ROUTE)
 
   return (
     <Pressable
-      // Not one element to a screen reader: the name, their words and the two
-      // buttons are each reachable, and the long press is the ⋯'s shortcut.
+      // Not one element to a screen reader: the face and name are the profile
+      // button below, their words and the two buttons are each reachable, and
+      // the long press is the ⋯'s shortcut.
       accessible={false}
+      onPress={profile}
       onLongPress={() => handlers.menu(thread, name)}
       style={[
         styles.block,
@@ -112,25 +117,35 @@ export const WaitingBlock = memo(function WaitingBlock({
       ]}
     >
       <View style={styles.blockHead}>
-        <FaceSlot
-          url={partner.avatarUrl}
-          name={name}
-          seed={partner._id}
-          defaultAvatarRev={partner.defaultAvatarRev}
-          slot={lead ? LEAD_AVATAR : BLOCK_AVATAR}
-          frame={partner.frame}
-        />
-        <View style={styles.blockNames}>
-          <View style={styles.blockNameRow}>
-            <Text style={styles.blockName} numberOfLines={1} accessibilityRole="header">
-              {name}
+        {/* Its own button so a screen reader reaches the profile too. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={name}
+          accessibilityHint={t('chat.viewProfile')}
+          onPress={profile}
+          onLongPress={() => handlers.menu(thread, name)}
+          style={styles.blockWho}
+        >
+          <FaceSlot
+            url={partner.avatarUrl}
+            name={name}
+            seed={partner._id}
+            defaultAvatarRev={partner.defaultAvatarRev}
+            slot={lead ? LEAD_AVATAR : BLOCK_AVATAR}
+            frame={partner.frame}
+          />
+          <View style={styles.blockNames}>
+            <View style={styles.blockNameRow}>
+              <Text style={styles.blockName} numberOfLines={1} accessibilityRole="header">
+                {name}
+              </Text>
+              {partner.country ? <CountryFlag code={partner.country} size={v3.icon.sm} /> : null}
+            </View>
+            <Text style={styles.blockMeta} numberOfLines={1}>
+              {relativeTimeCompact(thread.lastMessage.createdAt, { t, locale, now: new Date(now) })}
             </Text>
-            {partner.country ? <CountryFlag code={partner.country} size={v3.icon.sm} /> : null}
           </View>
-          <Text style={styles.blockMeta} numberOfLines={1}>
-            {relativeTimeCompact(thread.lastMessage.createdAt, { t, locale, now: new Date(now) })}
-          </Text>
-        </View>
+        </Pressable>
         <View style={styles.chip}>
           <Text style={styles.chipLabel}>{t('home.yourTurn')}</Text>
         </View>
@@ -476,6 +491,8 @@ const FRAMED_FACE = 40
 const LEAD_AVATAR = 48
 const BLOCK_AVATAR = 44
 const ROW_AVATAR = 48
+/** Where a profile opened from a block comes back to. */
+const CHATS_ROUTE = '/(app)/(tabs)/chats'
 /** The ink ring round the block whose thread is in the panel. */
 const BLOCK_RING = 3
 
@@ -517,6 +534,7 @@ const useStyles = makeStyles(({ v3 }) => ({
   },
   blockSelected: { borderColor: v3.colors.ink },
   blockHead: { alignItems: 'center', flexDirection: 'row', gap: v3.space[12] },
+  blockWho: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: v3.space[12], minWidth: 0 },
   blockNames: { flex: 1, minWidth: 0 },
   blockName: { ...v3.type.headline, color: v3.colors.ink, flexShrink: 1 },
   blockNameRow: { alignItems: 'center', flexDirection: 'row', gap: v3.space[6] },
