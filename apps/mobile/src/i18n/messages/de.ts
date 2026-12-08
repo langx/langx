@@ -2358,8 +2358,13 @@ export const de: Localized<EnMessages> = {
       correctionsHint: 'Korrekturen, die unter Beiträgen im Feed geschrieben wurden.',
       languages: 'Sprachen',
       languagesHint: 'Verschiedene Sprachen, die Mitglieder lernen.',
+      calls: 'Anrufe',
+      callsHint:
+        'Sprach- und Videoanrufe, in denen beide gesprochen haben. Verpasste, abgelehnte und gescheiterte Anrufe zählen nicht.',
       daysTitle: { one: 'Der letzte Tag', other: 'Die letzten {count} Tage' },
       daysPick: 'Angezeigte Zahl',
+      dayCalls: 'Anrufe',
+      sumCalls: { one: '{amount} Anruf', other: '{amount} Anrufe' },
       dayMembers: 'Mitglieder',
       dayMessages: 'Nachrichten',
       dayCorrections: 'Korrekturen',

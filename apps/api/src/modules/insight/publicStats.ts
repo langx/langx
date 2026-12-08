@@ -36,6 +36,13 @@ const DAY_MS = 24 * 60 * 60 * 1000
  */
 const LIVE_MEMBERS: Filter<Document> = { guest: { $exists: false }, deletedAt: { $exists: false } }
 
+/**
+ * A call in which both people talked. Its row in `messages` is written once
+ * per call (`call_id_unique`), so this counts calls, not the events of one;
+ * a missed, declined or failed call is a row too and is left out.
+ */
+const TALKED_CALLS: Filter<Document> = { 'call.outcome': 'completed' }
+
 /** Midnight UTC on the first day the page draws. */
 function windowStart(now: Date, days: number): Date {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
@@ -152,6 +159,8 @@ async function computePublicStats(db: Db, now: Date): Promise<PublicStats> {
     madeCorrections,
     learning,
     native,
+    calls,
+    talkedCalls,
   ] = await Promise.all([
     db.collection(COLLECTIONS.profiles).countDocuments(LIVE_MEMBERS),
     /*
@@ -171,18 +180,21 @@ async function computePublicStats(db: Db, now: Date): Promise<PublicStats> {
     perDay(db, COLLECTIONS.postCorrections, since, {}),
     topLanguages(db, 'learning'),
     topLanguages(db, 'nativeLanguages'),
+    db.collection(COLLECTIONS.messages).countDocuments(TALKED_CALLS),
+    perDay(db, COLLECTIONS.messages, since, TALKED_CALLS),
   ])
 
   return {
     generatedAt: now.toISOString(),
     days: WINDOW_DAYS,
-    totals: { members, messages, corrections, languages },
+    totals: { members, messages, corrections, languages, calls },
     streaks,
     daily: keys.map((day) => ({
       day,
       members: newMembers.get(day) ?? 0,
       messages: sentMessages.get(day) ?? 0,
       corrections: madeCorrections.get(day) ?? 0,
+      calls: talkedCalls.get(day) ?? 0,
     })),
     learning,
     native,

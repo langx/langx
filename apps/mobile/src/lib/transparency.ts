@@ -44,21 +44,36 @@ export function totalsStep(shown: readonly string[]): 'title' | 'headline' {
   return shown.every((text) => text.length <= TOTALS_TITLE_CHARS) ? 'title' : 'headline'
 }
 
-/** The three series the 30-day chart switches between. */
-export const TRANSPARENCY_METRICS = ['members', 'messages', 'corrections'] as const
+/** The series the 30-day chart switches between, in the switch's order. */
+export const TRANSPARENCY_METRICS = ['members', 'messages', 'calls', 'corrections'] as const
 export type TransparencyMetric = (typeof TRANSPARENCY_METRICS)[number]
+
+/**
+ * The series this answer carries. `calls` is optional in the schema while an
+ * answer from before it was counted can still be in a cache, and a series
+ * that was not sent is left off the switch — drawn, it would be thirty days
+ * of zeros, a claim that nobody called.
+ */
+export function metricsIn(daily: readonly PublicStatsDay[]): TransparencyMetric[] {
+  return TRANSPARENCY_METRICS.filter((metric) => daily.every((day) => day[metric] !== undefined))
+}
+
+/** One day's count of one series; a series not sent is not offered (`metricsIn`). */
+function countOf(day: PublicStatsDay, metric: TransparencyMetric): number {
+  return day[metric] ?? 0
+}
 
 /** One series as the chart's columns, oldest day first, as the server sends them. */
 export function seriesOf(
   daily: readonly PublicStatsDay[],
   metric: TransparencyMetric,
 ): { key: string; value: number }[] {
-  return daily.map((day) => ({ key: day.day, value: day[metric] }))
+  return daily.map((day) => ({ key: day.day, value: countOf(day, metric) }))
 }
 
 /** Everything one series counted across the window. */
 export function seriesTotal(daily: readonly PublicStatsDay[], metric: TransparencyMetric): number {
-  return daily.reduce((sum, day) => sum + day[metric], 0)
+  return daily.reduce((sum, day) => sum + countOf(day, metric), 0)
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -88,10 +103,26 @@ export function projectToday(
   if (!today) return 0
   const yesterday = daily[daily.length - 2]
   const counted = Date.parse(generatedAt)
-  if (!yesterday || Number.isNaN(counted)) return today[metric]
+  if (!yesterday || Number.isNaN(counted)) return countOf(today, metric)
   const until = Math.min(now.getTime(), Date.parse(`${today.day}T00:00:00Z`) + DAY_MS)
   const elapsed = Math.max(0, until - counted)
-  return today[metric] + Math.floor((yesterday[metric] / DAY_MS) * elapsed)
+  return countOf(today, metric) + Math.floor((countOf(yesterday, metric) / DAY_MS) * elapsed)
+}
+
+/**
+ * How much `projectToday` has added to one series since the count: what the
+ * page adds to a total, so "The numbers" grow with today's column and the
+ * two never disagree.
+ */
+export function carriedToday(
+  daily: readonly PublicStatsDay[],
+  metric: TransparencyMetric,
+  generatedAt: string,
+  now: Date = new Date(),
+): number {
+  const today = daily[daily.length - 1]
+  if (!today) return 0
+  return projectToday(daily, metric, generatedAt, now) - countOf(today, metric)
 }
 
 /**

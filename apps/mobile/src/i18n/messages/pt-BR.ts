@@ -2320,8 +2320,13 @@ export const ptBR: Localized<EnMessages> = {
       correctionsHint: 'Correções escritas em posts do feed.',
       languages: 'Idiomas',
       languagesHint: 'Idiomas diferentes que os membros estão aprendendo.',
+      calls: 'Chamadas',
+      callsHint:
+        'Chamadas de voz e vídeo em que os dois conversaram. Chamadas perdidas, recusadas ou que falharam não contam.',
       daysTitle: { one: 'O último dia', other: 'Os últimos {count} dias' },
       daysPick: 'Número exibido',
+      dayCalls: 'Chamadas',
+      sumCalls: { one: '{amount} chamada', other: '{amount} chamadas' },
       dayMembers: 'Membros',
       dayMessages: 'Mensagens',
       dayCorrections: 'Correções',

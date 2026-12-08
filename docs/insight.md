@@ -22,12 +22,12 @@ route, the module and this file are named for it in the singular. Do not
 
 ## The line
 
-| On the page                                                     | Never on the page                                       |
-| --------------------------------------------------------------- | ------------------------------------------------------- |
-| Members, messages, post corrections, languages                  | Revenue, subscriptions, plan mix                        |
-| New members / messages / post corrections per day, last 30 days | Conversion, retention, funnel steps, churn              |
-| The most-learned and most-spoken languages                      | Channels, campaigns, where installs come from           |
-| Longest streak of anyone here now, how many are on a streak     | Anything keyed to a person: handles, ids, cities, dates |
+| On the page                                                    | Never on the page                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------- |
+| Members, messages, calls, post corrections, languages          | Revenue, subscriptions, plan mix                        |
+| New members / messages / calls / post corrections per day, 30d | Conversion, retention, funnel steps, churn              |
+| The most-learned and most-spoken languages                     | Channels, campaigns, where installs come from           |
+| Longest streak of anyone here now, how many are on a streak    | Anything keyed to a person: handles, ids, cities, dates |
 
 The right-hand column is not a backlog. Publishing it hands pricing and channel
 strategy to anyone who asks, permanently — a share link can be switched off,
@@ -49,7 +49,7 @@ Messages and post corrections count rows, not people, so a deleted account's
 messages are still in them; they stay in the other person's thread with their
 words removed.
 
-Two of those numbers are narrower than their names, and both pages word them
+Three of those numbers are narrower than their names, and both pages word them
 by what is counted:
 
 - **Corrections are the feed's.** `corrections` counts `postCorrections`. A
@@ -61,6 +61,10 @@ by what is counted:
   runs last fed yesterday and the day before. `streaks.longest` is the longest
   any account that exists now has had; a deleted account's takes its record
   with it.
+- **Calls are the ones people talked in.** `calls` counts call rows in
+  `messages` with `outcome: 'completed'`; a missed, declined or failed call
+  is left out. A call's row is never counted in `messages`. The app's page
+  draws calls; `insight.html` does not yet.
 
 The app draws the same numbers on its Transparency page
 (`apps/mobile/src/screens/TransparencyScreenV3.tsx`), in the reader's own

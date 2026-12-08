@@ -2721,6 +2721,9 @@ export const ru: Localized<EnMessages> = {
       correctionsHint: 'Исправления, написанные к постам в ленте.',
       languages: 'Языки',
       languagesHint: 'Сколько разных языков изучают участники.',
+      calls: 'Звонки',
+      callsHint:
+        'Голосовые и видеозвонки, в которых поговорили оба. Пропущенные, отклонённые и несостоявшиеся звонки не считаются.',
       daysTitle: {
         one: 'Последний {count} день',
         few: 'Последние {count} дня',
@@ -2728,6 +2731,13 @@ export const ru: Localized<EnMessages> = {
         other: 'Последние {count} дня',
       },
       daysPick: 'Какую цифру показать',
+      dayCalls: 'Звонки',
+      sumCalls: {
+        one: '{amount} звонок',
+        few: '{amount} звонка',
+        many: '{amount} звонков',
+        other: '{amount} звонка',
+      },
       dayMembers: 'Участники',
       dayMessages: 'Сообщения',
       dayCorrections: 'Исправления',

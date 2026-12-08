@@ -7,11 +7,13 @@ import {
 import { describe, expect, it } from 'vitest'
 import { createTranslate } from '../i18n/runtime'
 import {
+  carriedToday,
   COUNTED_EVERY_MINUTES,
   countedAgo,
   formatCount,
   insightLink,
   linksFor,
+  metricsIn,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -96,6 +98,17 @@ describe('the 30-day series', () => {
     ])
   })
 
+  it('offers calls only when the answer counted them', () => {
+    expect(metricsIn(daily)).toEqual(['members', 'messages', 'corrections'])
+    expect(metricsIn(daily.map((day) => ({ ...day, calls: 1 })))).toEqual([
+      'members',
+      'messages',
+      'calls',
+      'corrections',
+    ])
+    expect(seriesTotal(daily, 'calls')).toBe(0)
+  })
+
   it('sums one series over the window', () => {
     expect(seriesTotal(daily, 'members')).toBe(7)
     expect(seriesTotal(daily, 'corrections')).toBe(4)
@@ -130,6 +143,12 @@ describe('today between counts', () => {
   it('stops at the end of the UTC day the count belongs to', () => {
     const late = '2026-10-27T23:55:00.000Z'
     expect(projectToday(daily, 'messages', late, at('2026-10-28T00:10:00Z'))).toBe(705)
+  })
+
+  it('says how much it added, for the totals to add too', () => {
+    expect(carriedToday(daily, 'messages', counted, at('2026-10-27T12:05:30Z'))).toBe(5)
+    expect(carriedToday(daily, 'members', counted, at('2026-10-27T12:05:00Z'))).toBe(0)
+    expect(carriedToday([], 'messages', counted)).toBe(0)
   })
 
   it('does not run backwards from a clock behind the server’s', () => {

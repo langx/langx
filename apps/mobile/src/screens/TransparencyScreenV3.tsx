@@ -57,6 +57,8 @@ import {
   insightLink,
   linksFor,
   linkTitle,
+  metricsIn,
+  carriedToday,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -90,12 +92,14 @@ const CHART_HEIGHT = 96
 const SEGMENT_KEYS: Record<TransparencyMetric, MessageKey> = {
   members: 'transparency.page.dayMembers',
   messages: 'transparency.page.dayMessages',
+  calls: 'transparency.page.dayCalls',
   corrections: 'transparency.page.dayCorrections',
 }
 
 const SUM_KEYS: Record<TransparencyMetric, MessageKey> = {
   members: 'transparency.page.sumMembers',
   messages: 'transparency.page.sumMessages',
+  calls: 'transparency.page.sumCalls',
   corrections: 'transparency.page.sumCorrections',
 }
 
@@ -151,7 +155,7 @@ export function TransparencyScreenV3() {
           title={t('transparency.page.numbersTitle')}
           intro={t('transparency.page.numbersIntro', { count: COUNTED_EVERY_MINUTES })}
         >
-          <Totals totals={data?.totals} />
+          <Totals stats={data} />
         </ProductSection>,
         data ? <Days key="days" stats={data} /> : <ChartSkeleton key="days" />,
         data ? <Languages key="languages" stats={data} /> : null,
@@ -383,12 +387,22 @@ function TableRow({ link }: { link: ExternalLink }) {
 }
 
 /**
- * The four totals, two to a row — one to a row at the larger text sizes —
+ * The totals, two to a row — one to a row at the larger text sizes —
  * each counted up to its number, which is written in full in the reader's
  * own way (`formatCount`). Until the answer arrives each tile has its words
- * and a placeholder where its number will be.
+ * and a placeholder where its number will be. Five of them, so languages,
+ * the one that is not a count of activity, sits alone on the last row.
+ *
+ * Calls are left out of an answer that did not count them (see `metricsIn`)
+ * rather than shown as a placeholder that never fills.
+ *
+ * The four that count activity carry on between counts by exactly what
+ * today's column carries (`carriedToday`), rolling up as they go; the next
+ * count puts the real number back. Languages is not a pace and stands still.
  */
-function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
+function Totals({ stats }: { stats: PublicStats | undefined }) {
+  const totals = stats?.totals
+  const carried = useCarried(stats)
   const t = useT()
   const { locale } = useLocale()
   const reduce = useReduceMotion()
@@ -398,13 +412,33 @@ function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   const [black] = useFonts({ Nunito_900Black })
 
   const tiles = [
-    { key: 'members', label: 'members', hint: 'membersHint', value: totals?.members },
-    { key: 'messages', label: 'messages', hint: 'messagesHint', value: totals?.messages },
+    {
+      key: 'members',
+      label: 'members',
+      hint: 'membersHint',
+      value: plus(totals?.members, carried.members),
+    },
+    {
+      key: 'messages',
+      label: 'messages',
+      hint: 'messagesHint',
+      value: plus(totals?.messages, carried.messages),
+    },
+    ...(totals && totals.calls === undefined
+      ? []
+      : [
+          {
+            key: 'calls',
+            label: 'calls',
+            hint: 'callsHint',
+            value: plus(totals?.calls, carried.calls),
+          },
+        ]),
     {
       key: 'corrections',
       label: 'corrections',
       hint: 'correctionsHint',
-      value: totals?.corrections,
+      value: plus(totals?.corrections, carried.corrections),
     },
     { key: 'languages', label: 'languages', hint: 'languagesHint', value: totals?.languages },
   ].map((tile) => ({
@@ -419,7 +453,9 @@ function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   // Title is Nunito Black, which a screen loads for itself; until it has,
   // the ExtraBold every screen has stands in, as the hero's name does.
   const numeral = [step, styles.numeral, !black && step === v3.type.title && styles.fallback]
-  const rows = stacked ? tiles.map((tile) => [tile]) : [tiles.slice(0, 2), tiles.slice(2)]
+  const rows = stacked
+    ? tiles.map((tile) => [tile])
+    : tiles.flatMap((_, index) => (index % 2 === 0 ? [tiles.slice(index, index + 2)] : []))
   // The caps were set by counting characters on a 375pt phone, and a digit
   // is not a character's width in every face nor a tile that width on every
   // phone: on a 320pt one, "49,756" outgrew its half at 1.2× and was cut
@@ -515,28 +551,29 @@ function WidestTotal({
  * post corrections — with the window's sum written over the columns, since
  * a column chart says the shape and only a number says how many.
  *
- * At the larger text sizes all three, one under another, and no switch: a
- * third of a phone holds one letter of each label there, and a choice that
- * reads "M… M… C…" is not one anybody can make.
+ * At the larger text sizes all of them, one under another, and no switch: a
+ * quarter of a phone holds one letter of each label there, and a choice that
+ * reads "M… M… C… C…" is not one anybody can make.
  */
 function Days({ stats }: { stats: PublicStats }) {
   const t = useT()
   const stacked = useStacked()
+  const metrics = metricsIn(stats.daily)
   // Messages first: the series with the most in it, so the chart opens on a
   // shape rather than on a row of quiet days.
   const [metric, setMetric] = useState<TransparencyMetric>('messages')
-  const last = TRANSPARENCY_METRICS[TRANSPARENCY_METRICS.length - 1]
+  const last = metrics[metrics.length - 1]
 
   return (
     <ProductSection title={t('transparency.page.daysTitle', { count: stats.days })}>
       {stacked
-        ? TRANSPARENCY_METRICS.map((each) => (
+        ? metrics.map((each) => (
             <DayChart key={each} stats={stats} metric={each} caption={each === last} />
           ))
         : [
             <SegmentedControl
               key="pick"
-              options={TRANSPARENCY_METRICS.map((value) => ({
+              options={metrics.map((value) => ({
                 value,
                 label: t(SEGMENT_KEYS[value]),
               }))}
@@ -622,6 +659,49 @@ function useProjectedToday(stats: PublicStats, metric: TransparencyMetric): numb
     return () => clearInterval(id)
   }, [stats.daily, stats.generatedAt, metric])
   return value
+}
+
+/** A total and its carry, or nothing while the total is on its way. */
+function plus(total: number | undefined, carried: number): number | undefined {
+  return total === undefined ? undefined : total + carried
+}
+
+const NOTHING_CARRIED: Record<TransparencyMetric, number> = {
+  members: 0,
+  messages: 0,
+  calls: 0,
+  corrections: 0,
+}
+
+/**
+ * `carriedToday` for every series at once, worked out again every tick, for
+ * the totals. A tick on which nothing moved hands back the same object, so
+ * React skips the render.
+ */
+function useCarried(stats: PublicStats | undefined): Record<TransparencyMetric, number> {
+  const [carried, setCarried] = useState(NOTHING_CARRIED)
+  useEffect(() => {
+    if (!stats) {
+      setCarried(NOTHING_CARRIED)
+      return
+    }
+    const tick = () => {
+      const now = new Date()
+      setCarried((before) => {
+        const next = { ...NOTHING_CARRIED }
+        for (const metric of metricsIn(stats.daily)) {
+          next[metric] = carriedToday(stats.daily, metric, stats.generatedAt, now)
+        }
+        return TRANSPARENCY_METRICS.every((metric) => next[metric] === before[metric])
+          ? before
+          : next
+      })
+    }
+    tick()
+    const id = setInterval(tick, PROJECT_TICK_MS)
+    return () => clearInterval(id)
+  }, [stats])
+  return carried
 }
 
 /** Where the chart and the lists will be, while the numbers are on their way. */

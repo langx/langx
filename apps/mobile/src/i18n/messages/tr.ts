@@ -2300,8 +2300,13 @@ export const tr: Localized<EnMessages> = {
       correctionsHint: 'Akıştaki gönderilere yazılan düzeltmeler.',
       languages: 'Diller',
       languagesHint: 'Üyelerin öğrendiği farklı diller.',
+      calls: 'Aramalar',
+      callsHint:
+        'İki kişinin de konuştuğu sesli ve görüntülü aramalar. Cevapsız, reddedilen ve bağlanamayan aramalar sayılmaz.',
       daysTitle: { one: 'Son {count} gün', other: 'Son {count} gün' },
       daysPick: 'Gösterilecek rakam',
+      dayCalls: 'Aramalar',
+      sumCalls: { one: '{amount} arama', other: '{amount} arama' },
       dayMembers: 'Üyeler',
       dayMessages: 'Mesajlar',
       dayCorrections: 'Düzeltmeler',

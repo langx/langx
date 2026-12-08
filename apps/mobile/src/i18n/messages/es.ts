@@ -2321,8 +2321,13 @@ export const es: Localized<EnMessages> = {
       correctionsHint: 'Correcciones escritas en publicaciones del muro.',
       languages: 'Idiomas',
       languagesHint: 'Idiomas distintos que aprenden los miembros.',
+      calls: 'Llamadas',
+      callsHint:
+        'Llamadas de voz y video en las que ambos hablaron. No cuentan las perdidas, las rechazadas ni las fallidas.',
       daysTitle: { one: 'El último día', other: 'Los últimos {count} días' },
       daysPick: 'Número que mostrar',
+      dayCalls: 'Llamadas',
+      sumCalls: { one: '{amount} llamada', other: '{amount} llamadas' },
       dayMembers: 'Miembros',
       dayMessages: 'Mensajes',
       dayCorrections: 'Correcciones',

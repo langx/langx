@@ -2921,6 +2921,9 @@ export const ar: Localized<EnMessages> = {
       correctionsHint: 'تصحيحات كُتبت على منشورات في الأخبار.',
       languages: 'اللغات',
       languagesHint: 'اللغات المختلفة التي يتعلّمها الأعضاء.',
+      calls: 'المكالمات',
+      callsHint:
+        'المكالمات الصوتية والمرئية التي تحدّث فيها الطرفان. لا تُحتسب المكالمات الفائتة أو المرفوضة أو التي فشلت.',
       daysTitle: {
         zero: 'آخر {count} يوم',
         one: 'آخر يوم',
@@ -2930,6 +2933,15 @@ export const ar: Localized<EnMessages> = {
         other: 'آخر {count} يوم',
       },
       daysPick: 'الرقم المعروض',
+      dayCalls: 'المكالمات',
+      sumCalls: {
+        zero: '{amount} مكالمة',
+        one: 'مكالمة واحدة',
+        two: 'مكالمتان',
+        few: '{amount} مكالمات',
+        many: '{amount} مكالمةً',
+        other: '{amount} مكالمة',
+      },
       dayMembers: 'الأعضاء',
       dayMessages: 'الرسائل',
       dayCorrections: 'التصحيحات',
