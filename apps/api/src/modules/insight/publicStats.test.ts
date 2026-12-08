@@ -88,12 +88,14 @@ describe('public stats', () => {
       members: 1,
       messages: 0,
       corrections: 1,
+      calls: 0,
     })
     expect(stats.daily.at(-2)).toEqual({
       day: '2026-09-07',
       members: 0,
       messages: 2,
       corrections: 0,
+      calls: 0,
     })
     // The old message and the old member are in the totals and nowhere here.
     expect(stats.daily.reduce((sum, point) => sum + point.messages, 0)).toBe(2)
@@ -125,6 +127,39 @@ describe('public stats', () => {
    * ones written on posts. The Transparency page and the insight page label
    * the two that way, and this holds the labels to the counting.
    */
+  it('counts calls in which both people talked, and no other call', async () => {
+    const call = (callId: string, outcome: string, createdAt: Date) => ({
+      senderId: 'ada',
+      type: 'call',
+      body: '',
+      call: { callId, media: 'audio', outcome },
+      createdAt,
+    })
+    const { insertedIds } = await handle.db
+      .collection(COLLECTIONS.messages)
+      .insertMany([
+        call('c1', 'completed', YESTERDAY),
+        call('c2', 'completed', LONG_AGO),
+        call('c3', 'missed', YESTERDAY),
+        call('c4', 'declined', TODAY),
+        call('c5', 'failed', TODAY),
+      ])
+    try {
+      resetPublicStatsCache()
+      const stats = await readPublicStats(handle.db, NOW)
+      expect(stats.totals.calls).toBe(2)
+      expect(stats.daily.at(-2)?.calls).toBe(1)
+      expect(stats.daily.at(-1)?.calls).toBe(0)
+      // A call's row is not a message, whatever its outcome.
+      expect(stats.totals.messages).toBe(3)
+      expect(stats.daily.at(-2)?.messages).toBe(2)
+    } finally {
+      await handle.db
+        .collection(COLLECTIONS.messages)
+        .deleteMany({ _id: { $in: Object.values(insertedIds) } })
+    }
+  })
+
   it('counts a chat correction as a message, not as a correction', async () => {
     const { insertedId } = await handle.db
       .collection(COLLECTIONS.messages)

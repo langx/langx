@@ -2596,10 +2596,15 @@ export const en = {
       correctionsHint: 'Corrections written on feed posts.',
       languages: 'Languages',
       languagesHint: 'Different languages members are learning.',
+      calls: 'Calls',
+      callsHint:
+        'Voice and video calls in which both people talked. Missed, declined and failed calls are not counted.',
       daysTitle: { one: 'The last {count} day', other: 'The last {count} days' },
       /** The switch's name for a screen reader. */
       daysPick: 'Number to show',
-      /** The switch's three segments, a third of a phone each; the line under it names each in full. */
+      dayCalls: 'Calls',
+      sumCalls: { one: '{amount} call', other: '{amount} calls' },
+      /** The switch's four segments, a quarter of a phone each; the line under it names each in full. */
       dayMembers: 'Members',
       dayMessages: 'Messages',
       dayCorrections: 'Corrections',

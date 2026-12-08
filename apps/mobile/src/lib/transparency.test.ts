@@ -12,6 +12,7 @@ import {
   formatCount,
   insightLink,
   linksFor,
+  metricsIn,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -94,6 +95,17 @@ describe('the 30-day series', () => {
       { key: '2026-10-26', value: 0 },
       { key: '2026-10-27', value: 12 },
     ])
+  })
+
+  it('offers calls only when the answer counted them', () => {
+    expect(metricsIn(daily)).toEqual(['members', 'messages', 'corrections'])
+    expect(metricsIn(daily.map((day) => ({ ...day, calls: 1 })))).toEqual([
+      'members',
+      'messages',
+      'calls',
+      'corrections',
+    ])
+    expect(seriesTotal(daily, 'calls')).toBe(0)
   })
 
   it('sums one series over the window', () => {

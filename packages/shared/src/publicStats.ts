@@ -42,6 +42,13 @@ export const publicStatsDaySchema = z.object({
   messages: count,
   /** Corrections written on feed posts. */
   corrections: count,
+  /**
+   * Calls that ended that day in which both people talked (`outcome:
+   * 'completed'`). Optional only while an answer from a server that did not
+   * count them can still be in a cache on the way; a reader leaves a series
+   * it was not sent off the page rather than drawing it as zeros.
+   */
+  calls: count.optional(),
 })
 export type PublicStatsDay = z.infer<typeof publicStatsDaySchema>
 
@@ -62,6 +69,8 @@ export const publicStatsSchema = z.object({
     corrections: count,
     /** How many different languages members are learning. Spoken ones are not counted. */
     languages: count,
+    /** Every call in which both people talked. Optional for the reason on `daily`. */
+    calls: count.optional(),
   }),
   streaks: z.object({
     /** The longest streak any current member has had. */

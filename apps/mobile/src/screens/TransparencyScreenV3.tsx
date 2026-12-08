@@ -57,12 +57,12 @@ import {
   insightLink,
   linksFor,
   linkTitle,
+  metricsIn,
   projectToday,
   seriesOf,
   seriesTotal,
   SUPPORT_LINKS,
   TAKE_PART_LINKS,
-  TRANSPARENCY_METRICS,
   totalsStep,
   transparencyQuestions,
   type TransparencyMetric,
@@ -90,12 +90,14 @@ const CHART_HEIGHT = 96
 const SEGMENT_KEYS: Record<TransparencyMetric, MessageKey> = {
   members: 'transparency.page.dayMembers',
   messages: 'transparency.page.dayMessages',
+  calls: 'transparency.page.dayCalls',
   corrections: 'transparency.page.dayCorrections',
 }
 
 const SUM_KEYS: Record<TransparencyMetric, MessageKey> = {
   members: 'transparency.page.sumMembers',
   messages: 'transparency.page.sumMessages',
+  calls: 'transparency.page.sumCalls',
   corrections: 'transparency.page.sumCorrections',
 }
 
@@ -383,10 +385,14 @@ function TableRow({ link }: { link: ExternalLink }) {
 }
 
 /**
- * The four totals, two to a row — one to a row at the larger text sizes —
+ * The totals, two to a row — one to a row at the larger text sizes —
  * each counted up to its number, which is written in full in the reader's
  * own way (`formatCount`). Until the answer arrives each tile has its words
- * and a placeholder where its number will be.
+ * and a placeholder where its number will be. Five of them, so languages,
+ * the one that is not a count of activity, sits alone on the last row.
+ *
+ * Calls are left out of an answer that did not count them (see `metricsIn`)
+ * rather than shown as a placeholder that never fills.
  */
 function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   const t = useT()
@@ -400,6 +406,9 @@ function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   const tiles = [
     { key: 'members', label: 'members', hint: 'membersHint', value: totals?.members },
     { key: 'messages', label: 'messages', hint: 'messagesHint', value: totals?.messages },
+    ...(totals && totals.calls === undefined
+      ? []
+      : [{ key: 'calls', label: 'calls', hint: 'callsHint', value: totals?.calls }]),
     {
       key: 'corrections',
       label: 'corrections',
@@ -419,7 +428,9 @@ function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   // Title is Nunito Black, which a screen loads for itself; until it has,
   // the ExtraBold every screen has stands in, as the hero's name does.
   const numeral = [step, styles.numeral, !black && step === v3.type.title && styles.fallback]
-  const rows = stacked ? tiles.map((tile) => [tile]) : [tiles.slice(0, 2), tiles.slice(2)]
+  const rows = stacked
+    ? tiles.map((tile) => [tile])
+    : tiles.flatMap((_, index) => (index % 2 === 0 ? [tiles.slice(index, index + 2)] : []))
   // The caps were set by counting characters on a 375pt phone, and a digit
   // is not a character's width in every face nor a tile that width on every
   // phone: on a 320pt one, "49,756" outgrew its half at 1.2× and was cut
@@ -515,28 +526,29 @@ function WidestTotal({
  * post corrections — with the window's sum written over the columns, since
  * a column chart says the shape and only a number says how many.
  *
- * At the larger text sizes all three, one under another, and no switch: a
- * third of a phone holds one letter of each label there, and a choice that
- * reads "M… M… C…" is not one anybody can make.
+ * At the larger text sizes all of them, one under another, and no switch: a
+ * quarter of a phone holds one letter of each label there, and a choice that
+ * reads "M… M… C… C…" is not one anybody can make.
  */
 function Days({ stats }: { stats: PublicStats }) {
   const t = useT()
   const stacked = useStacked()
+  const metrics = metricsIn(stats.daily)
   // Messages first: the series with the most in it, so the chart opens on a
   // shape rather than on a row of quiet days.
   const [metric, setMetric] = useState<TransparencyMetric>('messages')
-  const last = TRANSPARENCY_METRICS[TRANSPARENCY_METRICS.length - 1]
+  const last = metrics[metrics.length - 1]
 
   return (
     <ProductSection title={t('transparency.page.daysTitle', { count: stats.days })}>
       {stacked
-        ? TRANSPARENCY_METRICS.map((each) => (
+        ? metrics.map((each) => (
             <DayChart key={each} stats={stats} metric={each} caption={each === last} />
           ))
         : [
             <SegmentedControl
               key="pick"
-              options={TRANSPARENCY_METRICS.map((value) => ({
+              options={metrics.map((value) => ({
                 value,
                 label: t(SEGMENT_KEYS[value]),
               }))}
