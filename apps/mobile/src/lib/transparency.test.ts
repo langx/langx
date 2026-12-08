@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from 'vitest'
 import { createTranslate } from '../i18n/runtime'
 import {
+  carriedToday,
   COUNTED_EVERY_MINUTES,
   countedAgo,
   formatCount,
@@ -142,6 +143,12 @@ describe('today between counts', () => {
   it('stops at the end of the UTC day the count belongs to', () => {
     const late = '2026-10-27T23:55:00.000Z'
     expect(projectToday(daily, 'messages', late, at('2026-10-28T00:10:00Z'))).toBe(705)
+  })
+
+  it('says how much it added, for the totals to add too', () => {
+    expect(carriedToday(daily, 'messages', counted, at('2026-10-27T12:05:30Z'))).toBe(5)
+    expect(carriedToday(daily, 'members', counted, at('2026-10-27T12:05:00Z'))).toBe(0)
+    expect(carriedToday([], 'messages', counted)).toBe(0)
   })
 
   it('does not run backwards from a clock behind the server’s', () => {

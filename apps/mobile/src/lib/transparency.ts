@@ -110,6 +110,22 @@ export function projectToday(
 }
 
 /**
+ * How much `projectToday` has added to one series since the count: what the
+ * page adds to a total, so "The numbers" grow with today's column and the
+ * two never disagree.
+ */
+export function carriedToday(
+  daily: readonly PublicStatsDay[],
+  metric: TransparencyMetric,
+  generatedAt: string,
+  now: Date = new Date(),
+): number {
+  const today = daily[daily.length - 1]
+  if (!today) return 0
+  return projectToday(daily, metric, generatedAt, now) - countOf(today, metric)
+}
+
+/**
  * "Counted 4 minutes ago", from when the server counted, not from when the
  * answer arrived — a kept answer can be most of twenty minutes old (ten on
  * the server, ten more in a cache on the way), and the page says so rather

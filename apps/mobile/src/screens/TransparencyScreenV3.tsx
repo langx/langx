@@ -58,11 +58,13 @@ import {
   linksFor,
   linkTitle,
   metricsIn,
+  carriedToday,
   projectToday,
   seriesOf,
   seriesTotal,
   SUPPORT_LINKS,
   TAKE_PART_LINKS,
+  TRANSPARENCY_METRICS,
   totalsStep,
   transparencyQuestions,
   type TransparencyMetric,
@@ -153,7 +155,7 @@ export function TransparencyScreenV3() {
           title={t('transparency.page.numbersTitle')}
           intro={t('transparency.page.numbersIntro', { count: COUNTED_EVERY_MINUTES })}
         >
-          <Totals totals={data?.totals} />
+          <Totals stats={data} />
         </ProductSection>,
         data ? <Days key="days" stats={data} /> : <ChartSkeleton key="days" />,
         data ? <Languages key="languages" stats={data} /> : null,
@@ -393,8 +395,14 @@ function TableRow({ link }: { link: ExternalLink }) {
  *
  * Calls are left out of an answer that did not count them (see `metricsIn`)
  * rather than shown as a placeholder that never fills.
+ *
+ * The four that count activity carry on between counts by exactly what
+ * today's column carries (`carriedToday`), rolling up as they go; the next
+ * count puts the real number back. Languages is not a pace and stands still.
  */
-function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
+function Totals({ stats }: { stats: PublicStats | undefined }) {
+  const totals = stats?.totals
+  const carried = useCarried(stats)
   const t = useT()
   const { locale } = useLocale()
   const reduce = useReduceMotion()
@@ -404,16 +412,33 @@ function Totals({ totals }: { totals: PublicStats['totals'] | undefined }) {
   const [black] = useFonts({ Nunito_900Black })
 
   const tiles = [
-    { key: 'members', label: 'members', hint: 'membersHint', value: totals?.members },
-    { key: 'messages', label: 'messages', hint: 'messagesHint', value: totals?.messages },
+    {
+      key: 'members',
+      label: 'members',
+      hint: 'membersHint',
+      value: plus(totals?.members, carried.members),
+    },
+    {
+      key: 'messages',
+      label: 'messages',
+      hint: 'messagesHint',
+      value: plus(totals?.messages, carried.messages),
+    },
     ...(totals && totals.calls === undefined
       ? []
-      : [{ key: 'calls', label: 'calls', hint: 'callsHint', value: totals?.calls }]),
+      : [
+          {
+            key: 'calls',
+            label: 'calls',
+            hint: 'callsHint',
+            value: plus(totals?.calls, carried.calls),
+          },
+        ]),
     {
       key: 'corrections',
       label: 'corrections',
       hint: 'correctionsHint',
-      value: totals?.corrections,
+      value: plus(totals?.corrections, carried.corrections),
     },
     { key: 'languages', label: 'languages', hint: 'languagesHint', value: totals?.languages },
   ].map((tile) => ({
@@ -634,6 +659,49 @@ function useProjectedToday(stats: PublicStats, metric: TransparencyMetric): numb
     return () => clearInterval(id)
   }, [stats.daily, stats.generatedAt, metric])
   return value
+}
+
+/** A total and its carry, or nothing while the total is on its way. */
+function plus(total: number | undefined, carried: number): number | undefined {
+  return total === undefined ? undefined : total + carried
+}
+
+const NOTHING_CARRIED: Record<TransparencyMetric, number> = {
+  members: 0,
+  messages: 0,
+  calls: 0,
+  corrections: 0,
+}
+
+/**
+ * `carriedToday` for every series at once, worked out again every tick, for
+ * the totals. A tick on which nothing moved hands back the same object, so
+ * React skips the render.
+ */
+function useCarried(stats: PublicStats | undefined): Record<TransparencyMetric, number> {
+  const [carried, setCarried] = useState(NOTHING_CARRIED)
+  useEffect(() => {
+    if (!stats) {
+      setCarried(NOTHING_CARRIED)
+      return
+    }
+    const tick = () => {
+      const now = new Date()
+      setCarried((before) => {
+        const next = { ...NOTHING_CARRIED }
+        for (const metric of metricsIn(stats.daily)) {
+          next[metric] = carriedToday(stats.daily, metric, stats.generatedAt, now)
+        }
+        return TRANSPARENCY_METRICS.every((metric) => next[metric] === before[metric])
+          ? before
+          : next
+      })
+    }
+    tick()
+    const id = setInterval(tick, PROJECT_TICK_MS)
+    return () => clearInterval(id)
+  }, [stats])
+  return carried
 }
 
 /** Where the chart and the lists will be, while the numbers are on their way. */
