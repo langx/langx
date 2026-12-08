@@ -122,7 +122,7 @@ export function TransparencyScreenV3() {
   const isPro = useIsPro()
   const { data: session } = authClient.useSession()
   const guest = shouldGateGuest(session?.user)
-  const stats = usePublicStats()
+  const stats = usePublicStats({ live: true })
   const { refreshing, onRefresh } = usePullToRefresh(stats.refetch)
   const data = stats.data
   const failed = !data && queryFailed(stats)
@@ -582,6 +582,7 @@ function DayChart({
         points={seriesOf(stats.daily, metric)}
         color={v3.hues[TONE]}
         height={CHART_HEIGHT}
+        live
         accessibilityLabel={t('transparency.page.chartA11y', {
           count: stats.days,
           total: sumText,
