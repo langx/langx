@@ -1,6 +1,7 @@
+import { Image } from 'expo-image'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import {
   ADMIN_TOKEN_GIFT_MAX,
   PRO_GIFT_MONTHS,
@@ -13,6 +14,7 @@ import {
   useAdminDecision,
   useAdminUser,
   useAdminUserAction,
+  useAdminUserSearch,
   useAdminSetModerator,
   type AdminUserDto,
 } from '../../../src/api/queries'
@@ -24,19 +26,20 @@ import {
   AdminFieldV3,
   AdminHeadingV3,
   AdminNoteV3,
+  AdminRowsV3,
   AdminScreenV3,
   useAdminWide,
 } from '../../../src/components/admin/AdminKitV3'
 import { LinkedAccounts } from '../../../src/components/admin/LinkedAccounts'
 import { MoneyTimeline } from '../../../src/components/admin/MoneyTimeline'
+import { Avatar } from '../../../src/components/ui/Avatar'
 import { Button } from '../../../src/components/ui/Button'
 import { SegmentedControl } from '../../../src/components/ui/SegmentedControl'
 import { Toggle } from '../../../src/components/ui/Toggle'
 import { useScreenInteractive } from '../../../src/hooks/useScreenInteractive'
 import { ADMIN, WARNINGS } from '../../../src/lib/adminStrings'
 import { chooseAlert, confirmAlert } from '../../../src/lib/alert'
-import { makeStyles, useTheme } from '../../../src/lib/theme'
-import { partnerHueFor } from '../../../src/lib/theme/partnerHue'
+import { makeStyles } from '../../../src/lib/theme'
 import { showToast } from '../../../src/lib/toast'
 
 /**
@@ -62,6 +65,8 @@ export default function AdminUsersScreen() {
   const [query, setQuery] = useState(params.q ?? '')
   const [debounced, setDebounced] = useState(params.q?.trim() ?? '')
   const found = useAdminUser(debounced)
+  const matches = useAdminUserSearch(debounced)
+  const styles = useStyles()
 
   /*
    * Searches as it is typed rather than on submit. `onSubmitEditing` was the
@@ -87,7 +92,50 @@ export default function AdminUsersScreen() {
           returnKeyType="search"
         />
 
-        {found.isError ? <AdminNoteV3 tone="info">{ADMIN.users.notFound}</AdminNoteV3> : null}
+        {/*
+         * Every handle starting with what was typed, so the whole handle is
+         * not needed. Hidden when the one match is the account already open.
+         */}
+        {(() => {
+          const items = (matches.data?.items ?? []).filter(
+            (item) => item.userId !== found.data?.user.userId,
+          )
+          if (items.length === 0) return null
+          return (
+            <AdminRowsV3>
+              {items.map((item) => (
+                <Pressable
+                  key={item.userId}
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setQuery(item.handle)
+                    setDebounced(item.handle)
+                  }}
+                  style={({ pressed }) => [styles.match, pressed && styles.pressed]}
+                >
+                  <Avatar
+                    url={item.avatarUrl ?? undefined}
+                    name={item.displayName}
+                    seed={item.userId}
+                    size={36}
+                  />
+                  <View style={styles.whoText}>
+                    <Text style={styles.matchName} numberOfLines={1}>
+                      {item.displayName}
+                    </Text>
+                    <Text style={styles.muted} numberOfLines={1}>
+                      @{item.handle}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </AdminRowsV3>
+          )
+        })()}
+
+        {found.isError && !matches.data?.items.length ? (
+          <AdminNoteV3 tone="info">{ADMIN.users.notFound}</AdminNoteV3>
+        ) : null}
         {found.isFetching && !found.data ? (
           <AdminCaptionV3>{ADMIN.common.loading}</AdminCaptionV3>
         ) : null}
@@ -99,7 +147,6 @@ export default function AdminUsersScreen() {
 
 function Found({ data }: { data: AdminUserDto }) {
   const styles = useStyles()
-  const { v3 } = useTheme()
   const wide = useAdminWide()
   const action = useAdminUserAction()
   const decide = useAdminDecision()
@@ -252,6 +299,21 @@ function Found({ data }: { data: AdminUserDto }) {
     }
   }
 
+  async function removePhoto(url: string) {
+    const ok = await confirmAlert({
+      title: ADMIN.users.confirmRemovePhoto(who),
+      confirmLabel: ADMIN.users.removePhoto,
+      destructive: true,
+    })
+    if (!ok) return
+    try {
+      await action.mutateAsync({ userId: user.userId, action: 'remove-photo', body: { url } })
+      showToast(ADMIN.users.photoRemoved)
+    } catch {
+      showToast(ADMIN.common.failed)
+    }
+  }
+
   async function run(name: string, confirm?: string) {
     if (confirm) {
       const ok = await confirmAlert({
@@ -299,9 +361,12 @@ function Found({ data }: { data: AdminUserDto }) {
   const identity = (
     <>
       <View style={styles.who}>
-        <View style={[styles.mark, { backgroundColor: v3.hues[partnerHueFor(user.userId)] }]}>
-          <Text style={styles.markText}>{user.displayName.slice(0, 2).toUpperCase()}</Text>
-        </View>
+        <Avatar
+          url={user.avatarUrl ?? undefined}
+          name={user.displayName}
+          seed={user.userId}
+          size={56}
+        />
         <View style={styles.whoText}>
           <Text style={styles.name} selectable>
             {user.displayName} {who}
@@ -345,6 +410,49 @@ function Found({ data }: { data: AdminUserDto }) {
           },
         ]}
       />
+
+      {/* ── what they show of themselves, so a bad one can be taken down ── */}
+      <AdminHeadingV3 title={ADMIN.users.photos} />
+      {!user.avatarUrl && user.photos.length === 0 ? (
+        <AdminCaptionV3>{ADMIN.users.noPhotos}</AdminCaptionV3>
+      ) : (
+        <View style={styles.photos}>
+          {user.avatarUrl ? (
+            <View style={styles.photo}>
+              <Image
+                source={{ uri: user.avatarUrl }}
+                style={styles.photoImage}
+                contentFit="cover"
+                accessibilityLabel={ADMIN.users.profilePhoto}
+              />
+              <Text style={styles.muted}>{ADMIN.users.profilePhoto}</Text>
+              <Button
+                label={ADMIN.users.removePhoto}
+                size="small"
+                variant="danger"
+                onPress={removeAvatar}
+              />
+            </View>
+          ) : null}
+          {user.photos.map((url, index) => (
+            <View key={url} style={styles.photo}>
+              <Image
+                source={{ uri: url }}
+                style={styles.photoImage}
+                contentFit="cover"
+                accessibilityLabel={ADMIN.users.galleryPhoto(index + 1)}
+              />
+              <Text style={styles.muted}>{ADMIN.users.galleryPhoto(index + 1)}</Text>
+              <Button
+                label={ADMIN.users.removePhoto}
+                size="small"
+                variant="danger"
+                onPress={() => void removePhoto(url)}
+              />
+            </View>
+          ))}
+        </View>
+      )}
     </>
   )
 
@@ -459,9 +567,6 @@ function Found({ data }: { data: AdminUserDto }) {
           variant="secondary"
           onPress={() => run('unfreeze-tokens')}
         />
-      ) : null}
-      {user.avatarUrl ? (
-        <Button label={ADMIN.users.removeAvatar} variant="danger" onPress={removeAvatar} />
       ) : null}
       <Button
         label={ADMIN.users.signOut}
@@ -631,14 +736,6 @@ const useStyles = makeStyles(({ v3 }) => ({
   start: { flex: 1, gap: v3.space[10], minWidth: 0 },
   end: { gap: v3.space[10], width: 460 },
   who: { alignItems: 'center', flexDirection: 'row', gap: v3.space[14], paddingTop: v3.space[8] },
-  mark: {
-    alignItems: 'center',
-    borderRadius: v3.radius.pill,
-    height: 56,
-    justifyContent: 'center',
-    width: 56,
-  },
-  markText: { ...v3.type.headline, color: v3.colors.ink },
   whoText: { flex: 1, gap: v3.space[2], minWidth: 0 },
   name: { ...v3.type.headline, color: v3.colors.fg },
   muted: { ...v3.type.caption, color: v3.colors.muted },
@@ -647,4 +744,23 @@ const useStyles = makeStyles(({ v3 }) => ({
   preset: { width: 'auto' },
   toggleRow: { alignItems: 'center', flexDirection: 'row', gap: v3.space[12] },
   toggleText: { ...v3.type.callout, color: v3.colors.fg, flex: 1 },
+  match: {
+    alignItems: 'center',
+    borderTopColor: v3.colors.line,
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    gap: v3.space[12],
+    paddingHorizontal: v3.space[14],
+    paddingVertical: v3.space[10],
+  },
+  matchName: { ...v3.type.button, color: v3.colors.fg },
+  pressed: { opacity: 0.6 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: v3.space[12] },
+  photo: { gap: v3.space[6], width: 140 },
+  photoImage: {
+    aspectRatio: 1,
+    backgroundColor: v3.colors.line,
+    borderRadius: v3.radius.tile,
+    width: '100%',
+  },
 }))

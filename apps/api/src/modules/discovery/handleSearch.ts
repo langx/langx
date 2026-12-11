@@ -14,7 +14,7 @@ import type { Profile } from '../profiles/profiles'
  * failing to match. `handleSchema` bounds what a stored handle may contain but
  * says nothing about what somebody may *type*.
  */
-function escapeRegex(value: string): string {
+export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
