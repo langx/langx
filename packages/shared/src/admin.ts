@@ -248,6 +248,7 @@ export const ADMIN_ACTIONS = [
   'user.unfreeze',
   'user.signOut',
   'user.removeAvatar',
+  'user.removePhoto',
   'user.message',
   'user.giftPro',
   'user.giftTokens',
