@@ -25,7 +25,7 @@
     "@expo/metro-runtime": "~57.0.16",
     "@expo/vector-icons": "^15.1.1",
     "@langx/shared": "workspace:*",
-    "@livekit/react-native-webrtc": "144.2.0",
+    "@livekit/react-native-webrtc": "150.2.0",
     "@posthog/react-native-plugin": "^2.12.6",
     "@react-native-community/datetimepicker": "9.1.0",
     "@revenuecat/purchases-js": "^1.71.0",
