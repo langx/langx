@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import Animated, {
   cancelAnimation,
@@ -151,17 +151,23 @@ function LiveBar({
   const reduce = useReduceMotion()
   const shown = useSharedValue(reduce ? height : 0)
   const opacity = useSharedValue(1)
+  // When this column's turn comes, on the clock rather than by reading
+  // `shown` back. The newest column is the one whose number changes while
+  // the others are still waiting (a fresh count only ever moves today), and
+  // a JS-side read of a value with a delayed animation on it is not one to
+  // build on: on the phone, today went up at once, ahead of the twenty-nine
+  // before it. A change before the turn now waits for it too.
+  const turn = useRef(Date.now() + delay)
   // Started from an effect, never during render: see `lib/theme/motion`.
   useEffect(() => {
     if (reduce) {
       shown.set(height)
       return
     }
-    // Only the first rise waits its turn; a change after that moves at once.
-    const first = shown.get() === 0
+    const wait = turn.current - Date.now()
     const to = withTiming(height, TIMING.enter)
-    shown.set(first ? withDelay(delay, to) : to)
-  }, [height, delay, reduce, shown])
+    shown.set(wait > 0 ? withDelay(wait, to) : to)
+  }, [height, reduce, shown])
 
   useEffect(() => {
     if (reduce || !newest) {
@@ -170,13 +176,17 @@ function LiveBar({
       return
     }
     const ease = Easing.inOut(Easing.sin)
+    // Not until it has risen: the last beat of the fill, then the breath.
     opacity.set(
-      withRepeat(
-        withSequence(
-          withTiming(BREATH_LOW, { duration: LOOP.breathe / 2, easing: ease }),
-          withTiming(1, { duration: LOOP.breathe / 2, easing: ease }),
+      withDelay(
+        Math.max(0, turn.current - Date.now()) + TIMING.enter.duration,
+        withRepeat(
+          withSequence(
+            withTiming(BREATH_LOW, { duration: LOOP.breathe / 2, easing: ease }),
+            withTiming(1, { duration: LOOP.breathe / 2, easing: ease }),
+          ),
+          -1,
         ),
-        -1,
       ),
     )
     return () => cancelAnimation(opacity)

@@ -7,13 +7,14 @@ import {
 import { describe, expect, it } from 'vitest'
 import { createTranslate } from '../i18n/runtime'
 import {
-  carriedToday,
+  carriedSince,
   COUNTED_EVERY_MINUTES,
   countedAgo,
   formatCount,
   insightLink,
   linksFor,
   metricsIn,
+  paceOf,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -145,10 +146,11 @@ describe('today between counts', () => {
     expect(projectToday(daily, 'messages', late, at('2026-10-28T00:10:00Z'))).toBe(705)
   })
 
-  it('says how much it added, for the totals to add too', () => {
-    expect(carriedToday(daily, 'messages', counted, at('2026-10-27T12:05:30Z'))).toBe(5)
-    expect(carriedToday(daily, 'members', counted, at('2026-10-27T12:05:00Z'))).toBe(0)
-    expect(carriedToday([], 'messages', counted)).toBe(0)
+  it('carries the totals on past midnight, where the column stops', () => {
+    const late = '2026-10-27T23:55:00.000Z'
+    expect(carriedSince(daily, 'messages', late, at('2026-10-28T00:10:00Z'))).toBe(15)
+    expect(carriedSince(daily, 'messages', 'never', at('2026-10-28T00:10:00Z'))).toBe(0)
+    expect(carriedSince(daily, 'messages', counted, at('2026-10-27T11:00:00Z'))).toBe(0)
   })
 
   it('does not run backwards from a clock behind the server’s', () => {
@@ -159,6 +161,31 @@ describe('today between counts', () => {
     expect(projectToday(daily.slice(1), 'messages', counted, at('2026-10-27T12:10:00Z'))).toBe(700)
     expect(projectToday(daily, 'messages', 'never', at('2026-10-27T12:10:00Z'))).toBe(700)
     expect(projectToday([], 'messages', counted)).toBe(0)
+  })
+})
+
+describe('the pace between counts', () => {
+  const day = (n: number, messages: number): PublicStatsDay => ({
+    day: `2026-10-${String(n).padStart(2, '0')}`,
+    members: 0,
+    messages,
+    corrections: 0,
+  })
+
+  it('averages the last seven whole days and leaves today out', () => {
+    // Ten whole days, the first three far busier, then today at 99,999.
+    const daily = [
+      ...[1, 2, 3].map((n) => day(n, 100_000)),
+      ...[4, 5, 6, 7, 8, 9, 10].map((n) => day(n, 1440)),
+      day(11, 99_999),
+    ]
+    // 1,440 a day is one a minute.
+    expect(paceOf(daily, 'messages') * 60_000).toBeCloseTo(1)
+  })
+
+  it('averages what there is when there are fewer days, and nothing with none', () => {
+    expect(paceOf([day(1, 2880), day(2, 0), day(3, 5)], 'messages') * 60_000).toBeCloseTo(1)
+    expect(paceOf([day(1, 5)], 'messages')).toBe(0)
   })
 })
 
