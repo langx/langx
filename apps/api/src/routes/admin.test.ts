@@ -394,7 +394,10 @@ describe('the operator panel', () => {
       const admin = await newUser()
       await makeAdmin(admin)
       const now = new Date()
-      await profiles().updateOne({ _id: admin.userId }, { $set: { 'stats.lastActiveAt': now } })
+      await profiles().updateOne(
+        { _id: admin.userId },
+        { $set: { 'stats.lastActiveAt': now, avatarUrl: 'https://cdn.example/face.jpg' } },
+      )
       // Somebody who was here half an hour ago is not in the app now.
       const away = await newUser()
       await profiles().updateOne(
@@ -403,10 +406,14 @@ describe('the operator panel', () => {
       )
 
       const { items } = (await get(admin, '/admin/online')).json<{
-        items: { userId: string; handle: string; lastActiveAt: string }[]
+        items: { userId: string; handle: string; avatarUrl: string | null; lastActiveAt: string }[]
       }>()
       const ids = items.map((row) => row.userId)
       expect(ids).toContain(admin.userId)
+      // The photo comes with the row, so the list shows faces and not initials.
+      expect(items.find((row) => row.userId === admin.userId)?.avatarUrl).toBe(
+        'https://cdn.example/face.jpg',
+      )
       expect(ids).not.toContain(away.userId)
 
       // Most recently seen first, which is the only order this list has.

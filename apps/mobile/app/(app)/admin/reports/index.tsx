@@ -78,7 +78,11 @@ export default function AdminReportsScreen() {
                   title={who(item.handle, item.userId)}
                   subtitle={item.text.slice(0, 90)}
                   value={item.permanent ? '∞' : undefined}
-                  mark={{ id: item.userId, label: who(item.handle, item.userId) }}
+                  mark={{
+                    id: item.userId,
+                    label: who(item.handle, item.userId),
+                    avatarUrl: item.avatarUrl,
+                  }}
                   onPress={() => router.push(`/(app)/admin/reports/appeal:${item.userId}`)}
                 />
               </AdminSliceV3>
@@ -113,6 +117,7 @@ export default function AdminReportsScreen() {
                   mark={{
                     id: item.reported.userId,
                     label: who(item.reported.handle, item.reported.userId),
+                    avatarUrl: item.reported.avatarUrl,
                   }}
                   onPress={() => router.push(`/(app)/admin/reports/${item.id}`)}
                 />

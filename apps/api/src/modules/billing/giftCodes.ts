@@ -134,6 +134,7 @@ export interface GiftCodeRedemptionView {
   userId: string
   handle: string | null
   displayName: string | null
+  avatarUrl: string | null
   at: Date
   /** Where the gift it became has got to — `null` if the row is gone with the account. */
   giftStatus: ProGift['status'] | null
@@ -154,7 +155,7 @@ export async function listGiftCodeRedemptions(
   const [people, gifts] = await Promise.all([
     db
       .collection<Profile>(COLLECTIONS.profiles)
-      .find({ _id: { $in: userIds } }, { projection: { handle: 1, displayName: 1 } })
+      .find({ _id: { $in: userIds } }, { projection: { handle: 1, displayName: 1, avatarUrl: 1 } })
       .toArray(),
     db
       .collection<ProGift>(COLLECTIONS.proGifts)
@@ -167,6 +168,7 @@ export async function listGiftCodeRedemptions(
     userId: row.userId,
     handle: byId.get(row.userId)?.handle ?? null,
     displayName: byId.get(row.userId)?.displayName ?? null,
+    avatarUrl: byId.get(row.userId)?.avatarUrl ?? null,
     at: row.at,
     giftStatus: statusOf.get(row._id) ?? null,
   }))

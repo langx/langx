@@ -46,7 +46,7 @@ export default function AdminOnlineScreen() {
                 <AdminRowV3
                   title={title(item)}
                   subtitle={ADMIN.online.seen(secondsAgo(item.lastActiveAt))}
-                  mark={{ id: item.userId, label: title(item) }}
+                  mark={{ id: item.userId, label: title(item), avatarUrl: item.avatarUrl }}
                   /*
                    * A guest has no account to look up, so the row is a row and
                    * not a link: `/admin/users` searches by handle, and a

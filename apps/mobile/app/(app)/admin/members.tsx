@@ -47,7 +47,7 @@ export default function AdminMembersScreen() {
                   title={`${item.displayName} @${item.handle}`}
                   subtitle={subtitle(item)}
                   value={item.store ?? undefined}
-                  mark={{ id: item.userId, label: item.displayName }}
+                  mark={{ id: item.userId, label: item.displayName, avatarUrl: item.avatarUrl }}
                   onPress={() =>
                     router.push(`/(app)/admin/users?q=${encodeURIComponent(item.handle)}`)
                   }
