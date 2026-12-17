@@ -1161,6 +1161,38 @@ describe('the operator panel', () => {
       }
       expect((await get(admin, '/admin/users?q=nobody_here')).statusCode).toBe(404)
     })
+
+    it('lists everybody whose handle starts with a partial one, suspended included', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const target = await newUser()
+      const { handle } = (await get(admin, `/admin/users/${target.userId}`)).json<{
+        user: { handle: string }
+      }>().user
+      await profiles().updateOne(
+        { _id: target.userId },
+        {
+          $set: {
+            suspension: {
+              at: new Date(),
+              until: new Date(Date.now() + 86_400_000),
+              permanent: false,
+              reason: 'spam',
+            },
+          },
+        },
+      )
+
+      const partial = `@${handle.slice(0, -1).toUpperCase()}`
+      const found = await get(admin, `/admin/users/search?q=${encodeURIComponent(partial)}`)
+      expect(found.statusCode).toBe(200)
+      expect(
+        found.json<{ items: { userId: string }[] }>().items.map((item) => item.userId),
+      ).toContain(target.userId)
+
+      const member = await newUser()
+      expect((await get(member, `/admin/users/search?q=${handle}`)).statusCode).toBe(403)
+    })
   })
 
   describe('bug reports', () => {
@@ -1647,6 +1679,51 @@ describe('the operator panel', () => {
       const refused = await post(member, `/admin/users/${other.userId}/remove-avatar`)
       expect(refused.statusCode).toBe(403)
       expect((await profiles().findOne({ _id: other.userId }))?.avatarUrl).toBeDefined()
+    })
+  })
+
+  describe('taking down a gallery photo', () => {
+    it('removes that one photo, records it, and is the operator’s alone', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const target = await newUser()
+      const keep = `${MEDIA_BASE}/photos/${target.userId}/keep.jpg`
+      const drop = `${MEDIA_BASE}/photos/${target.userId}/drop.jpg`
+      await profiles().updateOne(
+        { _id: target.userId },
+        {
+          $set: {
+            photos: [
+              { url: keep, createdAt: new Date() },
+              { url: drop, createdAt: new Date() },
+            ],
+          },
+        },
+      )
+
+      const member = await newUser()
+      expect(
+        (await post(member, `/admin/users/${target.userId}/remove-photo`, { url: drop }))
+          .statusCode,
+      ).toBe(403)
+
+      const detail = (await get(admin, `/admin/users/${target.userId}`)).json<{
+        user: { photos: string[] }
+      }>()
+      expect(detail.user.photos).toEqual([keep, drop])
+
+      const removed = await post(admin, `/admin/users/${target.userId}/remove-photo`, {
+        url: drop,
+      })
+      expect(removed.json()).toEqual({ removed: true })
+      const after = (await get(admin, `/admin/users/${target.userId}`)).json<{
+        user: { photos: string[]; actions: { action: string }[] }
+      }>()
+      expect(after.user.photos).toEqual([keep])
+      expect(after.user.actions[0]).toMatchObject({ action: 'user.removePhoto' })
+
+      const again = await post(admin, `/admin/users/${target.userId}/remove-photo`, { url: drop })
+      expect(again.json()).toEqual({ removed: false })
     })
   })
 

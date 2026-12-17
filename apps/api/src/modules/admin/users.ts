@@ -12,6 +12,8 @@ import { readAdminActions, type AdminAction } from './auditLog'
 import { GIFT_STORES, onPaidTier } from './stats'
 import { blockedUserIds } from '../moderation/blocks'
 import { resolveDiscoveryScope } from '../discovery/discovery'
+import { escapeRegex } from '../discovery/handleSearch'
+import { nameTokens } from '../profiles/nameTokens'
 import { effectiveTier } from '../profiles/entitlement'
 import type { Device } from '../push/devices'
 import type { EmailSuppression } from '../notifications/suppressions'
@@ -45,6 +47,8 @@ export interface AdminUserView {
   previousHandle: string | null
   displayName: string
   avatarUrl: string | null
+  /** The gallery, in the order the profile shows it — so an operator can take one down. */
+  photos: string[]
   bio: string | null
   country: string | null
   cityName: string | null
@@ -210,6 +214,52 @@ export async function findAdminUser(db: Db, q: string): Promise<Profile | null> 
   return db.collection<Profile>(COLLECTIONS.profiles).findOne({ _id: String(user._id) })
 }
 
+/** One row of the panel's search list. */
+export interface AdminUserMatch {
+  userId: string
+  handle: string
+  displayName: string
+  avatarUrl: string | null
+}
+
+export const ADMIN_USER_MATCH_LIMIT = 20
+
+/**
+ * Everybody whose handle starts with what was typed, or who has a word in
+ * their name that does — so the operator does not need the whole handle.
+ *
+ * The same two anchored, indexed halves as `searchHandles`, without its
+ * visibility rules: a suspended, undiscoverable or deleted account is exactly
+ * the one an operator is most likely to be looking for.
+ */
+export async function searchAdminUsers(db: Db, q: string): Promise<AdminUserMatch[]> {
+  const term = q.trim().replace(/^@/, '').toLowerCase()
+  if (!term) return []
+  const wordPrefixes = nameTokens(term).map((token) => new RegExp(`^${escapeRegex(token)}`))
+  const rows = await db
+    .collection<Profile>(COLLECTIONS.profiles)
+    .find(
+      {
+        $or: [
+          { handle: { $regex: `^${escapeRegex(term)}` } },
+          ...(wordPrefixes.length > 0 ? [{ nameTokens: { $all: wordPrefixes } }] : []),
+        ],
+      },
+      {
+        projection: { handle: 1, displayName: 1, avatarUrl: 1 },
+        sort: { handle: 1 },
+        limit: ADMIN_USER_MATCH_LIMIT,
+      },
+    )
+    .toArray()
+  return rows.map((row) => ({
+    userId: row._id,
+    handle: row.handle,
+    displayName: row.displayName,
+    avatarUrl: row.avatarUrl ?? null,
+  }))
+}
+
 export async function getAdminUser(db: Db, profile: Profile): Promise<AdminUserDetail> {
   const [user, discovery, push, legacy] = await Promise.all([
     toAdminUserView(db, profile),
@@ -236,6 +286,7 @@ async function toAdminUserView(db: Db, profile: Profile): Promise<AdminUserView>
     previousHandle: profile.previousHandle ?? null,
     displayName: profile.displayName,
     avatarUrl: profile.avatarUrl ?? null,
+    photos: (profile.photos ?? []).map((photo) => photo.url),
     bio: profile.bio ?? null,
     country: profile.country ?? null,
     cityName: profile.cityName ?? null,

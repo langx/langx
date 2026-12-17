@@ -3770,6 +3770,8 @@ export interface AdminUserDto {
     previousHandle: string | null
     displayName: string
     avatarUrl: string | null
+    /** Gallery photo URLs, in profile order. */
+    photos: string[]
     country: string | null
     createdAt: string
     lastActiveAt: string | null
@@ -4305,6 +4307,24 @@ export function useAdminUser(q: string) {
   return useQuery({
     queryKey: keys.adminUser(q),
     queryFn: () => api.get<AdminUserDto>(`/admin/users?q=${encodeURIComponent(q)}`),
+    enabled: q.trim().length >= 2,
+    retry: false,
+  })
+}
+
+/** One row of the admin search list — a partial handle is enough. */
+export interface AdminUserMatchDto {
+  userId: string
+  handle: string
+  displayName: string
+  avatarUrl: string | null
+}
+
+export function useAdminUserSearch(q: string) {
+  return useQuery({
+    queryKey: [...keys.adminUser(q), 'search'],
+    queryFn: () =>
+      api.get<{ items: AdminUserMatchDto[] }>(`/admin/users/search?q=${encodeURIComponent(q)}`),
     enabled: q.trim().length >= 2,
     retry: false,
   })
