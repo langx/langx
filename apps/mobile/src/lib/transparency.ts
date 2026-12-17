@@ -78,20 +78,50 @@ export function seriesTotal(daily: readonly PublicStatsDay[], metric: Transparen
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/** How many whole days the carry's pace is averaged over. */
+export const PACE_DAYS = 7
+
 /**
- * Today's value for one series, carried on from the last count at
- * yesterday's pace, so the column grows between counts instead of in a step
- * every ten minutes.
+ * One series' current pace, per millisecond: the average of the last
+ * `PACE_DAYS` whole UTC days, today left out.
  *
- * Yesterday because it is the last whole day: today's own pace is a few
- * minutes of data just after UTC midnight and swings wildly, while a whole
- * day already holds the night and the evening. The carry is rounded down,
- * stops at the end of the UTC day the count belongs to, and is thrown away by
- * the next count — the real number always wins.
+ * Whole days because today's own pace is a few minutes of data just after
+ * UTC midnight and swings wildly. A week rather than yesterday alone so one
+ * quiet Sunday or one busy Monday does not set the pace for the next day, and
+ * not the whole window, which would lag a month behind a growing app.
+ */
+export function paceOf(daily: readonly PublicStatsDay[], metric: TransparencyMetric): number {
+  const whole = daily.slice(0, -1).slice(-PACE_DAYS)
+  if (whole.length === 0) return 0
+  return whole.reduce((sum, day) => sum + countOf(day, metric), 0) / (whole.length * DAY_MS)
+}
+
+/**
+ * How much one series has grown since the count, at `paceOf`, rounded down:
+ * what the page adds to a total between counts, so "The numbers" keep moving
+ * and the next count (every ten minutes) puts the real number back.
  *
  * No cap on how long it carries. One was tried at two server windows, but an
  * answer already reaches the phone up to that old (`countedAgo`), so the
- * column often arrived frozen; the page asks again every ten minutes anyway.
+ * numbers often arrived frozen; the page asks again every ten minutes anyway.
+ * A clock behind the server's carries nothing rather than a negative.
+ */
+export function carriedSince(
+  daily: readonly PublicStatsDay[],
+  metric: TransparencyMetric,
+  generatedAt: string,
+  now: Date = new Date(),
+): number {
+  const counted = Date.parse(generatedAt)
+  if (Number.isNaN(counted)) return 0
+  return Math.floor(paceOf(daily, metric) * Math.max(0, now.getTime() - counted))
+}
+
+/**
+ * Today's value for one series, carried on from the last count like the
+ * totals (`carriedSince`), so the column grows between counts instead of in a
+ * step every ten minutes. It stops at the end of the UTC day the count
+ * belongs to — a column is one day — and the next count replaces it.
  */
 export function projectToday(
   daily: readonly PublicStatsDay[],
@@ -101,28 +131,9 @@ export function projectToday(
 ): number {
   const today = daily[daily.length - 1]
   if (!today) return 0
-  const yesterday = daily[daily.length - 2]
-  const counted = Date.parse(generatedAt)
-  if (!yesterday || Number.isNaN(counted)) return countOf(today, metric)
-  const until = Math.min(now.getTime(), Date.parse(`${today.day}T00:00:00Z`) + DAY_MS)
-  const elapsed = Math.max(0, until - counted)
-  return countOf(today, metric) + Math.floor((countOf(yesterday, metric) / DAY_MS) * elapsed)
-}
-
-/**
- * How much `projectToday` has added to one series since the count: what the
- * page adds to a total, so "The numbers" grow with today's column and the
- * two never disagree.
- */
-export function carriedToday(
-  daily: readonly PublicStatsDay[],
-  metric: TransparencyMetric,
-  generatedAt: string,
-  now: Date = new Date(),
-): number {
-  const today = daily[daily.length - 1]
-  if (!today) return 0
-  return projectToday(daily, metric, generatedAt, now) - countOf(today, metric)
+  const midnight = Date.parse(`${today.day}T00:00:00Z`) + DAY_MS
+  const until = new Date(Math.min(now.getTime(), midnight))
+  return countOf(today, metric) + carriedSince(daily, metric, generatedAt, until)
 }
 
 /**

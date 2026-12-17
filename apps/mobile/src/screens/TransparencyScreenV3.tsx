@@ -58,7 +58,7 @@ import {
   linksFor,
   linkTitle,
   metricsIn,
-  carriedToday,
+  carriedSince,
   projectToday,
   seriesOf,
   seriesTotal,
@@ -396,9 +396,10 @@ function TableRow({ link }: { link: ExternalLink }) {
  * Calls are left out of an answer that did not count them (see `metricsIn`)
  * rather than shown as a placeholder that never fills.
  *
- * The four that count activity carry on between counts by exactly what
- * today's column carries (`carriedToday`), rolling up as they go; the next
- * count puts the real number back. Languages is not a pace and stands still.
+ * The four that count activity carry on between counts at the last week's
+ * average pace (`carriedSince`), rolling up as they go and past UTC
+ * midnight, where today's column stops; the next count puts the real number
+ * back. Languages is not a pace and stands still.
  */
 function Totals({ stats }: { stats: PublicStats | undefined }) {
   const totals = stats?.totals
@@ -674,7 +675,7 @@ const NOTHING_CARRIED: Record<TransparencyMetric, number> = {
 }
 
 /**
- * `carriedToday` for every series at once, worked out again every tick, for
+ * `carriedSince` for every series at once, worked out again every tick, for
  * the totals. A tick on which nothing moved hands back the same object, so
  * React skips the render.
  */
@@ -690,7 +691,7 @@ function useCarried(stats: PublicStats | undefined): Record<TransparencyMetric, 
       setCarried((before) => {
         const next = { ...NOTHING_CARRIED }
         for (const metric of metricsIn(stats.daily)) {
-          next[metric] = carriedToday(stats.daily, metric, stats.generatedAt, now)
+          next[metric] = carriedSince(stats.daily, metric, stats.generatedAt, now)
         }
         return TRANSPARENCY_METRICS.every((metric) => next[metric] === before[metric])
           ? before
