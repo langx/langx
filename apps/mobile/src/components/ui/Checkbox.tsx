@@ -48,7 +48,11 @@ export function Checkbox({
       <View style={[styles.box, checked && styles.boxOn, disabled && styles.disabled]}>
         {checked ? <Feather name="check" size={14} color={colors.knob} /> : null}
       </View>
-      <View style={styles.label}>{children}</View>
+      {/*
+       * No label, no flexing box: an empty `flex: 1` view grows the checkbox to
+       * the whole row and pushes whatever sits beside it off screen.
+       */}
+      {children == null ? null : <View style={styles.label}>{children}</View>}
     </Pressable>
   )
 }

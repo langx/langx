@@ -21,6 +21,7 @@ import {
   adminBulkSuspendSchema,
   adminSuspendSchema,
   adminUserSearchSchema,
+  photoRemoveSchema,
   bountyAwardSchema,
   broadcastCreateSchema,
   broadcastImageSchema,
@@ -74,7 +75,7 @@ import { readAdminMeasure } from '../modules/admin/measure'
 import { readMoneyTimeline } from '../modules/admin/moneyTimeline'
 import { listOnline, readAdminPulse } from '../modules/admin/pulse'
 import { forgetAdminStats, readAdminStats } from '../modules/admin/stats'
-import { findAdminUser, getAdminUser, listMembers } from '../modules/admin/users'
+import { findAdminUser, getAdminUser, listMembers, searchAdminUsers } from '../modules/admin/users'
 import { suspendMany } from '../modules/admin/bulkSuspend'
 import { findLinkedAccounts } from '../modules/admin/linked'
 import { getAppConfig, setAppConfigFlag, updateAppConfig } from '../modules/appConfig/appConfig'
@@ -101,7 +102,7 @@ import {
 import { warnReported } from '../modules/moderation/warn'
 import { deliverOfficialMessage } from '../modules/official/deliver'
 import { emailOfficialNote } from '../modules/official/noteEmail'
-import { getProfile, removeAvatar, type Profile } from '../modules/profiles/profiles'
+import { getProfile, removeAvatar, removePhoto, type Profile } from '../modules/profiles/profiles'
 import { socialConnected } from '../modules/social/adapters'
 import { applySocialPostAction, listSocialPosts, toSocialPostDto } from '../modules/social/posts'
 import { fanOutMessage } from '../ws/fanOut'
@@ -754,6 +755,19 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   )
 
+  /**
+   * The list under the search box: every handle starting with what was typed,
+   * so a partial handle is enough. The exact lookup above still decides which
+   * account is opened.
+   */
+  app.get(
+    '/admin/users/search',
+    { preHandler: requireAdmin, schema: { querystring: adminUserSearchSchema } },
+    async (request, reply) => {
+      return reply.send({ items: await searchAdminUsers(app.mongo.db, request.query.q) })
+    },
+  )
+
   /** The list behind the Pro tile on the dashboard. */
   app.get(
     '/admin/members',
@@ -989,6 +1003,35 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         })
       }
       return reply.send({ removed: removed !== null })
+    },
+  )
+
+  /**
+   * Takes one gallery photo down, the way `remove-avatar` takes the avatar:
+   * only the entry, the file stays in the bucket as evidence.
+   */
+  app.post(
+    '/admin/users/:userId/remove-photo',
+    {
+      preHandler: requireAdmin,
+      schema: { params: z.object({ userId: z.string() }), body: photoRemoveSchema },
+      config: { rateLimit: limit(30, '1 minute') },
+    },
+    async (request, reply) => {
+      const profile = await getProfile(app.mongo.db, request.params.userId)
+      if (!profile || profile.deletedAt)
+        throw new ApiError(ERROR_CODES.NOT_FOUND, 'No such account')
+      const had = (profile.photos ?? []).some((photo) => photo.url === request.body.url)
+      if (had) {
+        await removePhoto(app.mongo.db, profile._id, request.body.url)
+        await recordAdminAction(app.mongo.db, request.log, {
+          adminId: request.userId,
+          action: 'user.removePhoto',
+          subjectUserId: profile._id,
+          payload: { url: request.body.url },
+        })
+      }
+      return reply.send({ removed: had })
     },
   )
 

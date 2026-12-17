@@ -365,6 +365,13 @@ export const ADMIN = {
     confirmRemoveAvatar: (who: string) =>
       `Remove ${who}'s profile photo? The file is deleted and cannot be restored.`,
     avatarRemoved: 'Profile photo removed.',
+    photos: 'Photos',
+    noPhotos: 'No photos.',
+    profilePhoto: 'Profile photo',
+    galleryPhoto: (n: number) => `Photo ${n}`,
+    removePhoto: 'Remove',
+    confirmRemovePhoto: (who: string) => `Remove this photo from ${who}'s profile?`,
+    photoRemoved: 'Photo removed.',
     message: 'Message from @langx',
     messageHint:
       'One way — they cannot reply. Say where a reply should go. Also mailed to their verified address, so a suspended account still reads it.',
