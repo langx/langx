@@ -128,7 +128,11 @@ export default function AdminGiftCodeScreen() {
                       row.at.slice(0, 16).replace('T', ' '),
                       row.giftStatus ?? '—',
                     ].join(' · ')}
-                    mark={{ id: row.userId, label: row.displayName ?? row.handle ?? '—' }}
+                    mark={{
+                      id: row.userId,
+                      label: row.displayName ?? row.handle ?? '—',
+                      avatarUrl: row.avatarUrl,
+                    }}
                     onPress={
                       row.handle
                         ? () =>

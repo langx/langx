@@ -134,6 +134,7 @@ export interface AdminMemberRow {
   userId: string
   handle: string
   displayName: string
+  avatarUrl: string | null
   tier: PlanTier
   /** Held as a lifetime grant or a gift rather than paid for. */
   gift: boolean
@@ -175,6 +176,7 @@ export async function listMembers(
       userId: profile._id,
       handle: profile.handle,
       displayName: profile.displayName,
+      avatarUrl: profile.avatarUrl ?? null,
       tier: normalizePlanTier(profile.entitlement.tier),
       gift: (GIFT_STORES as readonly string[]).includes(profile.entitlement.store ?? ''),
       since: profile.entitlement.updatedAt.toISOString(),

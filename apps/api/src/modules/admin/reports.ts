@@ -190,6 +190,7 @@ export interface AdminAppealRow {
   userId: string
   handle: string | null
   displayName: string | null
+  avatarUrl: string | null
   text: string
   appealedAt: string
   until: string | null
@@ -432,7 +433,7 @@ export async function listAppeals(
         'suspension.appeal.decidedAt': { $exists: false },
         ...(query.cursor ? { 'suspension.appeal.at': { $lt: new Date(query.cursor) } } : {}),
       },
-      { projection: { handle: 1, displayName: 1, suspension: 1 } },
+      { projection: { handle: 1, displayName: 1, avatarUrl: 1, suspension: 1 } },
     )
     .sort({ 'suspension.appeal.at': -1 })
     .limit(query.limit + 1)
@@ -449,6 +450,7 @@ export async function listAppeals(
           userId: row._id,
           handle: row.handle ?? null,
           displayName: row.displayName ?? null,
+          avatarUrl: row.avatarUrl ?? null,
           text: appeal.text,
           appealedAt: new Date(appeal.at).toISOString(),
           until: suspension.permanent ? null : new Date(suspension.until).toISOString(),

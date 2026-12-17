@@ -74,7 +74,11 @@ export default function AdminModeratorsScreen() {
                   title={who(mod.handle, mod.userId)}
                   subtitle={`${ADMIN.moderators.since(mod.since.slice(0, 10))} · ${ADMIN.moderators.record(mod.total, mod.pending)} · ${ADMIN.moderators.undone(mod.reverted)}${mod.rewarded > 0 ? ` · ${ADMIN.moderators.rewarded(mod.rewarded)}` : ''}`}
                   value={moderatorId === mod.userId ? '✓' : undefined}
-                  mark={{ id: mod.userId, label: who(mod.handle, mod.userId) }}
+                  mark={{
+                    id: mod.userId,
+                    label: who(mod.handle, mod.userId),
+                    avatarUrl: mod.avatarUrl,
+                  }}
                   onPress={() =>
                     setModeratorId((current) => (current === mod.userId ? null : mod.userId))
                   }

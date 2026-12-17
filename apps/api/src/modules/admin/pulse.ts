@@ -109,6 +109,7 @@ export interface OnlineRow {
   userId: string
   handle: string
   displayName: string
+  avatarUrl: string | null
   /** Guests are in the count, so they are in the list — and marked, since they have no name. */
   guest: boolean
   lastActiveAt: string
@@ -142,6 +143,7 @@ export async function listOnline(db: Db, now: Date = new Date()): Promise<Online
     userId: profile._id,
     handle: profile.handle,
     displayName: profile.displayName,
+    avatarUrl: profile.avatarUrl ?? null,
     guest: profile.guest === true,
     lastActiveAt: profile.stats.lastActiveAt.toISOString(),
   }))

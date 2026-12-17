@@ -17,6 +17,7 @@ import { goBackTo } from '../../lib/navigation'
 import { makeStyles, useTheme, type PartnerHue } from '../../lib/theme'
 import { partnerHueFor } from '../../lib/theme/partnerHue'
 import { SettingsHeaderV3 } from '../settings/v3/SettingsKitV3'
+import { Avatar } from '../ui/Avatar'
 import { Screen } from '../ui/Screen'
 
 type Glyph = keyof typeof Feather.glyphMap
@@ -215,7 +216,9 @@ export function AdminSliceV3({
  *
  * `mark` puts the person's initials on their partner hue at the start, the
  * same colour they carry everywhere else in the app, so a name met twice in
- * one sitting is recognised before it is read.
+ * one sitting is recognised before it is read. With `avatarUrl` the photo
+ * stands in for the initials: a face is recognised faster still, and it is
+ * what a report about a profile picture is about.
  */
 export function AdminRowV3({
   title,
@@ -230,7 +233,7 @@ export function AdminRowV3({
   subtitle?: string | undefined
   /** A short readout before the chevron: a status, a tag, a store. */
   value?: string | undefined
-  mark?: { id: string; label: string } | undefined
+  mark?: { id: string; label: string; avatarUrl?: string | null | undefined } | undefined
   onPress?: (() => void) | undefined
   /** A small button at the row's end — the one thing done to this row without opening it. */
   action?: ReactNode
@@ -241,7 +244,9 @@ export function AdminRowV3({
   const chevron = useChevron()
   const body = (
     <>
-      {mark ? (
+      {mark?.avatarUrl ? (
+        <Avatar url={mark.avatarUrl} name={mark.label} size={40} />
+      ) : mark ? (
         <View style={[styles.mark, { backgroundColor: v3.hues[partnerHueFor(mark.id)] }]}>
           <Text style={styles.markText}>{initials(mark.label)}</Text>
         </View>

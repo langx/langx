@@ -3709,6 +3709,7 @@ export interface AdminAppealDto {
   userId: string
   handle: string | null
   displayName: string | null
+  avatarUrl: string | null
   text: string
   appealedAt: string
   until: string | null
@@ -3853,6 +3854,7 @@ export interface AdminOnlineDto {
   userId: string
   handle: string
   displayName: string
+  avatarUrl: string | null
   /** A browsing session with no account behind it. Counted, so listed. */
   guest: boolean
   lastActiveAt: string
@@ -4135,6 +4137,7 @@ export interface AdminGiftCodeDetailDto {
     userId: string
     handle: string | null
     displayName: string | null
+    avatarUrl: string | null
     at: string
     giftStatus: string | null
   }[]
@@ -4279,6 +4282,7 @@ export interface AdminMemberDto {
   userId: string
   handle: string
   displayName: string
+  avatarUrl: string | null
   tier: string
   /** A lifetime grant or a gift rather than a subscription. */
   gift: boolean

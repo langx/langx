@@ -29,6 +29,7 @@ import {
 } from '../../../src/components/admin/AdminKitV3'
 import { LinkedAccounts } from '../../../src/components/admin/LinkedAccounts'
 import { MoneyTimeline } from '../../../src/components/admin/MoneyTimeline'
+import { Avatar } from '../../../src/components/ui/Avatar'
 import { Button } from '../../../src/components/ui/Button'
 import { SegmentedControl } from '../../../src/components/ui/SegmentedControl'
 import { Toggle } from '../../../src/components/ui/Toggle'
@@ -299,9 +300,13 @@ function Found({ data }: { data: AdminUserDto }) {
   const identity = (
     <>
       <View style={styles.who}>
-        <View style={[styles.mark, { backgroundColor: v3.hues[partnerHueFor(user.userId)] }]}>
-          <Text style={styles.markText}>{user.displayName.slice(0, 2).toUpperCase()}</Text>
-        </View>
+        {user.avatarUrl ? (
+          <Avatar url={user.avatarUrl} name={user.displayName} size={56} />
+        ) : (
+          <View style={[styles.mark, { backgroundColor: v3.hues[partnerHueFor(user.userId)] }]}>
+            <Text style={styles.markText}>{user.displayName.slice(0, 2).toUpperCase()}</Text>
+          </View>
+        )}
         <View style={styles.whoText}>
           <Text style={styles.name} selectable>
             {user.displayName} {who}
