@@ -639,14 +639,44 @@ export const ADMIN = {
   },
 
   members: {
-    title: 'Subscribers',
-    empty: 'Nobody is on this plan.',
+    /** One per tile of the money row — the screen is titled by the number it opens. */
+    titles: {
+      pro: 'Pro',
+      paid: 'Paying',
+      trial: 'On a free trial',
+      gifted: 'Gifted Pro',
+      free: 'Free',
+      all: 'All members',
+    },
+    empty: 'Nobody is here.',
     renews: 'renews',
     ends: 'ends',
     forever: 'no expiry',
     trial: 'trial',
     gift: 'gift',
     since: 'since',
+    joined: 'joined',
+    seen: 'seen',
+    /** RevenueCat's store names, as the entitlement keeps them in lower case. */
+    stores: {
+      app_store: 'App Store',
+      mac_app_store: 'Mac App Store',
+      play_store: 'Google Play',
+      rc_billing: 'Web',
+      stripe: 'Web (Stripe)',
+      amazon: 'Amazon',
+      promotional: 'Promo',
+      gift: 'Gift',
+    } as Record<string, string>,
+    plans: { monthly: 'Monthly', yearly: 'Yearly' },
+    firstPaid: 'first paid',
+    lastPaid: 'last paid',
+    charges: (n: number) => (n === 1 ? '1 charge' : `${n} charges`),
+    noCharge: 'no charge yet',
+    nextCharge: 'next charge',
+    autoRenewOff: 'auto-renew off, ends',
+    intro: 'intro price',
+    transferred: 'moved from another account',
   },
 
   diagnose: {

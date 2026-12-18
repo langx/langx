@@ -1,4 +1,10 @@
-import { shiftDayKey, utcDayKey, type AppConfig, type PublicStats } from '@langx/shared'
+import {
+  shiftDayKey,
+  utcDayKey,
+  type AdminMemberSegment,
+  type AppConfig,
+  type PublicStats,
+} from '@langx/shared'
 import type { Db, Document } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { getAppConfig } from '../appConfig/appConfig'
@@ -213,29 +219,16 @@ async function computeAdminStats(db: Db, now: Date): Promise<AdminStats> {
   }
 }
 
-/**
- * The plan mix, live rather than ever-sold.
- *
- * `live` is the same expression `scripts/count-paid-subscribers.ts` uses: an
- * entitlement with no expiry, or one that has not passed yet. A lapsed Pro is
- * a free account with a row about last month in it.
- */
+/** The plan mix, live rather than ever-sold — see `memberSegmentFilter`. */
 async function countTiers(db: Db, now: Date): Promise<AdminStats['money']['tiers']> {
   const profiles = db.collection<Profile>(COLLECTIONS.profiles)
+  const count = (segment: AdminMemberSegment) =>
+    profiles.countDocuments(memberSegmentFilter(segment, now))
   const [total, pro, gifted, trial] = await Promise.all([
-    profiles.countDocuments(MEMBER_FILTER),
-    profiles.countDocuments(onPaidTier(now)),
-    profiles.countDocuments({ ...onPaidTier(now), 'entitlement.store': { $in: [...GIFT_STORES] } }),
-    // A trial is Pro on a store's free week: it has not been paid for and may
-    // never be. Gifts are excluded so the two can be subtracted from `pro`
-    // without counting anyone twice. An entitlement with no `periodType`
-    // (written before it was recorded) counts as paid — the only error
-    // available, and one that shrinks as those renew.
-    profiles.countDocuments({
-      ...onPaidTier(now),
-      'entitlement.periodType': 'trial',
-      'entitlement.store': { $nin: [...GIFT_STORES] },
-    }),
+    count('all'),
+    count('pro'),
+    count('gifted'),
+    count('trial'),
   ])
   return { total, pro, gifted, trial, free: total - pro }
 }
@@ -247,12 +240,60 @@ export const GIFT_STORES = ['promotional', 'gift'] as const
 const MEMBER_FILTER: Document = { guest: { $exists: false }, deletedAt: { $exists: false } }
 
 /**
- * The members currently on a paid tier — shared with the list behind the
- * tile, so what the tile says and what the list shows cannot disagree.
+ * Who one tile of the money row counts — and, through `listMembers`, who the
+ * list behind it shows. One function for both is the whole guarantee that
+ * tapping a number opens that many people.
+ *
+ * - **trial** is Pro on a store's free week: it has not been paid for and may
+ *   never be. Gifts are excluded so the two can be subtracted from `pro`
+ *   without counting anyone twice. An entitlement with no `periodType`
+ *   (written before it was recorded) counts as paid — the only error
+ *   available, and one that shrinks as those renew.
+ * - **paid** is spelled out rather than left as `pro − gifted − trial`, so it
+ *   can be listed; its two clauses are exactly that subtraction. `$nin` and
+ *   `$ne` both match an absent field, as the subtraction does.
+ * - **free** is every member the `pro` clause does not hold, which is the
+ *   tile's `total − pro`.
  */
-export function onPaidTier(now: Date): Document {
+export function memberSegmentFilter(segment: AdminMemberSegment, now: Date): Document {
+  const notGift = { 'entitlement.store': { $nin: [...GIFT_STORES] } }
+  switch (segment) {
+    case 'all':
+      return MEMBER_FILTER
+    case 'pro':
+      return { ...MEMBER_FILTER, ...holdsLivePro(now) }
+    case 'gifted':
+      return {
+        ...MEMBER_FILTER,
+        ...holdsLivePro(now),
+        'entitlement.store': { $in: [...GIFT_STORES] },
+      }
+    case 'trial':
+      return {
+        ...MEMBER_FILTER,
+        ...holdsLivePro(now),
+        ...notGift,
+        'entitlement.periodType': 'trial',
+      }
+    case 'paid':
+      return {
+        ...MEMBER_FILTER,
+        ...holdsLivePro(now),
+        ...notGift,
+        'entitlement.periodType': { $ne: 'trial' },
+      }
+    case 'free':
+      return { ...MEMBER_FILTER, $nor: [holdsLivePro(now)] }
+  }
+}
+
+/**
+ * A Pro entitlement that has not lapsed. `live` is the same expression
+ * `scripts/count-paid-subscribers.ts` uses: no expiry, or one that has not
+ * passed yet. A lapsed Pro is a free account with a row about last month in it.
+ */
+function holdsLivePro(now: Date): Document {
   return {
-    ...MEMBER_FILTER,
     // Both spellings until `scripts/merge-pro-tiers.ts` has run: `pro_plus`
     // is the retired Polyglot, and it is Pro.
     'entitlement.tier': { $in: ['pro', 'pro_plus'] },
