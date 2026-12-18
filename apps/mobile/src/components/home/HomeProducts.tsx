@@ -2,6 +2,7 @@ import Feather from '@expo/vector-icons/Feather'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Animated as RNAnimated, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import Animated, {
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -229,6 +230,12 @@ function ProductCard({ card, beside }: { card: HomeProductCard; beside: boolean 
  * to reach for. Started from an effect once the view exists: a spring
  * started before its view did froze part-way on the web build once (see the
  * hourly gift).
+ *
+ * Once it has landed the animated style is dropped, so React's own props say
+ * where the card is. Left on, the card kept the style's first frame —
+ * opacity 0 — in React's copy, and on iOS coming back to Home from a product
+ * page re-committed that copy: the four cards went blank and left their
+ * room behind.
  */
 function Arrive({
   index,
@@ -241,11 +248,17 @@ function Arrive({
 }) {
   const reduceMotion = useReduceMotion()
   const progress = useSharedValue(reduceMotion ? 1 : 0)
+  const [landed, setLanded] = useState(reduceMotion)
 
   useEffect(() => {
     progress.set(
       unlessReduced(reduceMotion, 1, (to) =>
-        withDelay(index * STAGGER, withSpring(to, SPRING.settle)),
+        withDelay(
+          index * STAGGER,
+          withSpring(to, SPRING.settle, (finished) => {
+            if (finished) runOnJS(setLanded)(true)
+          }),
+        ),
       ),
     )
   }, [index, progress, reduceMotion])
@@ -255,7 +268,7 @@ function Arrive({
     transform: [{ translateY: (1 - progress.get()) * RISE }],
   }))
 
-  return <Animated.View style={[style, animated]}>{children}</Animated.View>
+  return <Animated.View style={landed ? style : [style, animated]}>{children}</Animated.View>
 }
 
 const useStyles = makeStyles(({ v3 }) => ({
