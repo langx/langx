@@ -189,10 +189,11 @@ export function lifetimeGrantFor(
  * Event types that grant or extend paid access. `TRANSFER` is the odd one out
  * twice over: it has no `app_user_id` (the recipient comes from
  * `transferred_to`) and no `entitlement_ids`, so the handler reconciles the
- * recipient against RevenueCat instead of reading the event. The
- * `transferred_from` side (the account losing access) isn't revoked by this
- * MVP; a stale grant there self-corrects at its own `expiresAt` or the next
- * real event.
+ * recipient against RevenueCat instead of reading the event. It is also a
+ * revocation: RevenueCat sends no event to the `transferred_from` accounts,
+ * so the handler asks RevenueCat about each of them too and treats the
+ * answer as an `EXPIRATION` would — free unless something else is held, with
+ * the fall recorded in `churnedFrom`.
  */
 export const ENTITLEMENT_GRANT_EVENTS = [
   'INITIAL_PURCHASE',

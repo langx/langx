@@ -56,7 +56,8 @@ export interface WebhookResult {
  *
  * `client` is optional so every test that only exercises the recording and
  * idempotency halves can keep calling this with two arguments. Passing it
- * buys one thing, and only on `EXPIRATION`: see the comment on that branch.
+ * lets the handler ask RevenueCat what a subscriber holds now instead of
+ * reading it off the event: see the grant branch and `revoke`.
  */
 export async function processRevenueCatWebhook(
   db: Db,
@@ -112,12 +113,18 @@ export async function processRevenueCatWebhook(
    */
   const announce = record.environment === 'PRODUCTION' ? notify : undefined
 
-  // Read before anything is written: the mail says which plan this was about,
-  // and by the time an EXPIRATION has been applied the answer is "free".
-  const previousTier = announce
-    ? ((await profiles.findOne({ _id: userId }, { projection: { entitlement: 1 } }))?.entitlement
-        ?.tier ?? 'free')
-    : 'free'
+  /*
+   * A TRANSFER moves a subscription off one account and onto another, and
+   * RevenueCat sends the webhook to the receiving account only — the one it
+   * left gets no EXPIRATION of its own. So each losing account is handled
+   * here as if it had received one. Without this it kept Pro until its own
+   * `expiresAt`, and on 17 December 2026 the dashboard counted one free week
+   * twice: a trial moved between two accounts on one Apple ID on 26 November,
+   * and both still held it.
+   */
+  if (event.type === 'TRANSFER') {
+    await revokeTransferredFrom(db, event, record.store, client, announce !== undefined, now)
+  }
 
   if (GRANT_SET.has(event.type)) {
     /*
@@ -172,55 +179,7 @@ export async function processRevenueCatWebhook(
     if (record.expiresAt) entitlement.expiresAt = record.expiresAt
     await writeGrant(db, userId, entitlement, now)
   } else if (REVOKE_SET.has(event.type)) {
-    // An EXPIRATION says something ended — never what is left. A subscriber
-    // whose subscription lapses while a gift or a second one runs on must
-    // land on `pro`, and no field on this event can tell us that. So ask RevenueCat
-    // what they hold *now*; only if that is impossible (no secret key, or the
-    // API is down) do we fall back to the event's own pessimistic reading.
-    if (!client || !(await reconciled(db, client, userId))) {
-      const entitlement: Profile['entitlement'] = {
-        tier: 'free',
-        willRenew: false,
-        store: record.store,
-        updatedAt: now,
-      }
-      await profiles.updateOne({ _id: userId }, { $set: { entitlement, updatedAt: now } })
-      // The fallback skips `refreshEntitlement`, which is where the pause is
-      // otherwise worked out; the fall to free is exactly when it changes.
-      try {
-        await reconcilePausedLanguages(db, userId)
-      } catch (error) {
-        console.error('[billing] language pause failed', { userId, error })
-      }
-    }
-    /*
-     * What was lost, and when — written only on the fall, and never cleared
-     * by the upgrade it is meant to cause. `entitlement.updatedAt` cannot
-     * answer "how long ago did they churn": an ordinary `/billing/refresh`
-     * moves it.
-     *
-     * It is also the whole trigger for the letter. **Nothing is said here**:
-     * an expiry and the renewal that repairs it can arrive minutes apart —
-     * the store retries a card, and RevenueCat reports both truthfully — so
-     * the mail waits for `runPlanEndedPass` to look again half an hour later
-     * and find the account still free. Saying it now is how somebody who
-     * never lost anything gets told their plan ended.
-     */
-    /*
-     * Not for a promotional grant running out. A gift of months ending is
-     * not somebody leaving a plan they paid for: "your subscription has
-     * ended" and the win-back offer a week later would both be about a
-     * subscription that never existed. `runProGiftPass` says the one thing
-     * worth saying about it, once.
-     */
-    const promotional = record.store.toUpperCase() === 'PROMOTIONAL'
-    if (previousTier !== 'free' && !promotional) {
-      await profiles.updateOne(
-        { _id: userId },
-        // Normalized: a Polyglot row not yet merged fell from Pro.
-        { $set: { churnedFrom: { tier: normalizePlanTier(previousTier), at: now } } },
-      )
-    }
+    await revoke(db, userId, record.store, client, announce !== undefined, now)
   } else if (CANCEL_SET.has(event.type)) {
     // Access continues until expiresAt — only the renewal intent changes.
     await profiles.updateOne(
@@ -238,6 +197,116 @@ export async function processRevenueCatWebhook(
   // Anything else unrecognized: recorded above for audit, no entitlement change.
 
   return { processed: true }
+}
+
+/**
+ * An account losing what it held: an `EXPIRATION`, or the account a
+ * `TRANSFER` moved a subscription away from. One function for both, so a
+ * transfer drops an account to free, and records the fall, exactly as an
+ * expiry would.
+ *
+ * `announced` is false for a sandbox or TestFlight event, which moves the
+ * entitlement and records no churn — see `announce` in
+ * `processRevenueCatWebhook`.
+ */
+async function revoke(
+  db: Db,
+  userId: string,
+  store: string,
+  client: RevenueCatClient | undefined,
+  announced: boolean,
+  now: Date,
+): Promise<void> {
+  const profiles = db.collection<Profile>(COLLECTIONS.profiles)
+
+  // Read before anything is written: the mail says which plan this was about,
+  // and by the time an EXPIRATION has been applied the answer is "free".
+  const previousTier = announced
+    ? ((await profiles.findOne({ _id: userId }, { projection: { entitlement: 1 } }))?.entitlement
+        ?.tier ?? 'free')
+    : 'free'
+
+  // An EXPIRATION says something ended — never what is left. A subscriber
+  // whose subscription lapses while a gift or a second one runs on must
+  // land on `pro`, and no field on this event can tell us that. So ask RevenueCat
+  // what they hold *now*; only if that is impossible (no secret key, or the
+  // API is down) do we fall back to the event's own pessimistic reading.
+  if (!client || !(await reconciled(db, client, userId))) {
+    const entitlement: Profile['entitlement'] = {
+      tier: 'free',
+      willRenew: false,
+      store,
+      updatedAt: now,
+    }
+    await profiles.updateOne({ _id: userId }, { $set: { entitlement, updatedAt: now } })
+    // The fallback skips `refreshEntitlement`, which is where the pause is
+    // otherwise worked out; the fall to free is exactly when it changes.
+    try {
+      await reconcilePausedLanguages(db, userId)
+    } catch (error) {
+      console.error('[billing] language pause failed', { userId, error })
+    }
+  }
+  /*
+   * What was lost, and when — written only on the fall, and never cleared
+   * by the upgrade it is meant to cause. `entitlement.updatedAt` cannot
+   * answer "how long ago did they churn": an ordinary `/billing/refresh`
+   * moves it.
+   *
+   * It is also the whole trigger for the letter. **Nothing is said here**:
+   * an expiry and the renewal that repairs it can arrive minutes apart —
+   * the store retries a card, and RevenueCat reports both truthfully — so
+   * the mail waits for `runPlanEndedPass` to look again half an hour later
+   * and find the account still free. Saying it now is how somebody who
+   * never lost anything gets told their plan ended.
+   */
+  /*
+   * Not for a promotional grant running out. A gift of months ending is
+   * not somebody leaving a plan they paid for: "your subscription has
+   * ended" and the win-back offer a week later would both be about a
+   * subscription that never existed. `runProGiftPass` says the one thing
+   * worth saying about it, once.
+   */
+  const promotional = store.toUpperCase() === 'PROMOTIONAL'
+  if (previousTier !== 'free' && !promotional) {
+    await profiles.updateOne(
+      { _id: userId },
+      // Normalized: a Polyglot row not yet merged fell from Pro.
+      { $set: { churnedFrom: { tier: normalizePlanTier(previousTier), at: now } } },
+    )
+  }
+}
+
+/**
+ * The accounts a `TRANSFER` took a subscription from, each revoked as an
+ * `EXPIRATION` of its own would be: asked about rather than read off the
+ * event, because an account that still holds a gift or a second
+ * subscription keeps it.
+ *
+ * Only ids with a profile here. RevenueCat lists every alias of the losing
+ * user, anonymous ids among them, and none of those has an entitlement of
+ * ours to take away. An id that is also on the receiving side is left alone:
+ * it is the recipient, and this same event grants to it.
+ */
+async function revokeTransferredFrom(
+  db: Db,
+  event: RevenueCatEvent,
+  store: string,
+  client: RevenueCatClient | undefined,
+  announced: boolean,
+  now: Date,
+): Promise<void> {
+  const receiving = new Set(event.transferred_to ?? [])
+  const ids = (event.transferred_from ?? []).filter((id) => !receiving.has(id))
+  if (ids.length === 0) return
+
+  const losing = await db
+    .collection<Profile>(COLLECTIONS.profiles)
+    .find({ _id: { $in: ids } }, { projection: { _id: 1 } })
+    .toArray()
+  for (const { _id } of losing) {
+    await revoke(db, _id, store, client, announced, now)
+  }
 }
 
 /**
