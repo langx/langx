@@ -768,7 +768,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   )
 
-  /** The list behind the Pro tile on the dashboard. */
+  /** The list behind each tile of the dashboard's money row. */
   app.get(
     '/admin/members',
     { preHandler: requireAdmin, schema: { querystring: adminMemberListQuerySchema } },

@@ -48,21 +48,24 @@ export const adminFeedbackListQuerySchema = adminListQuerySchema.extend({
 export type AdminFeedbackListQuery = z.infer<typeof adminFeedbackListQuerySchema>
 
 /**
- * Who is on a paid plan. Only the paid tier: the free list is everybody else,
- * and a list of everybody is a search box, which the panel already has.
+ * The people behind one number in the dashboard's money row — each segment is
+ * one tile, and the server lists it with the same filter the tile counts, so
+ * the two cannot disagree.
  *
- * `pro_plus` is still accepted from a panel built before the single plan and
- * read as `pro`, so an old tab asks for the one list there is rather than
- * failing validation.
+ * `free` and `all` were left out once on the grounds that a list of everybody
+ * is a search box. They are here because a number nobody can open is a number
+ * nobody can check; newest first and paged, they answer "who joined lately"
+ * rather than pretending to be a directory.
+ *
+ * A panel built before segments sends `tier=pro` (or the retired `pro_plus`).
+ * The object strips the unknown key and the default answers it with the Pro
+ * list, which is what it asked for.
  */
-export const ADMIN_MEMBER_TIERS = ['pro'] as const
-export type AdminMemberTier = (typeof ADMIN_MEMBER_TIERS)[number]
+export const ADMIN_MEMBER_SEGMENTS = ['pro', 'paid', 'trial', 'gifted', 'free', 'all'] as const
+export type AdminMemberSegment = (typeof ADMIN_MEMBER_SEGMENTS)[number]
 
 export const adminMemberListQuerySchema = adminListQuerySchema.extend({
-  tier: z
-    .enum(['pro', 'pro_plus'])
-    .default('pro')
-    .transform((): AdminMemberTier => 'pro'),
+  segment: z.enum(ADMIN_MEMBER_SEGMENTS).default('pro'),
 })
 export type AdminMemberListQuery = z.infer<typeof adminMemberListQuerySchema>
 

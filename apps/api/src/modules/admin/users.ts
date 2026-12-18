@@ -2,6 +2,7 @@ import {
   NOTIFICATION_TYPES,
   notificationsAllowed,
   type AdminMemberListQuery,
+  type AdminMemberSegment,
   type NotificationType,
   normalizePlanTier,
   type PlanTier,
@@ -9,7 +10,7 @@ import {
 import type { Db, Document } from 'mongodb'
 import { COLLECTIONS } from '../../db/collections'
 import { readAdminActions, type AdminAction } from './auditLog'
-import { GIFT_STORES, onPaidTier } from './stats'
+import { GIFT_STORES, memberSegmentFilter } from './stats'
 import { blockedUserIds } from '../moderation/blocks'
 import { resolveDiscoveryScope } from '../discovery/discovery'
 import { escapeRegex } from '../discovery/handleSearch'
@@ -24,6 +25,7 @@ import {
   listProGifts,
   type ProGift,
 } from '../billing/proGifts'
+import type { SubscriptionRecord } from '../billing/webhook'
 import { findProfileByHandleOrId, type Profile } from '../profiles/profiles'
 
 /**
@@ -133,7 +135,7 @@ export interface AdminUserDetail {
   legacy: LegacyDiagnosis
 }
 
-/** One row of the list behind a plan tile: who, and what their subscription is doing. */
+/** One row of the list behind a money tile: who, and what their subscription is doing. */
 export interface AdminMemberRow {
   userId: string
   handle: string
@@ -149,32 +151,148 @@ export interface AdminMemberRow {
   store: string | null
   periodType: string | null
   lastActiveAt: string | null
+  joinedAt: string
+  country: string | null
+  /** What the stores have told us about the money — `null` for a gift or a free account. */
+  billing: ChargeSummary | null
 }
 
 /**
- * Everybody on one paid tier, newest entitlement first.
+ * A subscription's history, read off the webhook log (`subscriptions`).
  *
- * The same filter as the dashboard's count, so the number on the tile and the
- * length of this list agree. No index leads with `entitlement`, and none is
- * added: the count already walks the collection once a minute for the
- * dashboard, and a list opened by hand is rarer than that.
+ * The entitlement on the profile only knows the period running now, and its
+ * `updatedAt` moves on a cancellation as readily as on a charge — so "when did
+ * they pay" has to come from the events.
+ */
+export interface ChargeSummary {
+  plan: 'monthly' | 'yearly' | null
+  productId: string | null
+  firstChargeAt: string | null
+  lastChargeAt: string | null
+  charges: number
+  /**
+   * The subscription arrived by a `TRANSFER` from another account on the same
+   * store login — so its charges are logged under that account, and this one
+   * can be paying with none of its own.
+   */
+  transferred: boolean
+}
+
+/**
+ * The events that took money. A free week starts with an `INITIAL_PURCHASE`
+ * too, which is what `periodType` tells apart; `intro` is a discounted price,
+ * still paid. A row from before `periodType` was recorded counts as a charge —
+ * the same reading `countTiers` gives an entitlement without one.
+ */
+const CHARGE_EVENTS = new Set(['INITIAL_PURCHASE', 'RENEWAL'])
+
+export function summarizeCharges(
+  events: readonly Pick<SubscriptionRecord, 'type' | 'productId' | 'periodType' | 'createdAt'>[],
+): ChargeSummary {
+  const ordered = [...events].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+  const charges = ordered.filter(
+    (event) => CHARGE_EVENTS.has(event.type) && event.periodType !== 'trial',
+  )
+  // A TRANSFER is logged with `productId: 'unknown'`; the product is whatever
+  // the last event that named one said.
+  const productId =
+    ordered.filter((event) => event.productId && event.productId !== 'unknown').at(-1)?.productId ??
+    null
+  return {
+    plan: planOf(productId),
+    productId,
+    firstChargeAt: charges[0]?.createdAt.toISOString() ?? null,
+    lastChargeAt: charges.at(-1)?.createdAt.toISOString() ?? null,
+    charges: charges.length,
+    transferred: ordered.some((event) => event.type === 'TRANSFER'),
+  }
+}
+
+/**
+ * Read off the store product id (`langx_fluent_yearly`,
+ * `langx_fluent_monthly:monthly`), which is the only place the length of a
+ * plan is written down — the webhook log keeps no price.
+ */
+function planOf(productId: string | null): ChargeSummary['plan'] {
+  if (!productId) return null
+  if (/year|annual/i.test(productId)) return 'yearly'
+  if (/month/i.test(productId)) return 'monthly'
+  return null
+}
+
+/**
+ * The money segments are ordered by what last happened to the entitlement;
+ * `free` and `all` by when the account was made, on the `joined` index.
+ */
+function sortKeyOf(segment: AdminMemberSegment): 'entitlement.updatedAt' | 'createdAt' {
+  return segment === 'free' || segment === 'all' ? 'createdAt' : 'entitlement.updatedAt'
+}
+
+/**
+ * The rows after a cursor of `<iso>|<userId>`. The id breaks ties: accounts
+ * made in the same millisecond — a burst of sign-ups, or a test — would
+ * otherwise straddle a page boundary and one of them would never be listed.
+ * A bare date is the cursor an older panel sent, and still reads as one.
+ *
+ * Under `$and` with the segment, never spread into it: the segment already has
+ * an `$or` (the live-expiry clause), and a second key of the same name would
+ * replace it.
+ */
+function afterCursor(key: string, cursor: string): Document {
+  const [at, id] = cursor.split('|')
+  const date = new Date(at ?? '')
+  if (!id) return { [key]: { $lt: date } }
+  return { $or: [{ [key]: { $lt: date } }, { [key]: date, _id: { $lt: id } }] }
+}
+
+/**
+ * Everybody behind one money tile, newest first.
+ *
+ * The same filter as the dashboard's count (`memberSegmentFilter`), so the
+ * number on the tile and the length of this list agree. No index leads with
+ * `entitlement`, and none is added: the count already walks the collection
+ * once a minute for the dashboard, and a list opened by hand is rarer than
+ * that.
  */
 export async function listMembers(
   db: Db,
   query: AdminMemberListQuery,
   now: Date = new Date(),
 ): Promise<{ items: AdminMemberRow[]; nextCursor: string | null }> {
+  const key = sortKeyOf(query.segment)
+  const sortValue = (profile: Profile): Date =>
+    key === 'createdAt' ? profile.createdAt : profile.entitlement.updatedAt
   const rows = await db
     .collection<Profile>(COLLECTIONS.profiles)
     .find({
-      ...onPaidTier(now),
-      ...(query.cursor ? { 'entitlement.updatedAt': { $lt: new Date(query.cursor) } } : {}),
+      $and: [
+        memberSegmentFilter(query.segment, now),
+        ...(query.cursor ? [afterCursor(key, query.cursor)] : []),
+      ],
     })
-    .sort({ 'entitlement.updatedAt': -1 })
+    .sort({ [key]: -1, _id: -1 })
     .limit(query.limit + 1)
     .toArray()
 
   const page = rows.slice(0, query.limit)
+  const last = page.at(-1)
+  const isGift = (profile: Profile) =>
+    (GIFT_STORES as readonly string[]).includes(profile.entitlement.store ?? '')
+  // One read for the page, on `subscriptions.user_created`. Only an
+  // entitlement bought in a store has a history worth reading; sandbox
+  // purchases from TestFlight and review are left out of the story.
+  const buyers = page.filter((profile) => profile.entitlement.store && !isGift(profile))
+  const events =
+    buyers.length === 0
+      ? []
+      : await db
+          .collection<SubscriptionRecord>(COLLECTIONS.subscriptions)
+          .find(
+            { userId: { $in: buyers.map((profile) => profile._id) }, environment: 'PRODUCTION' },
+            { projection: { userId: 1, type: 1, productId: 1, periodType: 1, createdAt: 1 } },
+          )
+          .toArray()
+
   return {
     items: page.map((profile) => ({
       userId: profile._id,
@@ -182,16 +300,21 @@ export async function listMembers(
       displayName: profile.displayName,
       avatarUrl: profile.avatarUrl ?? null,
       tier: normalizePlanTier(profile.entitlement.tier),
-      gift: (GIFT_STORES as readonly string[]).includes(profile.entitlement.store ?? ''),
+      gift: isGift(profile),
       since: profile.entitlement.updatedAt.toISOString(),
       expiresAt: profile.entitlement.expiresAt?.toISOString() ?? null,
       willRenew: profile.entitlement.willRenew ?? null,
       store: profile.entitlement.store ?? null,
       periodType: profile.entitlement.periodType ?? null,
       lastActiveAt: profile.stats.lastActiveAt?.toISOString() ?? null,
+      joinedAt: profile.createdAt.toISOString(),
+      country: profile.country ?? null,
+      billing: buyers.includes(profile)
+        ? summarizeCharges(events.filter((event) => event.userId === profile._id))
+        : null,
     })),
     nextCursor:
-      rows.length > query.limit ? (page.at(-1)?.entitlement.updatedAt.toISOString() ?? null) : null,
+      rows.length > query.limit && last ? `${sortValue(last).toISOString()}|${last._id}` : null,
   }
 }
 

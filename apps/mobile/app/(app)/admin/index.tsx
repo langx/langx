@@ -1,3 +1,4 @@
+import type { AdminMemberSegment } from '@langx/shared'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -279,16 +280,33 @@ export default function AdminHomeScreen() {
         <AdminStatV3
           value={count(money?.tiers.pro)}
           label={ADMIN.home.pro}
-          onPress={() => router.push('/(app)/admin/members?tier=pro')}
+          onPress={() => openMembers('pro')}
         />
         <AdminStatV3
           value={count(money ? paying(money.tiers) : undefined)}
           label={ADMIN.home.paid}
+          onPress={() => openMembers('paid')}
         />
-        <AdminStatV3 value={count(money?.tiers.trial)} label={ADMIN.home.trial} />
-        <AdminStatV3 value={count(money?.tiers.gifted)} label={ADMIN.home.gifted} />
-        <AdminStatV3 value={count(money?.tiers.free)} label={ADMIN.home.free} />
-        <AdminStatV3 value={count(money?.tiers.total)} label={ADMIN.home.totalMembers} />
+        <AdminStatV3
+          value={count(money?.tiers.trial)}
+          label={ADMIN.home.trial}
+          onPress={() => openMembers('trial')}
+        />
+        <AdminStatV3
+          value={count(money?.tiers.gifted)}
+          label={ADMIN.home.gifted}
+          onPress={() => openMembers('gifted')}
+        />
+        <AdminStatV3
+          value={count(money?.tiers.free)}
+          label={ADMIN.home.free}
+          onPress={() => openMembers('free')}
+        />
+        <AdminStatV3
+          value={count(money?.tiers.total)}
+          label={ADMIN.home.totalMembers}
+          onPress={() => openMembers('all')}
+        />
       </AdminStatsV3>
       {money ? <PaidShare tiers={money.tiers} /> : null}
 
@@ -497,6 +515,11 @@ function Funnel({ window }: { window: AdminFunnelWindow }) {
  */
 function paying(tiers: AdminStatsDto['money']['tiers']): number {
   return tiers.pro - tiers.gifted - tiers.trial
+}
+
+/** The people behind one number of the money row — the server counts and lists alike. */
+function openMembers(segment: AdminMemberSegment) {
+  router.push(`/(app)/admin/members?segment=${segment}`)
 }
 
 /** What share of the members are paying for Pro — see `paying`. */

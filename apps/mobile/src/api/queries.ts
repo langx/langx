@@ -1,5 +1,6 @@
 import {
   type AccountDeletionReason,
+  type AdminMemberSegment,
   type CopilotAction,
   type GiftCodeRedeemResult,
   type FeedbackInput,
@@ -390,7 +391,7 @@ export const keys = {
   adminMeasure: (weeks: number) => ['admin', 'measure', weeks] as const,
   adminHeardAbout: () => ['admin', 'heard-about'] as const,
   adminMoney: (userId: string) => ['admin', 'money', userId] as const,
-  adminMembers: (tier: string) => ['admin', 'members', tier] as const,
+  adminMembers: (segment: AdminMemberSegment) => ['admin', 'members', segment] as const,
   adminModerators: ['admin', 'moderators'] as const,
   adminModActions: (status: string, moderatorId: string | null) =>
     ['admin', 'modActions', status, moderatorId] as const,
@@ -4294,16 +4295,30 @@ export interface AdminMemberDto {
   store: string | null
   periodType: string | null
   lastActiveAt: string | null
+  joinedAt: string
+  country: string | null
+  /** What the stores have told us about the money — `null` for a gift or a free account. */
+  billing: {
+    plan: 'monthly' | 'yearly' | null
+    productId: string | null
+    firstChargeAt: string | null
+    lastChargeAt: string | null
+    charges: number
+    /** Moved here from another account on the same store login, charges and all. */
+    transferred: boolean
+  } | null
 }
 
-/** Everybody on Pro — the list behind the Pro tile. */
-export function useAdminMembers(tier: string) {
-  return useQuery({
-    queryKey: keys.adminMembers(tier),
-    queryFn: () =>
+/** The people behind one tile of the dashboard's money row, a page at a time. */
+export function useAdminMembers(segment: AdminMemberSegment) {
+  return useInfiniteQuery({
+    queryKey: keys.adminMembers(segment),
+    queryFn: ({ pageParam }) =>
       api.get<{ items: AdminMemberDto[]; nextCursor: string | null }>(
-        `/admin/members?tier=${tier}`,
+        `/admin/members?segment=${segment}${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ''}`,
       ),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   })
 }
 

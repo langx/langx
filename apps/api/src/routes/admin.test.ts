@@ -596,6 +596,117 @@ describe('the operator panel', () => {
 
       expect((await get(null, '/admin/members?tier=pro')).statusCode).toBe(401)
     })
+
+    it('opens every tile of the money row on exactly the people it counts', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const paying = await newUser()
+      const trying = await newUser()
+      const gifted = await newUser()
+      const day = 24 * 60 * 60 * 1000
+      const future = new Date(Date.now() + 30 * day)
+      // The same instant twice, so the pager has a tie to break.
+      const tied = new Date(Date.now() - 3 * day)
+
+      const entitle = (userId: string, entitlement: Profile['entitlement']) =>
+        profiles().updateOne({ _id: userId }, { $set: { entitlement } })
+      await entitle(paying.userId, {
+        tier: 'pro',
+        store: 'play_store',
+        periodType: 'normal',
+        willRenew: true,
+        expiresAt: future,
+        updatedAt: tied,
+      })
+      await entitle(trying.userId, {
+        tier: 'pro',
+        store: 'app_store',
+        periodType: 'trial',
+        willRenew: true,
+        expiresAt: future,
+        updatedAt: tied,
+      })
+      await entitle(gifted.userId, {
+        tier: 'pro',
+        store: 'gift',
+        willRenew: false,
+        expiresAt: future,
+        updatedAt: new Date(),
+      })
+
+      const charged = new Date(Date.now() - 2 * day)
+      const event = (type: string, createdAt: Date, extra: Record<string, unknown> = {}) => ({
+        eventId: `evt-${type}-${createdAt.getTime()}-${Math.random()}`,
+        userId: paying.userId,
+        type,
+        store: 'PLAY_STORE',
+        productId: 'langx_fluent_monthly:monthly',
+        expiresAt: future,
+        environment: 'PRODUCTION',
+        createdAt,
+        ...extra,
+      })
+      await handle.db.collection(COLLECTIONS.subscriptions).insertMany([
+        event('INITIAL_PURCHASE', new Date(Date.now() - 9 * day), { periodType: 'trial' }),
+        event('RENEWAL', charged, { periodType: 'normal' }),
+        // A TestFlight purchase is not money and stays out of the story.
+        event('RENEWAL', new Date(), { periodType: 'normal', environment: 'SANDBOX' }),
+      ])
+
+      type Row = {
+        userId: string
+        store: string | null
+        billing: { plan: string | null; charges: number; firstChargeAt: string | null } | null
+      }
+      type Page = { items: Row[]; nextCursor: string | null }
+      const listAll = async (segment: string, limit = 100): Promise<Row[]> => {
+        const rows: Row[] = []
+        let cursor: string | null = null
+        do {
+          const query: string = `segment=${segment}&limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`
+          const page = (await get(admin, `/admin/members?${query}`)).json<Page>()
+          rows.push(...page.items)
+          cursor = page.nextCursor
+        } while (cursor)
+        return rows
+      }
+
+      const { tiers } = (await get(admin, '/admin/stats')).json<AdminStats>().money
+      const lists = {
+        pro: await listAll('pro'),
+        paid: await listAll('paid'),
+        trial: await listAll('trial'),
+        gifted: await listAll('gifted'),
+        free: await listAll('free'),
+        all: await listAll('all'),
+      }
+      expect(lists.pro).toHaveLength(tiers.pro)
+      expect(lists.paid).toHaveLength(tiers.pro - tiers.gifted - tiers.trial)
+      expect(lists.trial).toHaveLength(tiers.trial)
+      expect(lists.gifted).toHaveLength(tiers.gifted)
+      expect(lists.free).toHaveLength(tiers.free)
+      expect(lists.all).toHaveLength(tiers.total)
+
+      const ids = (rows: Row[]) => rows.map((row) => row.userId)
+      expect(ids(lists.paid)).toContain(paying.userId)
+      expect(ids(lists.paid)).not.toContain(trying.userId)
+      expect(ids(lists.trial)).toContain(trying.userId)
+      expect(ids(lists.gifted)).toContain(gifted.userId)
+      expect(ids(lists.free)).toContain(admin.userId)
+      expect(ids(lists.free)).not.toContain(paying.userId)
+
+      const row = lists.paid.find((r) => r.userId === paying.userId)
+      expect(row?.store).toBe('play_store')
+      expect(row?.billing).toMatchObject({
+        plan: 'monthly',
+        charges: 1,
+        firstChargeAt: charged.toISOString(),
+      })
+      expect(lists.gifted.find((r) => r.userId === gifted.userId)?.billing).toBeNull()
+
+      // One row a page walks the same people, ties included.
+      expect(ids(await listAll('pro', 1)).sort()).toEqual(ids(lists.pro).sort())
+    })
   })
 
   describe('job health', () => {
