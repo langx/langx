@@ -70,6 +70,16 @@ export interface FakeRevenueCat extends RevenueCatClient {
    * grant is untouched, as it is at RevenueCat.
    */
   expireGift(appUserId: string): RevenueCatEvent | null
+  /**
+   * Moves the store subscription to another app user id and returns the
+   * `TRANSFER` RevenueCat sends — what happens when a second account restores
+   * the purchases of the same Apple ID or Google account. Shaped like the
+   * real one: no `app_user_id` and no `entitlement_ids`, only
+   * `transferred_from` and `transferred_to`, so the webhook has to ask about
+   * both sides. Promotional grants stay behind: RevenueCat does not transfer
+   * them.
+   */
+  transfer(fromAppUserId: string, toAppUserId: string): RevenueCatEvent | null
 }
 
 /**
@@ -239,6 +249,22 @@ export function createFakeRevenueCat(): FakeRevenueCat {
         environment: 'SANDBOX',
         expiration_at_ms: Date.now(),
         entitlement_ids: [gift.entitlementId],
+      }
+    },
+
+    transfer(fromAppUserId: string, toAppUserId: string): RevenueCatEvent | null {
+      const from = subscribers.get(fromAppUserId)
+      const subscription = from?.subscription
+      if (!from || !subscription) return null
+      from.subscription = null
+      subscriber(toAppUserId).subscription = subscription
+      return {
+        id: `fake_${randomUUID()}`,
+        type: 'TRANSFER',
+        transferred_from: [fromAppUserId],
+        transferred_to: [toAppUserId],
+        store: FAKE_STORE,
+        environment: 'SANDBOX',
       }
     },
 
