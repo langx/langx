@@ -114,9 +114,16 @@ export async function applyReviewDecision(
     return { ok: false, refusal: 'action_not_allowed' }
   }
 
+  /*
+   * Not required yet. A report can outlive the account it names — the purge
+   * deletes the profile but has never touched reports *against* it, and
+   * content from before the purge swept comments is still up — and refusing
+   * everything then left the moderator with a case no button could close:
+   * not the comment still on show, not even dismissing it. Only the decisions
+   * about the account itself need the account; they check below.
+   */
   const profile = await getProfile(app.mongo.db, userId)
-  if (!profile) return { ok: false, refusal: 'account_gone' }
-  const handle = profile.handle ?? null
+  const handle = profile?.handle ?? null
 
   /*
    * The two decisions about the post rather than the account, handled before
@@ -219,6 +226,8 @@ export async function applyReviewDecision(
     if (reportId) await dismissReport(app.mongo.db, reportId)
     return { ok: true, handle, outcome: { action } }
   }
+
+  if (!profile) return { ok: false, refusal: 'account_gone' }
 
   const address = await emailFor(app.mongo.db, userId)
   const locale = await localeFor(app.mongo.db, userId)
