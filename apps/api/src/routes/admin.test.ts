@@ -1179,6 +1179,42 @@ describe('the operator panel', () => {
       expect(none.thread).toBeNull()
     })
 
+    it('can still close a report whose account was deleted under it', async () => {
+      const admin = await newUser()
+      await makeAdmin(admin)
+      const author = await newUser()
+      const gone = await newUser()
+      const postId = (await post(author, '/posts', { body: 'a sentence', language: 'en' })).json<{
+        _id: string
+      }>()._id
+      const commentId = (
+        await post(gone, `/posts/${postId}/comments`, { body: 'Something rude.' })
+      ).json<{ _id: string }>()._id
+      for (const reason of ['harassment', 'hate_speech']) {
+        const reporter = await newUser()
+        const filed = await post(reporter, '/reports', { userId: gone.userId, reason, commentId })
+        expect(filed.statusCode, filed.body).toBe(201)
+      }
+      // A purge from before it swept comments: the profile went, the words stayed.
+      await handle.db.collection<Profile>(COLLECTIONS.profiles).deleteOne({ _id: gone.userId })
+
+      // Other tests leave open reports behind, so only this account's count.
+      const openAgainst = async () =>
+        (await get(admin, '/admin/reports?status=open'))
+          .json<{ items: { id: string; reported: { userId: string } }[] }>()
+          .items.filter((item) => item.reported.userId === gone.userId)
+      const [first, second] = await openAgainst()
+      const decide = (id: string, action: string) =>
+        post(admin, `/admin/reports/${id}/decision`, { action, days: 30 })
+
+      // Nothing to suspend, and it says so rather than failing blind.
+      expect((await decide(first!.id, 'suspend')).statusCode).toBe(404)
+      // But the comment can come down, and the rest can be closed.
+      expect((await decide(first!.id, 'hide_comment')).statusCode).toBe(200)
+      expect((await decide(second!.id, 'dismiss')).statusCode).toBe(200)
+      expect(await openAgainst()).toHaveLength(0)
+    })
+
     it('hides a post nobody reported, and can put it back', async () => {
       const admin = await newUser()
       await makeAdmin(admin)
