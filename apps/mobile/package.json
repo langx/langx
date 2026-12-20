@@ -3,7 +3,7 @@
   "version": "3.2.0",
   "private": true,
   "license": "BSD-3-Clause",
-  "description": "LangX v2 client — iOS, Android and web from one Expo codebase",
+  "description": "LangX client — iOS, Android and web from one Expo codebase",
   "main": "./index.ts",
   "scripts": {
     "dev": "expo start",
