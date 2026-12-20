@@ -9,6 +9,7 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
+import { ApiRequestError } from '../../../../src/api/client'
 import {
   useAdminAppeals,
   useAdminDecision,
@@ -110,8 +111,20 @@ export default function AdminCaseScreen() {
       })
       showToast(ADMIN.reports.done)
       goBackTo('/(app)/admin/reports')
-    } catch {
-      showToast(ADMIN.common.failed)
+    } catch (error) {
+      /*
+       * A 404 on a decision about the account means the account is gone —
+       * deleted and purged while its reports stayed open. Said, rather than
+       * the generic sentence, so the moderator dismisses it instead of
+       * pressing the same button again.
+       */
+      showToast(
+        error instanceof ApiRequestError &&
+          error.status === 404 &&
+          (action === 'suspend' || action === 'permanent')
+          ? ADMIN.reports.accountGone
+          : ADMIN.common.failed,
+      )
     }
   }
 

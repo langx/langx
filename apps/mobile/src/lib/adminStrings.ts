@@ -157,6 +157,7 @@ export const ADMIN = {
     aboutPost: 'About a post',
     aboutComment: 'About a comment',
     aboutTestimonial: 'About a review',
+    accountGone: 'That account was deleted — dismiss the report instead',
     otherReports: (n: number) => `${n} other report${n === 1 ? '' : 's'} against this account`,
     details: 'What they wrote',
     noDetails: 'No details were given.',
