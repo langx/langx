@@ -41,7 +41,7 @@ catalog:
   pino-pretty: ^13.2.0
   'mongodb-memory-server': ^11.3.0
   esbuild: ^0.28.2
-  better-auth: ^1.7.10
+  better-auth: ^1.7.16
   '@better-auth/expo': ^1.7.10
   resend: ^6.34.1
   jose: ^6.2.12
