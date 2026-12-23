@@ -28,8 +28,8 @@
     "@livekit/react-native-webrtc": "144.2.0",
     "@posthog/react-native-plugin": "^2.12.6",
     "@react-native-community/datetimepicker": "9.1.0",
-    "@revenuecat/purchases-js": "^1.71.0",
-    "@shopify/react-native-skia": "2.6.2",
+    "@revenuecat/purchases-js": "^1.84.1",
+    "@shopify/react-native-skia": "2.14.0",
     "@tanstack/query-async-storage-persister": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "catalog:",
@@ -93,7 +93,7 @@
     "socket.io-client": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261018.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@react-native/metro-config": "0.86.3",
     "@types/react": "catalog:",
     "babel-preset-expo": "~57.0.8",
